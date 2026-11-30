@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ImagePlus, Plus, Trash2, Upload } from "lucide-react";
+import { CheckCircle2, ImagePlus, Plus, Trash2, Upload } from "lucide-react";
 
 import { AppointmentDateTimePicker } from "@/components/doctors/appointment-datetime-picker";
 import { Button } from "@/components/ui/button";
@@ -79,9 +79,18 @@ export function DoctorAppointmentModal({
   const medicalHistoryInputRef = useRef<HTMLInputElement | null>(null);
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitting, setSubmitting] = useState(false);
+  const [submittedDetails, setSubmittedDetails] = useState<{
+    patientName: string;
+    email: string;
+    phone: string;
+    doctorName: string;
+    scheduledAt: Date;
+    problem: string;
+  } | null>(null);
 
   useEffect(() => {
     if (!open) return;
+    setSubmittedDetails(null);
     setDoctorId(initialDoctorId ?? doctors[0]?.id ?? "");
     setPatientName("");
     setEmail("");
@@ -224,7 +233,16 @@ export function DoctorAppointmentModal({
           id: "doctor.appointment.success",
         },
       );
-      onOpenChange(false);
+      setSubmittedDetails({
+        patientName: patientName.trim(),
+        email: email.trim(),
+        phone: fullPhone,
+        doctorName: selectedDoctor
+          ? formatDoctorDisplayName(selectedDoctor.name)
+          : "Doctor",
+        scheduledAt,
+        problem: problem.trim(),
+      });
     } catch (error) {
       const apiErr = toApiError(error);
       const fieldErrors =
@@ -291,7 +309,73 @@ export function DoctorAppointmentModal({
               </DialogDescription>
             </DialogHeader>
 
-            <form onSubmit={(event) => void handleSubmit(event)} className="space-y-4">
+            {submittedDetails ? (
+              <div className="space-y-5 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-6 text-center">
+                <CheckCircle2 className="mx-auto size-12 text-emerald-600" aria-hidden />
+                <div className="space-y-1.5">
+                  <h3 className="text-xl font-bold text-foreground">
+                    Thank You, {submittedDetails.patientName}!
+                  </h3>
+                  <p className="text-sm text-muted-foreground">
+                    Your appointment request has been received. We will shortly notify you via
+                    email regarding confirmation.
+                  </p>
+                </div>
+                <div className="space-y-2 rounded-xl border border-border bg-background p-4 text-left text-sm">
+                  <div className="flex justify-between gap-4">
+                    <span className="text-muted-foreground">Doctor</span>
+                    <span className="font-semibold text-foreground">
+                      {submittedDetails.doctorName}
+                    </span>
+                  </div>
+                  <div className="flex justify-between gap-4">
+                    <span className="text-muted-foreground">Date &amp; Time</span>
+                    <span className="font-semibold text-foreground">
+                      {new Intl.DateTimeFormat("en-IN", {
+                        dateStyle: "medium",
+                        timeStyle: "short",
+                      }).format(submittedDetails.scheduledAt)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between gap-4">
+                    <span className="text-muted-foreground">Email</span>
+                    <span className="font-medium text-foreground">
+                      {submittedDetails.email}
+                    </span>
+                  </div>
+                  <div className="flex justify-between gap-4">
+                    <span className="text-muted-foreground">Phone</span>
+                    <span className="font-medium text-foreground">
+                      {submittedDetails.phone}
+                    </span>
+                  </div>
+                  <div className="border-t border-border pt-2">
+                    <span className="block text-xs text-muted-foreground">Concern</span>
+                    <p className="mt-0.5 text-sm text-foreground">
+                      {submittedDetails.problem}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex flex-wrap justify-center gap-3 pt-1">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="rounded px-5 py-2"
+                    onClick={() => setSubmittedDetails(null)}
+                  >
+                    Book Another
+                  </Button>
+                  <Button
+                    type="button"
+                    className="rounded px-5 py-2"
+                    onClick={() => onOpenChange(false)}
+                  >
+                    Close
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <form onSubmit={(event) => void handleSubmit(event)} className="space-y-4">
               {/* Honeypot — hidden from users */}
               <input
                 type="text"
@@ -487,6 +571,7 @@ export function DoctorAppointmentModal({
                 {!submitting ? <Plus className="size-4" aria-hidden /> : null}
               </Button>
             </form>
+            )}
           </div>
         </div>
       </DialogContent>

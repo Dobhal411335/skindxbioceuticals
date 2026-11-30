@@ -25,17 +25,53 @@ type DoctorProfileModalProps = {
   onBookAppointment?: (doctor: DoctorProfile) => void;
 };
 
+type SectionTone = "blue" | "mint" | "ivory" | "lavender" | "aqua";
+
+const SECTION_TONES: Record<
+  SectionTone,
+  { card: string; header: string; title: string }
+> = {
+  blue: {
+    card: "border-[#bfdbfe]/80 bg-[#eff6ff]/80",
+    header: "border-[#bfdbfe]/60",
+    title: "text-[#1e40af]",
+  },
+  mint: {
+    card: "border-[#a7f3d0]/80 bg-[#ecfdf5]/80",
+    header: "border-[#a7f3d0]/60",
+    title: "text-[#065f46]",
+  },
+  ivory: {
+    card: "border-[#fde68a]/80 bg-[#fefce8]/80",
+    header: "border-[#fde68a]/60",
+    title: "text-[#854d0e]",
+  },
+  lavender: {
+    card: "border-[#ddd6fe]/80 bg-[#f5f3ff]/80",
+    header: "border-[#ddd6fe]/60",
+    title: "text-[#5b21b6]",
+  },
+  aqua: {
+    card: "border-[#a5f3fc]/80 bg-[#ecfeff]/80",
+    header: "border-[#a5f3fc]/60",
+    title: "text-[#155e75]",
+  },
+};
+
 function Section({
   title,
+  tone,
   children,
 }: {
   title: string;
+  tone: SectionTone;
   children: ReactNode;
 }) {
+  const styles = SECTION_TONES[tone];
   return (
-    <Card size="sm" className="border border-border shadow-none ring-0">
-      <CardHeader className="border-b">
-        <CardTitle className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+    <Card size="sm" className={`border shadow-none ring-0 ${styles.card}`}>
+      <CardHeader className={`border-b ${styles.header}`}>
+        <CardTitle className={`text-xs font-semibold uppercase tracking-wide ${styles.title}`}>
           {title}
         </CardTitle>
       </CardHeader>
@@ -130,13 +166,13 @@ export function DoctorProfileModal({
                 </DialogHeader>
 
                 {doctor.about.trim() ? (
-                  <Section title="About">
+                  <Section title="About" tone="blue">
                     <TextBlock value={doctor.about} />
                   </Section>
                 ) : null}
 
                 {doctor.phone.trim() || doctor.email.trim() ? (
-                  <Section title="Contact">
+                  <Section title="Contact" tone="mint">
                     <div className="space-y-1 text-sm">
                       {doctor.phone.trim() ? (
                         <p>
@@ -163,7 +199,7 @@ export function DoctorProfileModal({
                 ) : null}
 
                 {doctor.location.trim() || doctor.city.trim() || doctor.state.trim() ? (
-                  <Section title="Location">
+                  <Section title="Location" tone="ivory">
                     <TextBlock value={doctor.location} />
                     {doctor.city.trim() || doctor.state.trim() ? (
                       onSelectLocation ? (
@@ -189,7 +225,7 @@ export function DoctorProfileModal({
                 ) : null}
 
                 {doctor.experienceYears > 0 ? (
-                  <Section title="Experience">
+                  <Section title="Experience" tone="lavender">
                     <p className="text-sm text-foreground">
                       {doctor.experienceYears} years
                     </p>
@@ -197,7 +233,7 @@ export function DoctorProfileModal({
                 ) : null}
 
                 {hasQualification ? (
-                  <Section title="Qualification">
+                  <Section title="Qualification" tone="aqua">
                     <div className="divide-y divide-border">
                       {qualifications.map((item, index) => (
                         <div key={index} className="py-3 first:pt-0 last:pb-0">
