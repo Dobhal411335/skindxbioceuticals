@@ -2,13 +2,29 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Hospital, Mail, MapPin, MessageCircle, Phone, type LucideIcon } from "lucide-react";
+import {
+  ArrowUpRight,
+  ChevronDown,
+  Hospital,
+  LogIn,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Phone,
+  type LucideIcon,
+} from "lucide-react";
 
 import { HeaderAccountMenu } from "@/components/layout/header-account-menu";
 import { HeaderCartButton } from "@/components/layout/header-cart-button";
 import { HeaderSearchButton } from "@/components/layout/header-search-button";
 import { HeaderWishlistButton } from "@/components/layout/header-wishlist-button";
 import { MobileNav } from "@/components/layout/mobile-nav";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -274,14 +290,32 @@ export function SiteHeader() {
             </NavigationMenuList>
           </NavigationMenu>
 
-          <Link
-            href="/doctors"
-            className="group hidden shrink-0 items-center gap-2 rounded-full bg-white px-5 py-3 text-xs font-semibold tracking-wide text-[#132128] transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/90 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 active:translate-y-0 lg:inline-flex"
-          >
-            <Hospital className="size-3.5 shrink-0 transition-transform duration-300 group-hover:scale-110" />
-            Appointment your doctor
-            {/* <ArrowUpRight className="size-3.5 shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" /> */}
-          </Link>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                className="group hidden shrink-0 cursor-pointer items-center gap-2 rounded-full bg-white px-5 py-3 text-xs font-semibold tracking-wide text-[#132128] transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/90 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 active:translate-y-0 lg:inline-flex"
+              >
+                <Hospital className="size-3.5 shrink-0 transition-transform duration-300 group-hover:scale-110" />
+                Appointment your doctor
+                <ChevronDown className="size-3.5 shrink-0 transition-transform duration-200 group-data-[state=open]:rotate-180" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56">
+              <DropdownMenuItem asChild>
+                <Link href="/doctors" className="cursor-pointer">
+                  <Hospital className="size-4" />
+                  Appointment your doctor
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link href="/doctor/register" className="cursor-pointer">
+                  <LogIn className="size-4" />
+                  Doctor Register
+                </Link>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
 
           <div className="ml-1 flex items-center gap-1 text-white/90 [&_button:hover]:bg-white/10 [&_button:hover]:text-white [&_button]:text-white/90">
             <HeaderSearchButton />

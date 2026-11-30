@@ -1,7 +1,9 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ImageIcon, Plus, Stethoscope, UploadCloud, X } from "lucide-react";
+import { ImageIcon, Plus, Stethoscope, Trash2, UploadCloud, X } from "lucide-react";
+
+import { RichTextEditor } from "@/components/editor/rich-text-editor";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -458,62 +460,96 @@ export function DoctorProfileForm({
           </div>
 
           <div className="space-y-4 rounded-xl border border-border p-4">
-            <div>
-              <h3 className="text-sm font-semibold text-foreground">Qualification</h3>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="text-sm font-semibold text-foreground">Qualification</h3>
+                <p className="text-xs text-muted-foreground">
+                  Add sections with a title and rich-text content shown on the doctor profile.
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  onChange({
+                    ...values,
+                    qualifications: [
+                      ...values.qualifications,
+                      { title: "", content: "" },
+                    ],
+                  })
+                }
+              >
+                <Plus className="mr-1.5 h-4 w-4" />
+                Add section
+              </Button>
+            </div>
+
+            {values.qualifications.length === 0 ? (
               <p className="text-xs text-muted-foreground">
-                Education, degree, work history, and working days shown on the doctor profile.
+                No qualification sections added yet. Click &ldquo;Add section&rdquo; to add one.
               </p>
-            </div>
-            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-              <div className="space-y-2">
-                <Label htmlFor="doctor-education">Education</Label>
-                <Textarea
-                  id="doctor-education"
-                  rows={4}
-                  value={values.education}
-                  placeholder="MBBS, internship, fellowships"
-                  onChange={(event) =>
-                    onChange({ ...values, education: event.target.value })
-                  }
-                />
+            ) : (
+              <div className="space-y-4">
+                {values.qualifications.map((section, index) => (
+                  <div
+                    key={`qualification-${editingId ?? "new"}-${index}`}
+                    className="space-y-3 rounded-lg border border-border bg-muted/20 p-4"
+                  >
+                    <div className="flex items-center gap-2">
+                      <div className="flex-1 space-y-1.5">
+                        <Label htmlFor={`doctor-qualification-title-${index}`}>
+                          Section title
+                        </Label>
+                        <Input
+                          id={`doctor-qualification-title-${index}`}
+                          value={section.title}
+                          placeholder="e.g. Education, Degree, Work history, Work days"
+                          onChange={(event) => {
+                            const next = values.qualifications.map((item, idx) =>
+                              idx === index
+                                ? { ...item, title: event.target.value }
+                                : item,
+                            );
+                            onChange({ ...values, qualifications: next });
+                          }}
+                        />
+                      </div>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="mt-6 shrink-0 text-muted-foreground hover:text-destructive"
+                        aria-label={`Remove qualification section ${index + 1}`}
+                        onClick={() => {
+                          const next = values.qualifications.filter(
+                            (_, idx) => idx !== index,
+                          );
+                          onChange({ ...values, qualifications: next });
+                        }}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label>Section content</Label>
+                      <RichTextEditor
+                        value={section.content}
+                        minHeightClassName="min-h-[140px]"
+                        placeholder="Write details for this section..."
+                        onChange={(html) => {
+                          const next = values.qualifications.map((item, idx) =>
+                            idx === index ? { ...item, content: html } : item,
+                          );
+                          onChange({ ...values, qualifications: next });
+                        }}
+                      />
+                    </div>
+                  </div>
+                ))}
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="doctor-degree">Degree</Label>
-                <Textarea
-                  id="doctor-degree"
-                  rows={4}
-                  value={values.degree}
-                  placeholder="MD Dermatology"
-                  onChange={(event) =>
-                    onChange({ ...values, degree: event.target.value })
-                  }
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="doctor-work-history">Work history</Label>
-                <Textarea
-                  id="doctor-work-history"
-                  rows={4}
-                  value={values.workHistory}
-                  placeholder="Hospitals, clinics, and roles"
-                  onChange={(event) =>
-                    onChange({ ...values, workHistory: event.target.value })
-                  }
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="doctor-work-days">Work days</Label>
-                <Textarea
-                  id="doctor-work-days"
-                  rows={4}
-                  value={values.workDays}
-                  placeholder="Mon–Sat, 10:00 AM – 6:00 PM"
-                  onChange={(event) =>
-                    onChange({ ...values, workDays: event.target.value })
-                  }
-                />
-              </div>
-            </div>
+            )}
           </div>
 
           <div className="flex flex-wrap gap-2">

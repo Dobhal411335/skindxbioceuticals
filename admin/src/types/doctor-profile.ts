@@ -1,3 +1,8 @@
+export type DoctorQualificationItem = {
+  title: string;
+  content: string;
+};
+
 export type DoctorProfileDto = {
   id: string;
   siteCode: "IN" | "COM";
@@ -10,10 +15,7 @@ export type DoctorProfileDto = {
   phone: string;
   email: string;
   location: string;
-  education: string;
-  degree: string;
-  workHistory: string;
-  workDays: string;
+  qualifications: DoctorQualificationItem[];
   photoUrl: string;
   photoPublicId: string;
   active: boolean;
@@ -33,10 +35,7 @@ export type DoctorProfileFormValues = {
   phone: string;
   email: string;
   location: string;
-  education: string;
-  degree: string;
-  workHistory: string;
-  workDays: string;
+  qualifications: DoctorQualificationItem[];
   photoUrl: string;
   photoPublicId: string;
   active: boolean;
@@ -53,10 +52,7 @@ export type DoctorProfilePayload = {
   phone: string;
   email: string;
   location: string;
-  education: string;
-  degree: string;
-  workHistory: string;
-  workDays: string;
+  qualifications: DoctorQualificationItem[];
   photoUrl: string;
   photoPublicId: string;
   active: boolean;

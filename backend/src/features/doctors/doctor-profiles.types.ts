@@ -2,6 +2,11 @@ import type { SiteCode } from '@/types/common';
 
 export type SiteCodeDto = SiteCode;
 
+export type DoctorQualificationItem = {
+  title: string;
+  content: string;
+};
+
 export type DoctorProfileDto = {
   id: string;
   siteCode: SiteCodeDto;
@@ -14,10 +19,7 @@ export type DoctorProfileDto = {
   phone: string;
   email: string;
   location: string;
-  education: string;
-  degree: string;
-  workHistory: string;
-  workDays: string;
+  qualifications: DoctorQualificationItem[];
   photoUrl: string;
   photoPublicId: string;
   active: boolean;
@@ -39,10 +41,7 @@ export type DoctorProfilePublicDto = {
   phone: string;
   email: string;
   location: string;
-  education: string;
-  degree: string;
-  workHistory: string;
-  workDays: string;
+  qualifications: DoctorQualificationItem[];
   photoUrl: string;
   active: boolean;
   order: number;
@@ -67,10 +66,7 @@ export type DoctorProfileRecord = {
   phone: string;
   email: string;
   location: string;
-  education: string;
-  degree: string;
-  workHistory: string;
-  workDays: string;
+  qualifications: DoctorQualificationItem[];
   photoUrl: string;
   photoPublicId: string;
   active: boolean;
@@ -89,10 +85,7 @@ export type DoctorProfileWrite = {
   phone: string;
   email: string;
   location: string;
-  education: string;
-  degree: string;
-  workHistory: string;
-  workDays: string;
+  qualifications: DoctorQualificationItem[];
   photoUrl: string;
   photoPublicId: string;
   active: boolean;

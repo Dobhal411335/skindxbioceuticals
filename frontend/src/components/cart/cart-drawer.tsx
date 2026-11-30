@@ -14,8 +14,6 @@ import { CartOrderSummaryRows } from "@/components/cart/cart-order-summary-rows"
 import { useCartUi } from "@/components/cart/cart-ui-context";
 import { QuantityStepper } from "@/components/cart/quantity-stepper";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Label } from "@/components/ui/label";
 import {
   Sheet,
   SheetContent,
@@ -23,17 +21,14 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
-import { useAppDispatch } from "@/hooks/useAppDispatch";
 import { useAppSelector } from "@/hooks/useAppSelector";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsVendor } from "@/hooks/useIsVendor";
 import { useCartActions } from "@/hooks/useCartActions";
 import { useCartTotals } from "@/hooks/useCartTotals";
-import { setTermsAccepted } from "@/store/slices/cartSlice";
 
 export function CartDrawer() {
   const { isOpen, closeCart } = useCartUi();
-  const dispatch = useAppDispatch();
   const { isLoading: authLoading } = useAuth();
   const isVendor = useIsVendor();
   const { setQuantity, setItemNote, remove } = useCartActions();
@@ -41,7 +36,6 @@ export function CartDrawer() {
   const cartStatus = useAppSelector((state) => state.cart.status);
   const {
     items,
-    extras,
     itemCount,
     originalSubtotalInPaise,
     subtotalInPaise,
@@ -249,20 +243,7 @@ export function CartDrawer() {
             totalInPaise={totalInPaise}
           />
 
-          <div className="flex items-start gap-2">
-            <Checkbox
-              id="cart-terms"
-              checked={extras.termsAccepted}
-              onCheckedChange={(checked) =>
-                dispatch(setTermsAccepted(checked === true))
-              }
-            />
-            <Label htmlFor="cart-terms" className="text-xs leading-snug font-normal">
-              I agree with Terms &amp; Conditions
-            </Label>
-          </div>
-
-          {extras.termsAccepted && items.length > 0 ? (
+          {items.length > 0 ? (
             <Button asChild className="w-full" size="lg">
               <Link href="/checkout" onClick={closeCart}>
                 Checkout

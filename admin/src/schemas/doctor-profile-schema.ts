@@ -130,10 +130,10 @@ export function validateDoctorProfileForm(
       phone: phoneDigits,
       email: values.email.trim().toLowerCase(),
       location: values.location.trim(),
-      education: values.education.trim(),
-      degree: values.degree.trim(),
-      workHistory: values.workHistory.trim(),
-      workDays: values.workDays.trim(),
+      qualifications: values.qualifications.map((item) => ({
+        title: item.title.trim(),
+        content: item.content.trim(),
+      })),
       state: values.state.trim(),
       city: values.city.trim(),
     },
@@ -158,10 +158,12 @@ export function toDoctorProfilePayload(
     phone: `+91 ${values.phone.replace(/\D/g, "")}`,
     email: values.email.trim().toLowerCase(),
     location: values.location.trim(),
-    education: values.education.trim(),
-    degree: values.degree.trim(),
-    workHistory: values.workHistory.trim(),
-    workDays: values.workDays.trim(),
+    qualifications: values.qualifications
+      .map((item) => ({
+        title: item.title.trim(),
+        content: item.content.trim(),
+      }))
+      .filter((item) => item.title.length > 0 || item.content.length > 0),
     photoUrl: values.photoUrl.trim(),
     photoPublicId: values.photoPublicId.trim(),
     active: values.active,

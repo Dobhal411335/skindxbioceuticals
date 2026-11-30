@@ -94,7 +94,7 @@ describe("HeaderAccountMenu", () => {
     });
   });
 
-  it("shows Sign in menu with customer and vendor login when logged out", async () => {
+  it("shows Sign in menu with customer and distributor login when logged out", async () => {
     const user = userEvent.setup();
     renderMenu(null, "unauthenticated");
     await user.click(screen.getByRole("button", { name: /^sign in$/i }));
@@ -106,9 +106,9 @@ describe("HeaderAccountMenu", () => {
       "href",
       "/account/register",
     );
-    expect(screen.getByRole("menuitem", { name: /vendor login/i })).toHaveAttribute(
+    expect(screen.getByRole("menuitem", { name: /distributor login/i })).toHaveAttribute(
       "href",
-      "/vendor/login",
+      "/distributor/login",
     );
   });
 

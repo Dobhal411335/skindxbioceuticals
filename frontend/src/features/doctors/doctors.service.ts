@@ -83,10 +83,15 @@ export const getDoctorProfiles = cache(async (): Promise<DoctorProfile[]> => {
         phone: item.phone ?? "",
         email: item.email ?? "",
         location: item.location ?? "",
-        education: item.education ?? "",
-        degree: item.degree ?? "",
-        workHistory: item.workHistory ?? "",
-        workDays: item.workDays ?? "",
+        qualifications: Array.isArray(item.qualifications)
+          ? item.qualifications
+              .filter((q) => q && typeof q === "object")
+              .map((q) => ({
+                title: typeof q.title === "string" ? q.title : "",
+                content: typeof q.content === "string" ? q.content : "",
+              }))
+              .filter((q) => q.title.trim().length > 0 || q.content.trim().length > 0)
+          : [],
       }))
       .filter(
         (item) =>

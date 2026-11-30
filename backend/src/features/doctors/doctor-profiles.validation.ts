@@ -2,7 +2,10 @@ import { z } from 'zod';
 import { INDIA_STATES } from '@/lib/india-states';
 import { normalizeDoctorName } from './doctors.constants';
 
-const optionalText = (max: number) => z.string().trim().max(max).default('');
+const doctorQualificationItemSchema = z.object({
+  title: z.string().trim().max(200).default(''),
+  content: z.string().trim().max(20_000).default(''),
+});
 
 function normalizeDoctorPhone(value: string): string {
   const digits = value.replace(/\D/g, '');
@@ -62,10 +65,13 @@ export const doctorProfileBodySchema = z.object({
     }),
   email: z.string().trim().email('Enter a valid email').max(254).transform((value) => value.toLowerCase()),
   location: z.string().trim().min(1, 'Location is required').max(2000),
-  education: optionalText(4000),
-  degree: optionalText(4000),
-  workHistory: optionalText(4000),
-  workDays: optionalText(4000),
+  qualifications: z
+    .array(doctorQualificationItemSchema)
+    .max(20, 'Add at most 20 qualification sections')
+    .default([])
+    .transform((items) =>
+      items.filter((item) => item.title.length > 0 || item.content.length > 0),
+    ),
   photoUrl: photoUrlSchema,
   photoPublicId: z.string().trim().max(500).default(''),
   active: z.boolean().default(true),
@@ -145,10 +151,17 @@ export function normalizeDoctorProfileInput(raw: unknown): unknown {
     phone: text(payload.phone),
     email: typeof payload.email === 'string' ? payload.email.trim().toLowerCase() : payload.email,
     location: text(payload.location),
-    education: text(payload.education),
-    degree: text(payload.degree),
-    workHistory: text(payload.workHistory),
-    workDays: text(payload.workDays),
+    qualifications: Array.isArray(payload.qualifications)
+      ? payload.qualifications
+          .filter(
+            (item): item is Record<string, unknown> =>
+              Boolean(item) && typeof item === 'object',
+          )
+          .map((item) => ({
+            title: typeof item.title === 'string' ? item.title.trim() : '',
+            content: typeof item.content === 'string' ? item.content.trim() : '',
+          }))
+      : [],
     photoUrl,
     photoPublicId,
     active: payload.active ?? true,

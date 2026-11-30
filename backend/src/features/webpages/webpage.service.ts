@@ -25,7 +25,7 @@ type JsonImageInput = Prisma.InputJsonValue;
 export const RESERVED_WEBPAGE_SLUGS = new Set([
   'about',
   'account',
-  'become-vendor',
+  'become-distributor',
   'blog',
   'cart',
   'category',
@@ -34,7 +34,7 @@ export const RESERVED_WEBPAGE_SLUGS = new Set([
   'doctors',
   'faq',
   'products',
-  'vendor',
+  'distributor',
   'wishlist',
   'api',
   'admin',

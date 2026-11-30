@@ -46,7 +46,7 @@ const RESERVED_PAGE_SLUGS = new Set([
   "account",
   "admin",
   "api",
-  "become-vendor",
+  "become-distributor",
   "blog",
   "careers",
   "cart",
@@ -60,7 +60,7 @@ const RESERVED_PAGE_SLUGS = new Set([
   "sitemap",
   "testimonials",
   "unsubscribe",
-  "vendor",
+  "distributor",
   "wishlist",
 ]);
 
@@ -71,7 +71,7 @@ const COMPANY_LINKS: SitemapLink[] = [
   { label: "About", href: ABOUT_HREF },
   { label: "Doctors", href: "/doctors" },
   { label: "Careers", href: "/careers" },
-  { label: "Become a vendor", href: "/become-vendor" },
+  { label: "Become a distributor", href: "/become-distributor" },
 ];
 
 const SUPPORT_LINKS: SitemapLink[] = [

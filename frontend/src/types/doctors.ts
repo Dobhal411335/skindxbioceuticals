@@ -1,3 +1,8 @@
+export type DoctorQualificationItem = {
+  title: string;
+  content: string;
+};
+
 export type DoctorProfile = {
   id: string;
   siteCode: "IN" | "COM";
@@ -10,10 +15,7 @@ export type DoctorProfile = {
   phone: string;
   email: string;
   location: string;
-  education: string;
-  degree: string;
-  workHistory: string;
-  workDays: string;
+  qualifications: DoctorQualificationItem[];
   photoUrl: string;
   active: boolean;
   order: number;

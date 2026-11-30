@@ -40,10 +40,7 @@ function createEmptyFormValues(): DoctorProfileFormValues {
     phone: "",
     email: "",
     location: "",
-    education: "",
-    degree: "",
-    workHistory: "",
-    workDays: "",
+    qualifications: [{ title: "", content: "" }],
     photoUrl: "",
     photoPublicId: "",
     active: true,
@@ -74,10 +71,13 @@ function dtoToFormValues(doctor: DoctorProfileDto): DoctorProfileFormValues {
     phone: phoneDigits(doctor.phone ?? ""),
     email: doctor.email ?? "",
     location: doctor.location ?? "",
-    education: doctor.education ?? "",
-    degree: doctor.degree ?? "",
-    workHistory: doctor.workHistory ?? "",
-    workDays: doctor.workDays ?? "",
+    qualifications:
+      Array.isArray(doctor.qualifications) && doctor.qualifications.length > 0
+        ? doctor.qualifications.map((item) => ({
+            title: item.title ?? "",
+            content: item.content ?? "",
+          }))
+        : [{ title: "", content: "" }],
     photoUrl: doctor.photoUrl,
     photoPublicId: doctor.photoPublicId,
     active: doctor.active,

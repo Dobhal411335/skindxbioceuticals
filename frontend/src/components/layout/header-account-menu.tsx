@@ -39,7 +39,7 @@ import { clearWishlist } from "@/store/slices/wishlistSlice";
 const GUEST_AUTH_ROUTES = [
   "/account/login",
   "/account/register",
-  "/vendor/login",
+  "/distributor/login",
 ] as const;
 
 export function HeaderAccountMenu() {
@@ -142,12 +142,12 @@ export function HeaderAccountMenu() {
                 </Button>
                 <Button variant="ghost" className="justify-start gap-2" asChild>
                   <Link
-                    href="/vendor/login"
+                    href="/distributor/login"
                     prefetch
                     onClick={() => setMobileOpen(false)}
                   >
                     <Handshake className="size-4" />
-                    Vendor login
+                    Distributor login
                   </Link>
                 </Button>
               </div>
@@ -190,9 +190,9 @@ export function HeaderAccountMenu() {
             </Link>
           </DropdownMenuItem>
           <DropdownMenuItem asChild>
-            <Link href="/vendor/login" prefetch>
+            <Link href="/distributor/login" prefetch>
               <Handshake className="size-4" />
-              Vendor login
+              Distributor login
             </Link>
           </DropdownMenuItem>
         </DropdownMenuContent>

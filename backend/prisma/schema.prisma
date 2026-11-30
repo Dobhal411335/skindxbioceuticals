@@ -1932,10 +1932,7 @@ model DoctorProfile {
   phone            String   @default("")
   email            String   @default("")
   location         String   @default("") @db.Text
-  education        String   @default("") @db.Text
-  degree           String   @default("") @db.Text
-  workHistory      String   @default("") @map("work_history") @db.Text
-  workDays         String   @default("") @map("work_days") @db.Text
+  qualifications   Json     @default("[]")
   photoUrl         String   @map("photo_url")
   photoPublicId    String   @default("") @map("photo_public_id")
   active           Boolean  @default(true)

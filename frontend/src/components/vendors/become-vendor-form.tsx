@@ -194,8 +194,8 @@ function DocumentUploadField({
 
           {uploading ? (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-background/70">
-              <Loader2 className="size-8 animate-spin text-primary" />
-              <span className="text-xs font-medium text-foreground">
+              <Loader2 className="size-8 animate-spin text-[#08214f]" />
+              <span className="text-xs font-medium text-[#08214f]">
                 Uploading…
               </span>
             </div>
@@ -215,8 +215,8 @@ function DocumentUploadField({
           ) : null}
         </div>
       ) : (
-        <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-dashed border-border px-3 py-3 text-sm text-foreground transition-colors hover:border-primary/50 hover:bg-primary/5">
-          <Upload className="size-4 text-primary" />
+        <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-dashed border-[#08214f]/25 px-3 py-3 text-sm text-[#08214f] transition-colors hover:border-[#f5b922] hover:bg-[#f5b922]/10">
+          <Upload className="size-4 text-[#08214f]" />
           Choose file
           <input
             type="file"
@@ -454,31 +454,35 @@ export function BecomeVendorForm() {
 
   if (showThankYou) {
     return (
-      <div className="mx-auto max-w-xl rounded-xl border border-border bg-background p-8 text-center shadow-[var(--shadow-card)] motion-safe:animate-[fade-up_0.55s_ease-out_both] motion-reduce:animate-none">
+      <div className="mx-auto max-w-xl rounded-xl border border-[#0b2c6b]/15 bg-background p-8 text-center shadow-[0_18px_50px_-15px_rgba(8,33,79,0.16)] motion-safe:animate-[fade-up_0.55s_ease-out_both] motion-reduce:animate-none">
         <div className="relative mx-auto mb-5 flex size-24 items-center justify-center">
           <span
-            className="absolute inline-flex size-full animate-ping rounded-full bg-primary/25 opacity-75 duration-1000 motion-reduce:animate-none"
+            className="absolute inline-flex size-full animate-ping rounded-full bg-[#f5b922]/30 opacity-75 duration-1000 motion-reduce:animate-none"
             aria-hidden
           />
           <span
-            className="absolute inline-flex size-20 animate-pulse rounded-full bg-primary/20 duration-700 motion-reduce:animate-none"
+            className="absolute inline-flex size-20 animate-pulse rounded-full bg-[#08214f]/15 duration-700 motion-reduce:animate-none"
             aria-hidden
           />
           <span
-            className="absolute inline-flex size-28 animate-pulse rounded-full border border-primary/25 motion-reduce:animate-none"
+            className="absolute inline-flex size-28 animate-pulse rounded-full border border-[#f5b922]/40 motion-reduce:animate-none"
             aria-hidden
           />
-          <div className="relative flex size-16 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-xl shadow-primary/30 ring-4 ring-primary/10 motion-safe:animate-[vendor-thank-you-heartbeat_1.2s_ease-in-out_infinite] motion-reduce:animate-none">
+          <div className="relative flex size-16 items-center justify-center rounded-full bg-[#08214f] text-[#f5b922] shadow-xl shadow-[#08214f]/30 ring-4 ring-[#f5b922]/25 motion-safe:animate-[vendor-thank-you-heartbeat_1.2s_ease-in-out_infinite] motion-reduce:animate-none">
             <CheckCircle2 className="size-9 stroke-[2.4]" aria-hidden />
           </div>
         </div>
-        <h2 className="text-2xl font-semibold">Thank you</h2>
+        <h2 className="text-2xl font-semibold text-[#08214f]">Thank you</h2>
         <p className="mt-2 text-muted-foreground">
           Your vendor application has been received. Our team will review it and
           email you once it is approved.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <Button asChild variant="outline" className="h-11 px-6">
+          <Button
+            asChild
+            variant="outline"
+            className="h-11 border-[#08214f]/25 px-6 text-[#08214f] hover:bg-[#08214f]/5"
+          >
             <Link href="/">
               <HomeIcon className="mr-2 size-4" />
               Home
@@ -486,11 +490,11 @@ export function BecomeVendorForm() {
           </Button>
           <Button
             asChild
-            className="h-11 bg-primary px-6 text-primary-foreground hover:bg-primary-hover"
+            className="h-11 bg-[#08214f] px-6 text-white hover:bg-[#0d3378]"
           >
-            <Link href="/vendor/login">
+            <Link href="/distributor/login">
               <LogInIcon className="mr-2 size-4" />
-              Vendor Login
+              Distributor Login
             </Link>
           </Button>
         </div>
@@ -499,45 +503,39 @@ export function BecomeVendorForm() {
   }
 
   return (
-    <div className="mx-auto grid max-w-6xl overflow-hidden rounded-xl border border-border bg-background shadow-[var(--shadow-card)] lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.15fr)]">
-      <aside className="relative hidden min-h-[36rem] self-stretch bg-surface lg:block">
-        <Image
-          src="/person/vendor.webp"
-          alt="SkinDx Bioceuticals vendor partnership"
-          fill
-          priority
-          sizes="(min-width: 1024px) 45vw, 100vw"
-          className="object-cover object-center"
-        />
-        <div
-          className="absolute inset-0 bg-gradient-to-t from-[#17191c]/55 via-[#17191c]/15 to-transparent"
-          aria-hidden
-        />
-        <div className="absolute inset-x-0 bottom-0 p-8 text-white">
-          <p className="text-sm font-semibold tracking-[0.16em] text-white/80 uppercase">
-            Partner with us
-          </p>
-          <p className="mt-2 max-w-sm text-2xl leading-snug font-semibold tracking-tight">
-            Grow with SkinDx Bioceuticals as a trusted vendor.
-          </p>
+    <div className="mx-auto grid max-w-6xl items-start rounded-xl border border-[#0b2c6b]/15 bg-background shadow-[0_18px_50px_-15px_rgba(8,33,79,0.16)] lg:grid-cols-[478px_minmax(0,1fr)]">
+      <aside className="hidden w-full overflow-hidden bg-[#071c45] lg:sticky lg:top-24 lg:block lg:aspect-[799/1024] lg:rounded-l-xl">
+        <div className="relative h-full w-full">
+          <Image
+            src="/person/distributor.webp"
+            alt="SkinDx Bioceuticals distributor partnership"
+            fill
+            loading="eager"
+            sizes="(min-width: 1024px) 478px, 100vw"
+            className="object-contain object-center"
+          />
         </div>
       </aside>
 
       <div className="p-6 sm:p-8 lg:p-10">
-        <div className="relative mb-6 overflow-hidden rounded-lg lg:hidden">
-          <div className="relative aspect-[16/9]">
+        <div className="relative mb-6 overflow-hidden rounded-lg bg-[#071c45] lg:hidden">
+          <div className="relative mx-auto aspect-[799/1024] max-h-96 w-full">
             <Image
-              src="/person/vendor.webp"
-              alt="SkinDx Bioceuticals vendor partnership"
+              src="/person/distributor.webp"
+              alt="SkinDx Bioceuticals distributor partnership"
               fill
+              loading="eager"
               sizes="100vw"
-              className="object-cover object-center"
+              className="object-contain object-center"
             />
           </div>
         </div>
 
         <div className="mb-6">
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+          <span className="inline-flex items-center rounded-full border border-[#f5b922]/50 bg-[#f5b922]/15 px-3 py-1 text-xs font-semibold tracking-wide text-[#08214f] uppercase">
+            Distributor &amp; Partner Program
+          </span>
+          <h1 className="mt-3 text-2xl font-semibold tracking-tight text-[#08214f] sm:text-3xl">
             Become a Vendor
           </h1>
           <p className="mt-1.5 text-sm text-muted-foreground">
@@ -545,26 +543,27 @@ export function BecomeVendorForm() {
           </p>
         </div>
 
-        <div className="mb-3 h-2 w-full overflow-hidden rounded-full bg-muted">
+        <div className="mb-3 h-2 w-full overflow-hidden rounded-full bg-[#08214f]/10">
           <div
-            className="h-full rounded-full bg-primary transition-all duration-300"
+            className="h-full rounded-full bg-gradient-to-r from-[#08214f] via-[#0e3985] to-[#f5b922] transition-all duration-300"
             style={{ width: `${(currentSection / TOTAL_SECTIONS) * 100}%` }}
           />
         </div>
-        <p className="mb-6 text-xs text-muted-foreground">
+        <p className="mb-6 text-xs font-medium text-[#08214f]/75">
           Step {currentSection} of {TOTAL_SECTIONS}
         </p>
 
         <div className="space-y-6">
         {currentSection === 1 ? (
           <section className="space-y-4">
-            <h2 className="text-lg font-medium">Business Information</h2>
+            <h2 className="text-lg font-semibold text-[#08214f]">Business Information</h2>
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-2">
                 <Label>Business / Company Name *</Label>
                 <Input
                   value={formData.businessName}
                   onChange={(e) => patch({ businessName: e.target.value })}
+                  placeholder="e.g. Acme Pharma Distributors Pvt. Ltd."
                 />
               </div>
               <div className="space-y-2">
@@ -591,6 +590,7 @@ export function BecomeVendorForm() {
                 <Input
                   value={formData.industryCategory}
                   onChange={(e) => patch({ industryCategory: e.target.value })}
+                  placeholder="e.g. Skincare, Dermatology, Cosmeceuticals"
                 />
               </div>
               <div className="space-y-2">
@@ -601,6 +601,7 @@ export function BecomeVendorForm() {
                   max={new Date().getFullYear()}
                   value={formData.yearOfEstablishment}
                   onChange={(e) => patch({ yearOfEstablishment: e.target.value })}
+                  placeholder="e.g. 2018"
                 />
               </div>
               <div className="space-y-2">
@@ -630,6 +631,7 @@ export function BecomeVendorForm() {
                     patch({ panNumber: e.target.value.toUpperCase() })
                   }
                   maxLength={10}
+                  placeholder="e.g. ABCDE1234F"
                 />
               </div>
               <div className="flex items-center gap-2 md:col-span-2">
@@ -653,6 +655,7 @@ export function BecomeVendorForm() {
                       patch({ gstNumber: e.target.value.toUpperCase() })
                     }
                     maxLength={15}
+                    placeholder="e.g. 27ABCDE1234F1Z5"
                   />
                 </div>
               ) : null}
@@ -661,6 +664,7 @@ export function BecomeVendorForm() {
                 <Input
                   value={formData.msmeNumber}
                   onChange={(e) => patch({ msmeNumber: e.target.value })}
+                  placeholder="e.g. UDYAM-MH-01-0012345 (optional)"
                 />
               </div>
             </div>
@@ -669,13 +673,14 @@ export function BecomeVendorForm() {
 
         {currentSection === 2 ? (
           <section className="space-y-4">
-            <h2 className="text-lg font-medium">Contact & Address</h2>
+            <h2 className="text-lg font-semibold text-[#08214f]">Contact & Address</h2>
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-2">
                 <Label>Contact Person *</Label>
                 <Input
                   value={formData.contactPerson}
                   onChange={(e) => patch({ contactPerson: e.target.value })}
+                  placeholder="e.g. Rahul Sharma"
                 />
               </div>
               <div className="space-y-2">
@@ -683,6 +688,7 @@ export function BecomeVendorForm() {
                 <Input
                   value={formData.designation}
                   onChange={(e) => patch({ designation: e.target.value })}
+                  placeholder="e.g. Managing Director"
                 />
               </div>
               <div className="space-y-2">
@@ -694,6 +700,7 @@ export function BecomeVendorForm() {
                       mobile: e.target.value.replace(/\D/g, "").slice(0, 10),
                     })
                   }
+                  placeholder="10-digit mobile number"
                 />
               </div>
               <div className="space-y-2">
@@ -705,6 +712,7 @@ export function BecomeVendorForm() {
                       alternateMobile: e.target.value.replace(/\D/g, "").slice(0, 10),
                     })
                   }
+                  placeholder="Alternate 10-digit number (optional)"
                 />
               </div>
               <div className="space-y-2">
@@ -713,6 +721,7 @@ export function BecomeVendorForm() {
                   type="email"
                   value={formData.email}
                   onChange={(e) => patch({ email: e.target.value })}
+                  placeholder="e.g. partner@company.com"
                 />
               </div>
               <div className="space-y-2">
@@ -724,6 +733,7 @@ export function BecomeVendorForm() {
                       whatsappNumber: e.target.value.replace(/\D/g, "").slice(0, 10),
                     })
                   }
+                  placeholder="10-digit WhatsApp number (optional)"
                 />
               </div>
               <div className="space-y-2 md:col-span-2">
@@ -731,6 +741,7 @@ export function BecomeVendorForm() {
                 <Textarea
                   value={formData.address}
                   onChange={(e) => patch({ address: e.target.value })}
+                  placeholder="Building, street, area, landmark"
                 />
               </div>
               <div className="space-y-2">
@@ -738,6 +749,7 @@ export function BecomeVendorForm() {
                 <Input
                   value={formData.city}
                   onChange={(e) => patch({ city: e.target.value })}
+                  placeholder="e.g. Mumbai"
                 />
               </div>
               <div className="space-y-2">
@@ -767,6 +779,7 @@ export function BecomeVendorForm() {
                       pincode: e.target.value.replace(/\D/g, "").slice(0, 6),
                     })
                   }
+                  placeholder="6-digit pincode (e.g. 400001)"
                 />
               </div>
               <div className="space-y-2">
@@ -774,6 +787,7 @@ export function BecomeVendorForm() {
                 <Input
                   value={formData.country}
                   onChange={(e) => patch({ country: e.target.value })}
+                  placeholder="e.g. India"
                 />
               </div>
             </div>
@@ -782,13 +796,13 @@ export function BecomeVendorForm() {
 
         {currentSection === 3 ? (
           <section className="space-y-4">
-            <h2 className="text-lg font-medium">Supply & Documents</h2>
+            <h2 className="text-lg font-semibold text-[#08214f]">Supply & Documents</h2>
             <div className="space-y-2">
               <Label>Delivery Capability *</Label>
               <Textarea
                 value={formData.deliveryCapability}
                 onChange={(e) => patch({ deliveryCapability: e.target.value })}
-                placeholder="Regions / capacity details"
+                placeholder="Regions covered, dispatch lead time, and monthly capacity"
               />
             </div>
             <div className="grid gap-4 md:grid-cols-2">
@@ -843,13 +857,14 @@ export function BecomeVendorForm() {
 
         {currentSection === 4 ? (
           <section className="space-y-4">
-            <h2 className="text-lg font-medium">Bank Details</h2>
+            <h2 className="text-lg font-semibold text-[#08214f]">Bank Details</h2>
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-2">
                 <Label>Bank Name *</Label>
                 <Input
                   value={formData.bankName}
                   onChange={(e) => patch({ bankName: e.target.value })}
+                  placeholder="e.g. HDFC Bank"
                 />
               </div>
               <div className="space-y-2">
@@ -857,6 +872,7 @@ export function BecomeVendorForm() {
                 <Input
                   value={formData.accountHolderName}
                   onChange={(e) => patch({ accountHolderName: e.target.value })}
+                  placeholder="Name as per bank records"
                 />
               </div>
               <div className="space-y-2">
@@ -864,6 +880,7 @@ export function BecomeVendorForm() {
                 <Input
                   value={formData.accountNumber}
                   onChange={(e) => patch({ accountNumber: e.target.value })}
+                  placeholder="Enter bank account number"
                 />
               </div>
               <div className="space-y-2">
@@ -873,6 +890,7 @@ export function BecomeVendorForm() {
                   onChange={(e) =>
                     patch({ ifscCode: e.target.value.toUpperCase() })
                   }
+                  placeholder="e.g. HDFC0001234"
                 />
               </div>
               <div className="space-y-2 md:col-span-2">
@@ -880,6 +898,7 @@ export function BecomeVendorForm() {
                 <Input
                   value={formData.branch}
                   onChange={(e) => patch({ branch: e.target.value })}
+                  placeholder="e.g. Andheri West, Mumbai"
                 />
               </div>
             </div>
@@ -888,12 +907,13 @@ export function BecomeVendorForm() {
 
         {currentSection === 5 ? (
           <section className="space-y-4">
-            <h2 className="text-lg font-medium">Compliance & Verification</h2>
+            <h2 className="text-lg font-semibold text-[#08214f]">Compliance & Verification</h2>
             <div className="space-y-2">
               <Label>Quality Certifications</Label>
               <Textarea
                 value={formData.qualityCertifications}
                 onChange={(e) => patch({ qualityCertifications: e.target.value })}
+                placeholder="e.g. ISO 9001, GMP, CDSCO (optional)"
               />
             </div>
             <div className="space-y-2">
@@ -901,6 +921,7 @@ export function BecomeVendorForm() {
               <Textarea
                 value={formData.returnPolicy}
                 onChange={(e) => patch({ returnPolicy: e.target.value })}
+                placeholder="Describe your return, replacement, and damaged-goods policy"
               />
             </div>
             <div className="grid gap-4 md:grid-cols-2">
@@ -913,6 +934,7 @@ export function BecomeVendorForm() {
                       aadhaarNumber: e.target.value.replace(/\D/g, "").slice(0, 12),
                     })
                   }
+                  placeholder="12-digit Aadhaar number (optional)"
                 />
               </div>
               <DocumentUploadField
@@ -936,12 +958,13 @@ export function BecomeVendorForm() {
 
         {currentSection === 6 ? (
           <section className="space-y-4">
-            <h2 className="text-lg font-medium">Review & Submit</h2>
+            <h2 className="text-lg font-semibold text-[#08214f]">Review & Submit</h2>
             <div className="space-y-2">
               <Label>Referred By</Label>
               <Input
                 value={formData.referredBy}
                 onChange={(e) => patch({ referredBy: e.target.value })}
+                placeholder="Name or code of referrer (optional)"
               />
             </div>
             <div className="space-y-2">
@@ -949,9 +972,10 @@ export function BecomeVendorForm() {
               <Textarea
                 value={formData.additionalNotes}
                 onChange={(e) => patch({ additionalNotes: e.target.value })}
+                placeholder="Any additional information you would like to share (optional)"
               />
             </div>
-            <div className="space-y-3 rounded-lg border border-border bg-surface/60 p-4">
+            <div className="space-y-3 rounded-lg border border-[#08214f]/15 bg-[#08214f]/[0.03] p-4">
               <div className="flex items-start gap-2">
                 <Checkbox
                   id="terms"
@@ -977,11 +1001,11 @@ export function BecomeVendorForm() {
           </section>
         ) : null}
 
-        <div className="flex flex-wrap justify-between gap-3 border-t border-border pt-6">
+        <div className="flex flex-wrap justify-between gap-3 border-t border-[#08214f]/15 pt-6">
           <Button
             type="button"
             variant="outline"
-            className="h-11 min-w-[7.5rem] px-5"
+            className="h-11 min-w-[7.5rem] border-[#08214f]/25 px-5 text-[#08214f] hover:bg-[#08214f]/5"
             disabled={currentSection === 1 || isSubmitting}
             onClick={() => setCurrentSection((prev) => Math.max(1, prev - 1))}
           >
@@ -990,7 +1014,7 @@ export function BecomeVendorForm() {
           {currentSection < TOTAL_SECTIONS ? (
             <Button
               type="button"
-              className="h-11 min-w-[7.5rem] bg-primary px-5 text-primary-foreground hover:bg-primary-hover"
+              className="h-11 min-w-[7.5rem] bg-[#08214f] px-5 text-white hover:bg-[#0d3378]"
               onClick={nextSection}
             >
               Next
@@ -998,7 +1022,7 @@ export function BecomeVendorForm() {
           ) : (
             <Button
               type="button"
-              className="h-11 bg-primary px-5 text-primary-foreground hover:bg-primary-hover"
+              className="h-11 bg-[#f5b922] px-5 font-semibold text-[#08214f] hover:bg-[#e5a510]"
               disabled={isSubmitting}
               onClick={() => void handleSubmit()}
             >
@@ -1010,10 +1034,10 @@ export function BecomeVendorForm() {
         <p className="text-center text-sm text-muted-foreground">
           Already approved?{" "}
           <Link
-            href="/vendor/login"
-            className="font-medium text-primary underline-offset-4 hover:underline"
+            href="/distributor/login"
+            className="font-medium text-[#08214f] underline-offset-4 hover:underline"
           >
-            Vendor login
+            Distributor login
           </Link>
         </p>
         </div>

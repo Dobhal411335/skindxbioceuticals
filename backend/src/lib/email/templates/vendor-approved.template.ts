@@ -16,7 +16,7 @@ export function renderVendorApprovedEmail(
   const contactPerson = stripControlChars(input.contactPerson);
   const username = stripControlChars(input.username);
   const password = stripControlChars(input.password);
-  const loginUrl = `${brand.siteUrl}/vendor/login`;
+  const loginUrl = `${brand.siteUrl}/distributor/login`;
 
   const contentHtml = [
     paragraphHtml(`Dear ${escapeHtml(contactPerson)},`),
@@ -28,7 +28,7 @@ export function renderVendorApprovedEmail(
       <p style="margin:0 0 8px;"><strong>Username:</strong> ${escapeHtml(username)}</p>
       <p style="margin:0;"><strong>Password:</strong> ${escapeHtml(password)}</p>
     </div>`,
-    ctaButtonHtml('Vendor Login', loginUrl),
+    ctaButtonHtml('Distributor Login', loginUrl),
     linkFallbackHtml(loginUrl),
     paragraphHtml(
       'If you have any questions, please contact our support team.',

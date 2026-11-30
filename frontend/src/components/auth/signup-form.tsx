@@ -8,7 +8,6 @@ import { Eye, EyeOff } from "lucide-react";
 
 import { GoogleSignInButton } from "@/components/auth/google-sign-in-button";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
@@ -26,7 +25,6 @@ function SignupFormInner() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -40,13 +38,6 @@ function SignupFormInner() {
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setFieldErrors({});
-
-    if (!acceptedTerms) {
-      showError("Please accept the Terms & Conditions to continue.", {
-        id: "auth.signup.terms",
-      });
-      return;
-    }
 
     const parsed = registerFormSchema.safeParse({
       name,
@@ -91,39 +82,27 @@ function SignupFormInner() {
   };
 
   return (
-    <div className="mx-auto grid w-full max-w-5xl overflow-hidden rounded-xl border border-border bg-background shadow-[var(--shadow-card)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-      <aside className="relative hidden min-h-[32rem] self-stretch bg-surface lg:block">
+    <div className="mx-auto grid w-full max-w-5xl items-start rounded-xl border border-border bg-background shadow-[var(--shadow-card)] lg:grid-cols-[478px_minmax(0,1fr)]">
+      <aside className="relative hidden w-full overflow-hidden bg-white lg:sticky lg:top-24 lg:block lg:aspect-[1112/1415] lg:rounded-l-xl">
         <Image
           src="/person/signup_login.webp"
           alt="SkinDx Bioceuticals customer account"
           fill
           priority
-          sizes="(min-width: 1024px) 50vw, 100vw"
-          className="object-cover object-center"
+          sizes="(min-width: 1024px) 478px, 100vw"
+          className="object-contain object-center"
         />
-        <div
-          className="absolute inset-0 bg-gradient-to-t from-[#17191c]/55 via-[#17191c]/15 to-transparent"
-          aria-hidden
-        />
-        <div className="absolute inset-x-0 bottom-0 p-8 text-white">
-          <p className="text-sm font-semibold tracking-[0.16em] text-white/80 uppercase">
-            Join SkinDx
-          </p>
-          <p className="mt-2 max-w-sm text-2xl leading-snug font-semibold tracking-tight">
-            Create your account to shop, track orders, and save favourites.
-          </p>
-        </div>
       </aside>
 
-      <div className="flex flex-col justify-center p-6 sm:p-8 lg:p-10">
+      <div className="flex flex-col p-6 sm:p-8 lg:p-10">
         <div className="relative mb-6 overflow-hidden rounded-lg lg:hidden">
-          <div className="relative aspect-[16/9]">
+          <div className="relative mx-auto aspect-[1112/1415] max-h-96 w-full">
             <Image
               src="/person/signup_login.webp"
               alt="SkinDx Bioceuticals customer account"
               fill
               sizes="100vw"
-              className="object-cover object-center"
+              className="object-contain object-center"
             />
           </div>
         </div>
@@ -151,6 +130,7 @@ function SignupFormInner() {
               type="text"
               autoComplete="name"
               required
+              autoFocus
               value={name}
               onChange={(event) => setName(event.target.value)}
               disabled={isSubmitting}
@@ -271,47 +251,6 @@ function SignupFormInner() {
             ) : null}
           </div>
 
-          <div className="flex items-start gap-2">
-            <Checkbox
-              id="signup-terms"
-              checked={acceptedTerms}
-              onCheckedChange={(checked) => setAcceptedTerms(checked === true)}
-              disabled={isSubmitting}
-              className="mt-0.5"
-            />
-            <Label
-              htmlFor="signup-terms"
-              className="block text-xs leading-relaxed font-normal"
-            >
-              <span className="block">
-                I agree with the{" "}
-                <Link
-                  href="/terms-conditions-skindx-bioceuticals-policy"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-medium text-primary underline-offset-4 hover:underline"
-                  onClick={(event) => event.stopPropagation()}
-                >
-                  Terms &amp; Conditions
-                </Link>{" "}
-                and{" "}
-                <Link
-                  href="/privacy-policy-skindx-bioceuticals"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-medium text-primary underline-offset-4 hover:underline"
-                  onClick={(event) => event.stopPropagation()}
-                >
-                  Privacy Policy
-                </Link>
-                .
-              </span>
-              <span className="mt-0.5 block text-muted-foreground">
-                Consent is required before any live account creation.
-              </span>
-            </Label>
-          </div>
-
           <Button
             type="submit"
             className="h-11 w-full bg-primary text-primary-foreground hover:bg-primary-hover"
@@ -339,12 +278,7 @@ function SignupFormInner() {
         >
           <GoogleSignInButton text="signup_with" context="register" />
         </Suspense>
-        <p className="mt-3 text-center text-xs text-muted-foreground">
-          Google identity tokens are verified on the server before your session
-          is created.
-        </p>
-
-        <p className="mt-8 text-center text-sm text-muted-foreground">
+        <p className="mt-8 text-center text-md text-muted-foreground">
           Already have an account?{" "}
           <Link
             href="/account/login"

@@ -69,6 +69,7 @@ function LoginFormFields({
             type="email"
             autoComplete="email"
             required
+            autoFocus
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             disabled={isSubmitting}
@@ -129,7 +130,7 @@ function LoginFormFields({
           {isSubmitting ? "Signing in…" : "Log in"}
         </Button>
 
-        <div className="flex items-center justify-between gap-3 text-sm">
+        <div className="flex items-center justify-between gap-3 text-md">
           <div className="flex items-center gap-2">
             <Checkbox id="remember-me" />
             <Label htmlFor="remember-me" className="font-normal">
@@ -156,7 +157,7 @@ function LoginFormFields({
         <GoogleSignInButton text="signin_with" context="login" />
       </Suspense>
 
-      <p className="mt-6 text-center text-sm text-muted-foreground">
+      <p className="mt-6 text-center text-md text-muted-foreground">
         No account yet?{" "}
         <Link
           href="/account/register"
@@ -257,39 +258,27 @@ function LoginFormInner({ variant = "page" }: LoginFormProps) {
   }
 
   return (
-    <div className="mx-auto grid w-full max-w-5xl overflow-hidden rounded-xl border border-border bg-background shadow-[var(--shadow-card)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-      <aside className="relative hidden min-h-[28rem] self-stretch bg-surface lg:block">
+    <div className="mx-auto grid w-full max-w-5xl items-start rounded-xl border border-border bg-background shadow-[var(--shadow-card)] lg:grid-cols-[478px_minmax(0,1fr)]">
+      <aside className="relative hidden w-full overflow-hidden bg-white lg:sticky lg:top-24 lg:block lg:aspect-[1112/1415] lg:rounded-l-xl">
         <Image
           src="/person/signup_login.webp"
           alt="SkinDx Bioceuticals customer account"
           fill
           priority
-          sizes="(min-width: 1024px) 50vw, 100vw"
-          className="object-cover object-center"
+          sizes="(min-width: 1024px) 478px, 100vw"
+          className="object-contain object-center"
         />
-        <div
-          className="absolute inset-0 bg-gradient-to-t from-[#17191c]/55 via-[#17191c]/15 to-transparent"
-          aria-hidden
-        />
-        <div className="absolute inset-x-0 bottom-0 p-8 text-white">
-          <p className="text-sm font-semibold tracking-[0.16em] text-white/80 uppercase">
-            Welcome back
-          </p>
-          <p className="mt-2 max-w-sm text-2xl leading-snug font-semibold tracking-tight">
-            Sign in to manage orders, wishlist, and your SkinDx account.
-          </p>
-        </div>
       </aside>
 
-      <div className="flex flex-col justify-center p-6 sm:p-8 lg:p-10">
+      <div className="flex flex-col justify-center p-6 sm:p-8 lg:self-stretch lg:p-10">
         <div className="relative mb-6 overflow-hidden rounded-lg lg:hidden">
-          <div className="relative aspect-[16/9]">
+          <div className="relative mx-auto aspect-[1112/1415] max-h-96 w-full">
             <Image
               src="/person/signup_login.webp"
               alt="SkinDx Bioceuticals customer account"
               fill
               sizes="100vw"
-              className="object-cover object-center"
+              className="object-contain object-center"
             />
           </div>
         </div>

@@ -21,7 +21,8 @@ type DoctorsGridSectionProps = {
 };
 
 function doctorSubtitle(doctor: DoctorProfile): string {
-  if (doctor.degree.trim()) return doctor.degree.trim();
+  const firstQualificationTitle = doctor.qualifications[0]?.title?.trim();
+  if (firstQualificationTitle) return firstQualificationTitle;
   if (doctor.specializations.length > 1) {
     return doctor.specializations.slice(1).join(" · ");
   }

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Hospital, Menu } from "lucide-react";
+import { ArrowUpRight, Hospital, LogIn, Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useCompanyBasicInfo } from "@/providers/company-basic-info-provider";
@@ -72,6 +72,13 @@ export function MobileNav() {
           >
             <Hospital className="size-4 shrink-0 transition-transform duration-300 group-hover:scale-110" />
             Appointment your doctor
+          </Link>
+          <Link
+            href="/doctor/login"
+            className="group mt-2 flex items-center justify-center gap-3 rounded-full border border-primary bg-white px-4 py-3 text-center text-sm font-semibold text-primary shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:bg-primary hover:text-white hover:shadow-md focus:bg-primary focus:text-white focus-visible:bg-primary focus-visible:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:translate-y-0 active:bg-primary active:text-white"
+          >
+            <LogIn className="size-4 shrink-0 transition-transform duration-300 group-hover:scale-110" />
+            Doctor login
           </Link>
         </nav>
       </SheetContent>

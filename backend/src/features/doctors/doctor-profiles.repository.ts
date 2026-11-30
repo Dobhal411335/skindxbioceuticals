@@ -1,8 +1,32 @@
+import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
-import type { DoctorProfileRecord, DoctorProfileWrite } from './doctor-profiles.types';
+import type {
+  DoctorProfileRecord,
+  DoctorProfileWrite,
+  DoctorQualificationItem,
+} from './doctor-profiles.types';
 
-function mapRow(row: DoctorProfileRecord): DoctorProfileRecord {
-  return row;
+function normalizeQualifications(raw: Prisma.JsonValue): DoctorQualificationItem[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter(
+      (item): item is Prisma.JsonObject =>
+        Boolean(item) && typeof item === 'object' && !Array.isArray(item),
+    )
+    .map((item) => ({
+      title: typeof item.title === 'string' ? item.title : '',
+      content: typeof item.content === 'string' ? item.content : '',
+    }))
+    .filter((item) => item.title.trim().length > 0 || item.content.trim().length > 0);
+}
+
+function mapRow(
+  row: Omit<DoctorProfileRecord, 'qualifications'> & { qualifications: Prisma.JsonValue },
+): DoctorProfileRecord {
+  return {
+    ...row,
+    qualifications: normalizeQualifications(row.qualifications),
+  };
 }
 
 export class DoctorProfilesRepository {

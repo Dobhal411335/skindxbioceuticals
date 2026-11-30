@@ -119,10 +119,10 @@ function profileSearchText(doctor: DoctorProfile): string {
     doctor.location,
     doctor.city,
     doctor.state,
-    doctor.education,
-    doctor.degree,
-    doctor.workHistory,
-    doctor.workDays,
+    ...doctor.qualifications.flatMap((item) => [
+      item.title,
+      item.content.replace(/<[^>]+>/g, " "),
+    ]),
     doctor.about,
     doctor.experienceYears > 0 ? `${doctor.experienceYears}` : "",
   ]

@@ -8,7 +8,6 @@ import { CartLinePrice, getCartLinePricing } from "@/components/cart/cart-line-p
 import { CartOrderSummaryRows } from "@/components/cart/cart-order-summary-rows";
 import { QuantityStepper } from "@/components/cart/quantity-stepper";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
@@ -23,7 +22,6 @@ import { useCartTotals } from "@/hooks/useCartTotals";
 import { formatPaiseToInr } from "@/lib/utils";
 import {
   setCartNotes,
-  setTermsAccepted,
 } from "@/store/slices/cartSlice";
 
 export function CartPageView() {
@@ -287,37 +285,9 @@ export function CartPageView() {
               totalInPaise={totalInPaise}
             />
 
-            <div className="mt-4 flex items-start gap-2">
-              <Checkbox
-                id="cart-page-terms"
-                checked={extras.termsAccepted}
-                onCheckedChange={(checked) =>
-                  dispatch(setTermsAccepted(checked === true))
-                }
-              />
-              <Label
-                htmlFor="cart-page-terms"
-                className="text-xs leading-snug font-normal"
-              >
-                I agree with Terms &amp; Conditions
-              </Label>
-            </div>
-
-            {extras.termsAccepted ? (
-              <Button asChild className="mt-4 w-full rounded-full py-5" size="lg">
-                <Link href="/checkout"><ShoppingCart className="size-4 mr-2" /> Proceed to checkout</Link>
-              </Button>
-            ) : (
-              <Button
-                type="button"
-                className="mt-4 w-full rounded-full py-5"
-                size="lg"
-                disabled
-              >
-                <ShoppingCart className="size-4 mr-2" />
-                Proceed to checkout
-              </Button>
-            )}
+            <Button asChild className="mt-4 w-full rounded-full py-5" size="lg">
+              <Link href="/checkout"><ShoppingCart className="size-4 mr-2" /> Proceed to checkout</Link>
+            </Button>
             <Button
               asChild
               variant="outline"

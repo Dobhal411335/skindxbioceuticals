@@ -12,6 +12,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { hasVisibleHtmlContent } from "@/lib/rich-html";
+import { sanitizeRichHtml } from "@/lib/sanitize-rich-html";
 import { formatDoctorDisplayName, type DoctorProfile } from "@/types/doctors";
 
 type DoctorProfileModalProps = {
@@ -51,6 +53,17 @@ function TextBlock({ value }: { value: string }) {
   );
 }
 
+function RichHtmlBlock({ html }: { html: string }) {
+  if (!hasVisibleHtmlContent(html)) return null;
+  const safeHtml = sanitizeRichHtml(html);
+  return (
+    <div
+      className="prose prose-sm max-w-none text-sm leading-relaxed text-foreground [&_a]:text-primary [&_a]:underline [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:my-1.5 [&_ul]:list-disc [&_ul]:pl-5"
+      dangerouslySetInnerHTML={{ __html: safeHtml }}
+    />
+  );
+}
+
 export function DoctorProfileModal({
   open,
   onOpenChange,
@@ -60,13 +73,10 @@ export function DoctorProfileModal({
   onBookAppointment,
 }: DoctorProfileModalProps) {
   const phoneHref = doctor?.phone ? `tel:${doctor.phone.replace(/\s/g, "")}` : "";
-  const hasQualification = Boolean(
-    doctor &&
-      (doctor.education.trim() ||
-        doctor.degree.trim() ||
-        doctor.workHistory.trim() ||
-        doctor.workDays.trim()),
+  const qualifications = (doctor?.qualifications ?? []).filter(
+    (item) => item.title.trim().length > 0 || hasVisibleHtmlContent(item.content),
   );
+  const hasQualification = qualifications.length > 0;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -189,38 +199,16 @@ export function DoctorProfileModal({
                 {hasQualification ? (
                   <Section title="Qualification">
                     <div className="divide-y divide-border">
-                      {doctor.education.trim() ? (
-                        <div className="py-3 first:pt-0 last:pb-0">
-                          <p className="text-sm font-semibold text-foreground">
-                            Education
-                          </p>
-                          <TextBlock value={doctor.education} />
+                      {qualifications.map((item, index) => (
+                        <div key={index} className="py-3 first:pt-0 last:pb-0">
+                          {item.title.trim() ? (
+                            <p className="mb-1 text-sm font-semibold text-foreground">
+                              {item.title}
+                            </p>
+                          ) : null}
+                          <RichHtmlBlock html={item.content} />
                         </div>
-                      ) : null}
-                      {doctor.degree.trim() ? (
-                        <div className="py-3 first:pt-0 last:pb-0">
-                          <p className="text-sm font-semibold text-foreground">
-                            Degree
-                          </p>
-                          <TextBlock value={doctor.degree} />
-                        </div>
-                      ) : null}
-                      {doctor.workHistory.trim() ? (
-                        <div className="py-3 first:pt-0 last:pb-0">
-                          <p className="text-sm font-semibold text-foreground">
-                            Work history
-                          </p>
-                          <TextBlock value={doctor.workHistory} />
-                        </div>
-                      ) : null}
-                      {doctor.workDays.trim() ? (
-                        <div className="py-3 first:pt-0 last:pb-0">
-                          <p className="text-sm font-semibold text-foreground">
-                            Work days
-                          </p>
-                          <TextBlock value={doctor.workDays} />
-                        </div>
-                      ) : null}
+                      ))}
                     </div>
                   </Section>
                 ) : null}

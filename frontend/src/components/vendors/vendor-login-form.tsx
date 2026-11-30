@@ -82,39 +82,30 @@ function VendorLoginFormInner() {
   };
 
   return (
-    <div className="mx-auto grid w-full max-w-5xl overflow-hidden rounded-xl border border-border bg-background shadow-[var(--shadow-card)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-      <aside className="relative hidden min-h-[28rem] self-stretch bg-surface lg:block">
-        <Image
-          src="/person/vendor_login.webp"
-          alt="SkinDx Bioceuticals vendor partnership"
-          fill
-          priority
-          sizes="(min-width: 1024px) 50vw, 100vw"
-          className="object-cover object-center"
-        />
-        <div
-          className="absolute inset-0 bg-gradient-to-t from-[#17191c]/55 via-[#17191c]/15 to-transparent"
-          aria-hidden
-        />
-        <div className="absolute inset-x-0 bottom-0 p-8 text-white">
-          <p className="text-sm font-semibold tracking-[0.16em] text-white/80 uppercase">
-            Vendor portal
-          </p>
-          <p className="mt-2 max-w-sm text-2xl leading-snug font-semibold tracking-tight">
-            Sign in to access partner pricing and your vendor account.
-          </p>
+    <div className="mx-auto grid w-full max-w-5xl items-start rounded-xl border border-[#0b2c6b]/15 bg-background shadow-[var(--shadow-card)] lg:grid-cols-[478px_minmax(0,1fr)]">
+      <aside className="hidden w-full overflow-hidden bg-[#071c45] lg:sticky lg:top-24 lg:block lg:aspect-[799/1024] lg:rounded-l-xl">
+        <div className="relative h-full w-full">
+          <Image
+            src="/person/distributor.webp"
+            alt="SkinDx Bioceuticals distributor partnership"
+            fill
+            loading="eager"
+            sizes="(min-width: 1024px) 478px, 100vw"
+            className="object-contain object-center"
+          />
         </div>
       </aside>
 
-      <div className="flex flex-col justify-center p-6 sm:p-8 lg:p-10">
-        <div className="relative mb-6 overflow-hidden rounded-lg lg:hidden">
-          <div className="relative aspect-[16/9]">
+      <div className="flex flex-col justify-center p-6 sm:p-8 lg:self-stretch lg:p-10">
+        <div className="relative mb-6 overflow-hidden rounded-lg bg-[#071c45] lg:hidden">
+          <div className="relative mx-auto aspect-[799/1024] max-h-96 w-full">
             <Image
-              src="/person/vendor_login.webp"
-              alt="SkinDx Bioceuticals vendor partnership"
+              src="/person/distributor.webp"
+              alt="SkinDx Bioceuticals distributor partnership"
               fill
+              loading="eager"
               sizes="100vw"
-              className="object-cover object-center"
+              className="object-contain object-center"
             />
           </div>
         </div>
@@ -123,11 +114,11 @@ function VendorLoginFormInner() {
           <div className="mb-2 flex items-center gap-2">
             <Handshake className="size-6 text-primary" aria-hidden />
             <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-              Vendor Login
+              Distributor Login
             </h1>
           </div>
           <p className="text-sm text-muted-foreground">
-            Enter your vendor credentials to view partner pricing.
+            Enter your distributor credentials to view partner pricing.
           </p>
         </div>
 
@@ -199,10 +190,10 @@ function VendorLoginFormInner() {
         <p className="mt-6 text-center text-sm text-muted-foreground">
           Don&apos;t have an account?{" "}
           <Link
-            href="/become-vendor"
+            href="/become-distributor"
             className="font-medium text-primary underline-offset-4 hover:underline"
           >
-            Become a vendor
+            Become a distributor
           </Link>
         </p>
       </div>
