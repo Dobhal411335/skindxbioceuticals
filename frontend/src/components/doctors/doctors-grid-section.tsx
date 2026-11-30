@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 
 import type { DoctorSearchFilters } from "@/components/doctors/doctors-appointment-bar";
 import { DoctorAppointmentModal } from "@/components/doctors/doctor-appointment-modal";

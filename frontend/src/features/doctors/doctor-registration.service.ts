@@ -1,7 +1,7 @@
 import { storefrontSiteCode } from "@/config/site";
 import { apiClient } from "@/services/api/axios";
 import { API_ENDPOINTS } from "@/services/api/endpoints";
-import type { DoctorQualificationItem } from "@/types/doctors";
+import type { DoctorDayTiming, DoctorQualificationItem } from "@/types/doctors";
 
 type Envelope<T> = {
   success: boolean;
@@ -22,9 +22,11 @@ export type DoctorPublicRegisterPayload = {
   state: string;
   city: string;
   phone: string;
+  phones: string[];
   email: string;
   location: string;
   qualifications: DoctorQualificationItem[];
+  timings: DoctorDayTiming[];
   photoUrl: string;
   photoPublicId: string;
   emailVerificationToken: string;

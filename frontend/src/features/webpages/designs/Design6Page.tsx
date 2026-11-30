@@ -4,20 +4,11 @@ import {
   Phone,
 } from "lucide-react";
 import {
-  AuthorCard,
   ContentImageFrame,
   Facebook,
-  GetInTouchCard,
-  HtmlBlock,
-  ImageDotsCarousel,
   Instagram,
-  ShareCard,
-  StaticSidebarCard,
   WebpageHero,
   Youtube,
-  cleanObjectArray,
-  cleanTextArray,
-  formatDate,
   isFilledText,
 } from "@/features/webpages/webpage-shared";
 import type { StorefrontWebpage } from "@/features/webpages/webpage.types";
@@ -110,8 +101,6 @@ return (
               </h2>
             )}
           </div>
-
-          {/* Team members */}
           {/* Team members */}
           <div className="flex flex-col gap-10">
             {(data.teamCards || []).map((card, idx) => (

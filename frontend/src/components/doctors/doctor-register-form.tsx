@@ -4,6 +4,7 @@ import { useCallback, useRef, useState } from "react";
 import Image from "next/image";
 import {
   CheckCircle2,
+  Clock,
   Loader2,
   MailCheck,
   Plus,
@@ -35,14 +36,30 @@ import { Textarea } from "@/components/ui/textarea";
 import { doctorRegistrationService } from "@/features/doctors/doctor-registration.service";
 import { sanitizeRichHtml } from "@/lib/sanitize-rich-html";
 import { showError, showSuccess } from "@/lib/toast";
-import type { DoctorQualificationItem } from "@/types/doctors";
+import type {
+  DoctorDayTiming,
+  DoctorQualificationItem,
+  DoctorWeekday,
+} from "@/types/doctors";
 import { INDIA_STATES } from "@/utils/state";
+
+const WEEKDAYS: DoctorWeekday[] = [
+  "Sunday",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+];
 
 const DOCTOR_PREFIX_OPTIONS = [
   { value: "Dr.", label: "Dr." },
-  { value: "MD.", label: "MD." },
+  { value: "MD", label: "MD" },
   { value: "Prof.", label: "Prof." },
   { value: "Prof. Dr.", label: "Prof. Dr." },
+  { value: "Assoc. Prof.", label: "Assoc. Prof." },
+  { value: "Surgeon", label: "Surgeon" },
 ] as const;
 
 type FormErrors = Partial<{
@@ -57,6 +74,7 @@ type FormErrors = Partial<{
   emailVerified: string;
   location: string;
   about: string;
+  timings: string;
   confirmed: string;
   turnstile: string;
 }>;
@@ -89,7 +107,7 @@ export function DoctorRegisterForm() {
   const [experienceYears, setExperienceYears] = useState("");
   const [stateValue, setStateValue] = useState("");
   const [city, setCity] = useState("");
-  const [phone, setPhone] = useState("");
+  const [phones, setPhones] = useState<string[]>([""]);
 
   const [email, setEmail] = useState("");
   const [otpStep, setOtpStep] = useState<"idle" | "sent" | "verified">("idle");
@@ -102,6 +120,7 @@ export function DoctorRegisterForm() {
   const [qualifications, setQualifications] = useState<DoctorQualificationItem[]>([
     { title: "", content: "" },
   ]);
+  const [timings, setTimings] = useState<DoctorDayTiming[]>([]);
 
   const [confirmed, setConfirmed] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState("");
@@ -259,9 +278,11 @@ export function DoctorRegisterForm() {
     if (!stateValue) next.state = "Select a state.";
     if (!city.trim()) next.city = "City is required.";
 
-    const digits = phone.replace(/\D/g, "");
-    if (!/^[6-9]\d{9}$/.test(digits)) {
-      next.phone = "Enter a valid 10-digit Indian mobile number.";
+    const cleanedPhones = phones.map((p) => p.replace(/\D/g, "")).filter(Boolean);
+    if (cleanedPhones.length === 0) {
+      next.phone = "Enter at least one 10-digit Indian mobile number.";
+    } else if (cleanedPhones.some((digits) => !/^[6-9]\d{9}$/.test(digits))) {
+      next.phone = "Every phone number must be a valid 10-digit Indian mobile number.";
     }
 
     if (!email.trim() || !EMAIL_RE.test(email.trim())) {
@@ -272,6 +293,19 @@ export function DoctorRegisterForm() {
 
     if (!location.trim()) next.location = "Clinic / hospital location is required.";
     if (!about.trim()) next.about = "About is required.";
+    for (const dayEntry of timings) {
+      for (const slot of dayEntry.slots) {
+        if (!slot.label.trim() || !slot.startTime || !slot.endTime) {
+          next.timings = `Complete all timing fields for ${dayEntry.day}.`;
+          break;
+        }
+        if (slot.endTime <= slot.startTime) {
+          next.timings = `End time must be after start time for ${dayEntry.day}.`;
+          break;
+        }
+      }
+      if (next.timings) break;
+    }
     if (!confirmed) {
       next.confirmed = "Please confirm that your submitted details are accurate.";
     }
@@ -299,6 +333,28 @@ export function DoctorRegisterForm() {
       }))
       .filter((item) => item.title.length > 0 || item.content.length > 0);
 
+    const formattedPhones = [
+      ...new Set(
+        phones
+          .map((p) => p.replace(/\D/g, "").slice(0, 10))
+          .filter(Boolean)
+          .map((digits) => `+91 ${digits}`),
+      ),
+    ];
+
+    const cleanedTimings = timings
+      .map((dayEntry) => ({
+        day: dayEntry.day,
+        slots: dayEntry.slots
+          .map((slot) => ({
+            label: slot.label.trim(),
+            startTime: slot.startTime.trim(),
+            endTime: slot.endTime.trim(),
+          }))
+          .filter((slot) => slot.label && slot.startTime && slot.endTime),
+      }))
+      .filter((dayEntry) => dayEntry.slots.length > 0);
+
     setSubmitting(true);
     try {
       await doctorRegistrationService.submitRegistration({
@@ -308,10 +364,12 @@ export function DoctorRegisterForm() {
         experienceYears: Number(experienceYears),
         state: stateValue.trim(),
         city: city.trim(),
-        phone: `+91 ${phone.replace(/\D/g, "").slice(0, 10)}`,
+        phone: formattedPhones[0] ?? "",
+        phones: formattedPhones,
         email: email.trim().toLowerCase(),
         location: location.trim(),
         qualifications: sanitizedQualifications,
+        timings: cleanedTimings,
         photoUrl: photoUrl.trim(),
         photoPublicId: photoPublicId.trim(),
         emailVerificationToken,
@@ -344,7 +402,7 @@ export function DoctorRegisterForm() {
     setExperienceYears("");
     setStateValue("");
     setCity("");
-    setPhone("");
+    setPhones([""]);
     setEmail("");
     setOtpStep("idle");
     setOtpCode("");
@@ -352,6 +410,7 @@ export function DoctorRegisterForm() {
     setLocation("");
     setAbout("");
     setQualifications([{ title: "", content: "" }]);
+    setTimings([]);
     setConfirmed(false);
     setTurnstileToken("");
     setTurnstileResetSignal((prev) => prev + 1);
@@ -641,26 +700,59 @@ export function DoctorRegisterForm() {
                 </div>
               </div>
 
-              {/* Phone */}
-              <div className="space-y-1.5">
-                <Label htmlFor="reg-phone" className="text-sm font-semibold text-[#172d35]">
-                  Phone <span className="text-destructive">*</span>
-                </Label>
-                <div className="flex h-10 overflow-hidden rounded-full border border-[#d6cfc4] bg-white">
-                  <span className="flex items-center bg-[#f46418] px-4 text-sm font-semibold text-white">
-                    +91
-                  </span>
-                  <input
-                    id="reg-phone"
-                    type="tel"
-                    inputMode="numeric"
-                    placeholder="9876543210"
-                    value={phone}
-                    onChange={(e) =>
-                      setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))
-                    }
-                    className="w-full bg-transparent px-3 text-sm text-[#172d35] outline-none placeholder:text-[#7c8990]"
-                  />
+              {/* Phone (multiple numbers) */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <Label htmlFor="reg-phone" className="text-sm font-semibold text-[#172d35]">
+                    Phone <span className="text-destructive">*</span>
+                  </Label>
+                  <Button
+                    type="button"
+                    onClick={() => setPhones((prev) => [...prev, ""])}
+                    className="h-8 rounded-full bg-[#f46418] px-3 text-xs font-semibold text-white hover:bg-[#dc530c]"
+                  >
+                    <Plus className="mr-1 size-3.5" />
+                    Add
+                  </Button>
+                </div>
+                <div className="space-y-2">
+                  {phones.map((phoneValue, index) => (
+                    <div key={index} className="flex items-center gap-2">
+                      <div className="flex h-10 flex-1 overflow-hidden rounded-full border border-[#d6cfc4] bg-white">
+                        <span className="flex items-center bg-[#f46418] px-4 text-sm font-semibold text-white">
+                          +91
+                        </span>
+                        <input
+                          id={index === 0 ? "reg-phone" : `reg-phone-${index}`}
+                          type="tel"
+                          inputMode="numeric"
+                          placeholder="9876543210"
+                          value={phoneValue}
+                          onChange={(e) => {
+                            const digits = e.target.value.replace(/\D/g, "").slice(0, 10);
+                            setPhones((prev) =>
+                              prev.map((item, idx) => (idx === index ? digits : item)),
+                            );
+                          }}
+                          className="w-full bg-transparent px-3 text-sm text-[#172d35] outline-none placeholder:text-[#7c8990]"
+                        />
+                      </div>
+                      {phones.length > 1 ? (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          aria-label={`Remove phone ${index + 1}`}
+                          onClick={() =>
+                            setPhones((prev) => prev.filter((_, idx) => idx !== index))
+                          }
+                          className="size-9 shrink-0 text-muted-foreground hover:text-destructive"
+                        >
+                          <Trash2 className="size-4" />
+                        </Button>
+                      ) : null}
+                    </div>
+                  ))}
                 </div>
                 {errors.phone ? (
                   <p className="text-xs text-destructive">{errors.phone}</p>
@@ -782,9 +874,9 @@ export function DoctorRegisterForm() {
               <div className="space-y-3 rounded-2xl border border-[#dfd8cb] bg-white/60 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h3 className="text-sm font-semibold text-[#172d35]">Qualification</h3>
+                    <h3 className="text-sm font-semibold text-[#172d35]">Add Sections</h3>
                     <p className="text-xs text-[#5e6e76]">
-                      Add sections (e.g. Education, Degree, Work history, Work days).
+                      (e.g. Education, Degree, Work history, Work days).
                     </p>
                   </div>
                   <Button
@@ -852,6 +944,267 @@ export function DoctorRegisterForm() {
                   ))}
                 </div>
               </div>
+
+              {/* Add Timing (Weekly Schedule) */}
+              {(() => {
+                const usedDays = new Set(timings.map((entry) => entry.day));
+                const nextAvailableDay = WEEKDAYS.find((day) => !usedDays.has(day));
+                return (
+                  <div className="space-y-3 rounded-2xl border border-[#dfd8cb] bg-white/60 p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <h3 className="flex items-center gap-1.5 text-sm font-semibold text-[#172d35]">
+                          <Clock className="size-4 text-[#f46418]" />
+                          Add Timing
+                        </h3>
+                        <p className="text-xs text-[#5e6e76]">
+                          Set your weekly schedule by weekday (Sunday–Saturday) and session
+                          timings.
+                        </p>
+                      </div>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={!nextAvailableDay}
+                        onClick={() => {
+                          if (!nextAvailableDay) return;
+                          setTimings((prev) => [
+                            ...prev,
+                            {
+                              day: nextAvailableDay,
+                              slots: [
+                                { label: "Morning", startTime: "09:00", endTime: "13:00" },
+                              ],
+                            },
+                          ]);
+                        }}
+                        className="rounded-full border-[#d6cfc4] bg-white"
+                      >
+                        <Plus className="mr-1.5 size-4" />
+                        Add day
+                      </Button>
+                    </div>
+
+                    {timings.length === 0 ? (
+                      <p className="text-xs text-[#5e6e76]">
+                        No weekly timings added yet. Click &ldquo;Add day&rdquo; to set
+                        available days and hours.
+                      </p>
+                    ) : (
+                      <div className="space-y-3">
+                        {timings.map((dayEntry, dayIndex) => {
+                          const selectableDays = WEEKDAYS.filter(
+                            (day) => day === dayEntry.day || !usedDays.has(day),
+                          );
+                          return (
+                            <div
+                              key={dayEntry.day}
+                              className="space-y-3 rounded-xl border border-[#e3dccf] bg-white p-3.5"
+                            >
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <div className="w-44">
+                                  <Label className="mb-1 block text-xs font-semibold text-[#172d35]">
+                                    Weekday
+                                  </Label>
+                                  <Select
+                                    value={dayEntry.day}
+                                    onValueChange={(value) => {
+                                      const nextDay = value as DoctorWeekday;
+                                      setTimings((prev) =>
+                                        prev.map((item, idx) =>
+                                          idx === dayIndex
+                                            ? { ...item, day: nextDay }
+                                            : item,
+                                        ),
+                                      );
+                                    }}
+                                  >
+                                    <SelectTrigger className="h-9 w-full rounded-full border-[#d6cfc4] bg-white px-3 text-sm">
+                                      <SelectValue placeholder="Select weekday" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      {selectableDays.map((day) => (
+                                        <SelectItem key={day} value={day}>
+                                          {day}
+                                        </SelectItem>
+                                      ))}
+                                    </SelectContent>
+                                  </Select>
+                                </div>
+                                <div className="flex items-center gap-1.5 pt-4">
+                                  <Button
+                                    type="button"
+                                    size="sm"
+                                    onClick={() =>
+                                      setTimings((prev) =>
+                                        prev.map((item, idx) =>
+                                          idx === dayIndex
+                                            ? {
+                                                ...item,
+                                                slots: [
+                                                  ...item.slots,
+                                                  {
+                                                    label: "Evening",
+                                                    startTime: "17:00",
+                                                    endTime: "20:00",
+                                                  },
+                                                ],
+                                              }
+                                            : item,
+                                        ),
+                                      )
+                                    }
+                                    className="h-8 rounded-full bg-[#f46418] px-3 text-xs font-semibold text-white hover:bg-[#dc530c]"
+                                  >
+                                    <Plus className="mr-1 size-3.5" />
+                                    Add timing
+                                  </Button>
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon"
+                                    aria-label={`Remove ${dayEntry.day}`}
+                                    onClick={() =>
+                                      setTimings((prev) =>
+                                        prev.filter((_, idx) => idx !== dayIndex),
+                                      )
+                                    }
+                                    className="size-8 text-muted-foreground hover:text-destructive"
+                                  >
+                                    <Trash2 className="size-4" />
+                                  </Button>
+                                </div>
+                              </div>
+
+                              <div className="space-y-2">
+                                {dayEntry.slots.map((slot, slotIndex) => (
+                                  <div
+                                    key={slotIndex}
+                                    className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:items-end"
+                                  >
+                                    <div className="space-y-1">
+                                      <Label className="text-xs text-[#5e6e76]">
+                                        Session name
+                                      </Label>
+                                      <Input
+                                        placeholder="Morning / Evening"
+                                        value={slot.label}
+                                        onChange={(e) => {
+                                          const value = e.target.value;
+                                          setTimings((prev) =>
+                                            prev.map((item, idx) =>
+                                              idx === dayIndex
+                                                ? {
+                                                    ...item,
+                                                    slots: item.slots.map((s, sIdx) =>
+                                                      sIdx === slotIndex
+                                                        ? { ...s, label: value }
+                                                        : s,
+                                                    ),
+                                                  }
+                                                : item,
+                                            ),
+                                          );
+                                        }}
+                                        className="h-9 rounded-full border-[#d6cfc4] bg-white px-3 text-sm"
+                                      />
+                                    </div>
+                                    <div className="space-y-1">
+                                      <Label className="text-xs text-[#5e6e76]">
+                                        Start
+                                      </Label>
+                                      <Input
+                                        type="time"
+                                        value={slot.startTime}
+                                        onChange={(e) => {
+                                          const value = e.target.value;
+                                          setTimings((prev) =>
+                                            prev.map((item, idx) =>
+                                              idx === dayIndex
+                                                ? {
+                                                    ...item,
+                                                    slots: item.slots.map((s, sIdx) =>
+                                                      sIdx === slotIndex
+                                                        ? { ...s, startTime: value }
+                                                        : s,
+                                                    ),
+                                                  }
+                                                : item,
+                                            ),
+                                          );
+                                        }}
+                                        className="h-9  rounded-full border-[#d6cfc4] bg-white px-3 text-sm"
+                                      />
+                                    </div>
+                                    <div className="space-y-1">
+                                      <Label className="text-xs text-[#5e6e76]">
+                                        End
+                                      </Label>
+                                      <Input
+                                        type="time"
+                                        value={slot.endTime}
+                                        onChange={(e) => {
+                                          const value = e.target.value;
+                                          setTimings((prev) =>
+                                            prev.map((item, idx) =>
+                                              idx === dayIndex
+                                                ? {
+                                                    ...item,
+                                                    slots: item.slots.map((s, sIdx) =>
+                                                      sIdx === slotIndex
+                                                        ? { ...s, endTime: value }
+                                                        : s,
+                                                    ),
+                                                  }
+                                                : item,
+                                            ),
+                                          );
+                                        }}
+                                        className="h-9 flex-1 rounded-full border-[#d6cfc4] bg-white px-3 text-sm"
+                                      />
+                                    </div>
+                                    {dayEntry.slots.length > 1 ? (
+                                      <Button
+                                        type="button"
+                                        variant="ghost"
+                                        size="icon"
+                                        aria-label="Remove timing slot"
+                                        onClick={() =>
+                                          setTimings((prev) =>
+                                            prev.map((item, idx) =>
+                                              idx === dayIndex
+                                                ? {
+                                                    ...item,
+                                                    slots: item.slots.filter(
+                                                      (_, sIdx) => sIdx !== slotIndex,
+                                                    ),
+                                                  }
+                                                : item,
+                                            ),
+                                          )
+                                        }
+                                        className="size-9 text-muted-foreground hover:text-destructive"
+                                      >
+                                        <Trash2 className="size-4" />
+                                      </Button>
+                                    ) : (
+                                      <span className="hidden sm:block" />
+                                    )}
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                    {errors.timings ? (
+                      <p className="text-xs text-destructive">{errors.timings}</p>
+                    ) : null}
+                  </div>
+                );
+              })()}
 
               {/* Confirmation Checkbox */}
               <div className="space-y-1.5 pt-1">

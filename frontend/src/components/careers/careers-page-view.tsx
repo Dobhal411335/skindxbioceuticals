@@ -36,36 +36,34 @@ export function CareersPageView() {
   return (
     <>
       <section
-        className="relative overflow-hidden bg-secondary text-secondary-foreground"
+        className="relative flex min-h-[600px] items-end overflow-hidden bg-[#102832] px-6 py-20 text-white sm:px-10 md:px-16 lg:px-[10%] lg:py-28"
         aria-label="Careers banner"
       >
-        <Image
-          src="/person/image.png"
-          alt=""
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover object-[center_30%]"
-        />
-        <div
-          className="absolute inset-0 bg-[linear-gradient(90deg,rgba(12,28,46,0.88),rgba(12,28,46,0.62)_18%,rgba(12,28,46,0.38))]"
-          aria-hidden
-        />
-        <div className="container-page relative flex min-h-[18rem] flex-col justify-end py-12 sm:min-h-[24rem] sm:py-16">
-          <nav className="text-sm text-secondary-foreground/75" aria-label="Breadcrumb">
-            <Link href="/" className="hover:text-secondary-foreground">
-              Home
-            </Link>
-            <span className="mx-2">/</span>
-            <span className="text-secondary-foreground">Careers</span>
-          </nav>
-          <p className="mt-8 text-sm font-semibold tracking-[0.18em] text-[#ef6a24] uppercase">
+        <div className="absolute inset-0 overflow-hidden">
+          <Image
+            src="/person/image.png"
+            alt="Careers at SkinDx Bioceuticals"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-[center_30%] opacity-85 transition duration-700 hover:scale-105"
+          />
+          <div
+            className="absolute inset-0 bg-[linear-gradient(90deg,rgba(7,30,39,.96),rgba(7,30,39,.66)_54%,rgba(7,30,39,.14))]"
+            aria-hidden
+          />
+        </div>
+        <div className="relative max-w-4xl">
+          <p className="inline-flex items-center gap-3 border-b border-[#d68b64] pb-2 font-ui text-[13px] font-bold uppercase tracking-[.2em] text-[#d68b64]">
+            <span className="h-px w-8 bg-current" />
             Careers
           </p>
-          <p className="mt-4 max-w-3xl text-3xl leading-tight font-semibold tracking-tight sm:text-4xl lg:text-5xl">
+          <h1 className="mt-6 max-w-3xl text-5xl font-medium leading-[.93] tracking-[-.055em] sm:text-7xl lg:text-[clamp(4rem,7vw,4.6rem)]">
             {careersPage.bannerLine}
+          </h1>
+          <p className="mt-8 max-w-xl text-xl leading-7 text-white/90">
+            {careersPage.title}
           </p>
-          <div className="mt-6 h-1 w-20 rounded-full bg-gradient-to-r from-[#ef6a24] to-[#f0d8c9]" />
         </div>
       </section>
 
@@ -73,13 +71,13 @@ export function CareersPageView() {
         <div className="container-page section-space py-12 sm:py-16 lg:py-20">
           <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.15fr)]">
             <div>
-              <h1
+              <h2
                 id="careers-heading"
                 className="text-3xl leading-tight font-semibold tracking-[-0.03em] text-foreground sm:text-4xl"
               >
                 {careersPage.title}
-              </h1>
-              <p className="mt-5 text-base leading-relaxed text-[#34475c] sm:text-[1.05rem]">
+              </h2>
+              <p className="mt-5 text-base leading-relaxed text-[#34475c] sm:text-[1.05rem] text-justify">
                 {careersPage.intro} {applyLine} {careersPage.privacy}
               </p>
 
@@ -97,7 +95,7 @@ export function CareersPageView() {
                         <li key={email}>
                           <a
                             href={`mailto:${email}`}
-                            className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+                            className="text-md font-medium text-primary underline-offset-4 hover:underline"
                           >
                             {email}
                           </a>
@@ -118,7 +116,7 @@ export function CareersPageView() {
                         <li key={phone}>
                           <a
                             href={phoneHref(phone)}
-                            className="text-sm font-medium text-[#17283d] hover:text-primary"
+                            className="text-md font-medium text-[#17283d] hover:text-primary"
                           >
                             {formatPhone(phone)}
                           </a>
@@ -136,7 +134,7 @@ export function CareersPageView() {
                     <h2 className="mt-5 text-lg font-semibold text-[#17283d]">Work Locations</h2>
                     <ul className="mt-4 grid gap-4 sm:grid-cols-2">
                       {locations.map((address) => (
-                        <li key={address} className="text-sm leading-relaxed text-[#657487]">
+                        <li key={address} className="text-md leading-relaxed text-[#575d64]">
                           {address}
                         </li>
                       ))}

@@ -334,6 +334,7 @@ export function DoctorAppointmentModal({
                       {new Intl.DateTimeFormat("en-IN", {
                         dateStyle: "medium",
                         timeStyle: "short",
+                        hour12: true,
                       }).format(submittedDetails.scheduledAt)}
                     </span>
                   </div>
@@ -439,7 +440,13 @@ export function DoctorAppointmentModal({
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="appointment-doctor">Doctor*</Label>
-                  <Select value={doctorId} onValueChange={setDoctorId}>
+                  <Select
+                    value={doctorId}
+                    onValueChange={(nextDoctorId) => {
+                      setDoctorId(nextDoctorId);
+                      setScheduledAt(null);
+                    }}
+                  >
                     <SelectTrigger
                       id="appointment-doctor"
                       className="h-15 py-5 w-full"
@@ -463,6 +470,7 @@ export function DoctorAppointmentModal({
                   <AppointmentDateTimePicker
                     value={scheduledAt}
                     onChange={setScheduledAt}
+                    doctorTimings={selectedDoctor?.timings ?? []}
                     disabled={submitting}
                   />
                   {errors.scheduledAt ? (

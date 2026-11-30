@@ -3,6 +3,47 @@ import { INDIA_STATES } from '@/lib/india-states';
 import { sanitizeRichHtml } from '@/lib/sanitize-rich-html';
 import { normalizeDoctorName } from './doctors.constants';
 
+const DOCTOR_WEEKDAYS = [
+  'Sunday',
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+] as const;
+
+const TIME_24H_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+const doctorTimingSlotSchema = z
+  .object({
+    label: z.string().trim().min(1, 'Session name is required').max(60),
+    startTime: z.string().trim().regex(TIME_24H_RE, 'Start time must be HH:MM'),
+    endTime: z.string().trim().regex(TIME_24H_RE, 'End time must be HH:MM'),
+  })
+  .refine((slot) => slot.endTime > slot.startTime, {
+    message: 'End time must be after start time',
+    path: ['endTime'],
+  });
+
+const doctorDayTimingSchema = z.object({
+  day: z.enum(DOCTOR_WEEKDAYS, { message: 'Select a valid weekday' }),
+  slots: z
+    .array(doctorTimingSlotSchema)
+    .min(1, 'Add at least one timing slot for this day')
+    .max(10, 'Add at most 10 timing slots per day'),
+});
+
+const doctorPhoneSchema = z
+  .string()
+  .trim()
+  .min(1, 'Phone number is required')
+  .max(30)
+  .transform(normalizeDoctorPhone)
+  .refine((value) => /^\+91 [6-9]\d{9}$/.test(value), {
+    message: 'Enter a valid 10-digit Indian mobile number',
+  });
+
 const doctorQualificationItemSchema = z.object({
   title: z.string().trim().max(200).default(''),
   content: z
@@ -60,15 +101,11 @@ export const doctorProfileBodySchema = z.object({
   experienceYears: z.coerce.number().int().min(0).max(80),
   state: z.enum(INDIA_STATES, { message: 'Select a valid Indian state' }),
   city: z.string().trim().min(1, 'City is required').max(120),
-  phone: z
-    .string()
-    .trim()
-    .min(1, 'Phone number is required')
-    .max(30)
-    .transform(normalizeDoctorPhone)
-    .refine((value) => /^\+91 [6-9]\d{9}$/.test(value), {
-      message: 'Enter a valid 10-digit Indian mobile number',
-    }),
+  phones: z
+    .array(doctorPhoneSchema)
+    .min(1, 'At least one phone number is required')
+    .max(6, 'Add at most 6 phone numbers')
+    .transform((items) => [...new Set(items)]),
   email: z.string().trim().email('Enter a valid email').max(254).transform((value) => value.toLowerCase()),
   location: z.string().trim().min(1, 'Location is required').max(2000),
   qualifications: z
@@ -77,6 +114,14 @@ export const doctorProfileBodySchema = z.object({
     .default([])
     .transform((items) =>
       items.filter((item) => item.title.length > 0 || item.content.length > 0),
+    ),
+  timings: z
+    .array(doctorDayTimingSchema)
+    .max(7, 'At most 7 weekdays can be configured')
+    .default([])
+    .refine(
+      (items) => new Set(items.map((item) => item.day)).size === items.length,
+      { message: 'Each weekday can only be added once' },
     ),
   photoUrl: photoUrlSchema,
   photoPublicId: z.string().trim().max(500).default(''),
@@ -203,6 +248,14 @@ export function normalizeDoctorProfileInput(raw: unknown): unknown {
     state: text(payload.state),
     city: text(payload.city),
     phone: text(payload.phone),
+    phones: Array.isArray(payload.phones)
+      ? payload.phones
+          .filter((item): item is string => typeof item === 'string')
+          .map((item) => item.trim())
+          .filter(Boolean)
+      : typeof payload.phone === 'string' && payload.phone.trim()
+        ? [payload.phone.trim()]
+        : [],
     email: typeof payload.email === 'string' ? payload.email.trim().toLowerCase() : payload.email,
     location: text(payload.location),
     qualifications: Array.isArray(payload.qualifications)
@@ -214,6 +267,28 @@ export function normalizeDoctorProfileInput(raw: unknown): unknown {
           .map((item) => ({
             title: typeof item.title === 'string' ? item.title.trim() : '',
             content: typeof item.content === 'string' ? item.content.trim() : '',
+          }))
+      : [],
+    timings: Array.isArray(payload.timings)
+      ? payload.timings
+          .filter(
+            (item): item is Record<string, unknown> =>
+              Boolean(item) && typeof item === 'object',
+          )
+          .map((item) => ({
+            day: typeof item.day === 'string' ? item.day.trim() : '',
+            slots: Array.isArray(item.slots)
+              ? item.slots
+                  .filter(
+                    (slot): slot is Record<string, unknown> =>
+                      Boolean(slot) && typeof slot === 'object',
+                  )
+                  .map((slot) => ({
+                    label: typeof slot.label === 'string' ? slot.label.trim() : '',
+                    startTime: typeof slot.startTime === 'string' ? slot.startTime.trim() : '',
+                    endTime: typeof slot.endTime === 'string' ? slot.endTime.trim() : '',
+                  }))
+              : [],
           }))
       : [],
     photoUrl,

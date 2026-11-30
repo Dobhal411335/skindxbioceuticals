@@ -1,10 +1,49 @@
 import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import type {
+  DoctorDayTiming,
   DoctorProfileRecord,
   DoctorProfileWrite,
   DoctorQualificationItem,
+  DoctorWeekday,
 } from './doctor-profiles.types';
+
+const WEEKDAYS = new Set<DoctorWeekday>([
+  'Sunday',
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+]);
+
+function normalizeTimings(raw: Prisma.JsonValue): DoctorDayTiming[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter(
+      (item): item is Prisma.JsonObject =>
+        Boolean(item) && typeof item === 'object' && !Array.isArray(item),
+    )
+    .map((item) => {
+      const day = typeof item.day === 'string' ? (item.day as DoctorWeekday) : null;
+      const slotsRaw = Array.isArray(item.slots) ? item.slots : [];
+      const slots = slotsRaw
+        .filter(
+          (slot): slot is Prisma.JsonObject =>
+            Boolean(slot) && typeof slot === 'object' && !Array.isArray(slot),
+        )
+        .map((slot) => ({
+          label: typeof slot.label === 'string' ? slot.label : '',
+          startTime: typeof slot.startTime === 'string' ? slot.startTime : '',
+          endTime: typeof slot.endTime === 'string' ? slot.endTime : '',
+        }))
+        .filter((slot) => slot.label && slot.startTime && slot.endTime);
+
+      return day && WEEKDAYS.has(day) && slots.length > 0 ? { day, slots } : null;
+    })
+    .filter((item): item is DoctorDayTiming => item !== null);
+}
 
 function normalizeQualifications(raw: Prisma.JsonValue): DoctorQualificationItem[] {
   if (!Array.isArray(raw)) return [];
@@ -21,11 +60,22 @@ function normalizeQualifications(raw: Prisma.JsonValue): DoctorQualificationItem
 }
 
 function mapRow(
-  row: Omit<DoctorProfileRecord, 'qualifications'> & { qualifications: Prisma.JsonValue },
+  row: Omit<DoctorProfileRecord, 'qualifications' | 'timings'> & {
+    qualifications: Prisma.JsonValue;
+    timings: Prisma.JsonValue;
+  },
 ): DoctorProfileRecord {
+  const phones =
+    Array.isArray(row.phones) && row.phones.length > 0
+      ? row.phones
+      : row.phone
+        ? [row.phone]
+        : [];
   return {
     ...row,
+    phones,
     qualifications: normalizeQualifications(row.qualifications),
+    timings: normalizeTimings(row.timings),
   };
 }
 

@@ -65,11 +65,13 @@ export function validateDoctorProfileForm(
   }
   if (!values.about.trim()) errors.about = "About is required";
 
-  const phoneDigits = values.phone.replace(/\D/g, "");
-  if (!phoneDigits) {
-    errors.phone = "Phone number is required";
-  } else if (!/^[6-9]\d{9}$/.test(phoneDigits)) {
-    errors.phone = "Enter a valid 10-digit mobile number";
+  const cleanedPhones = values.phones
+    .map((p) => p.replace(/\D/g, ""))
+    .filter(Boolean);
+  if (cleanedPhones.length === 0) {
+    errors.phone = "At least one phone number is required";
+  } else if (cleanedPhones.some((digits) => !/^[6-9]\d{9}$/.test(digits))) {
+    errors.phone = "Every phone number must be a valid 10-digit mobile number";
   }
 
   if (!values.email.trim()) {
@@ -127,7 +129,8 @@ export function validateDoctorProfileForm(
       name: cleanName,
       specializations,
       about: values.about.trim(),
-      phone: phoneDigits,
+      phone: cleanedPhones[0] ?? "",
+      phones: cleanedPhones,
       email: values.email.trim().toLowerCase(),
       location: values.location.trim(),
       qualifications: values.qualifications.map((item) => ({
@@ -155,7 +158,11 @@ export function toDoctorProfilePayload(
     experienceYears: Number(values.experienceYears),
     state: values.state.trim(),
     city: values.city.trim(),
-    phone: `+91 ${values.phone.replace(/\D/g, "")}`,
+    phone: `+91 ${(values.phones[0] ?? values.phone).replace(/\D/g, "")}`,
+    phones: values.phones
+      .map((p) => p.replace(/\D/g, ""))
+      .filter(Boolean)
+      .map((digits) => `+91 ${digits}`),
     email: values.email.trim().toLowerCase(),
     location: values.location.trim(),
     qualifications: values.qualifications
@@ -164,6 +171,18 @@ export function toDoctorProfilePayload(
         content: item.content.trim(),
       }))
       .filter((item) => item.title.length > 0 || item.content.length > 0),
+    timings: values.timings
+      .map((dayEntry) => ({
+        day: dayEntry.day,
+        slots: dayEntry.slots
+          .map((slot) => ({
+            label: slot.label.trim(),
+            startTime: slot.startTime.trim(),
+            endTime: slot.endTime.trim(),
+          }))
+          .filter((slot) => slot.label && slot.startTime && slot.endTime),
+      }))
+      .filter((dayEntry) => dayEntry.slots.length > 0),
     photoUrl: values.photoUrl.trim(),
     photoPublicId: values.photoPublicId.trim(),
     isVerified: values.isVerified,

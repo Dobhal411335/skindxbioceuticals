@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { ImageIcon, Plus, Stethoscope, Trash2, UploadCloud, X } from "lucide-react";
 
+import { DoctorTimingsEditor } from "@/components/doctors/doctor-timings-editor";
 import { RichTextEditor } from "@/components/editor/rich-text-editor";
 
 import { Badge } from "@/components/ui/badge";
@@ -362,27 +363,72 @@ export function DoctorProfileForm({
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="doctor-phone">
-                  Phone <span className="text-destructive">*</span>
-                </Label>
-                <div className="flex overflow-hidden rounded-md border border-input bg-background focus-within:ring-2 focus-within:ring-ring">
-                  <span className="flex select-none items-center border-r border-input bg-muted/60 px-3 text-sm font-medium text-muted-foreground">
-                    +91
-                  </span>
-                  <Input
-                    id="doctor-phone"
-                    type="tel"
-                    inputMode="numeric"
-                    value={values.phone}
-                    placeholder="9876543210"
-                    className="border-0 shadow-none focus-visible:ring-0"
-                    onChange={(event) =>
-                      onChange({
-                        ...values,
-                        phone: event.target.value.replace(/\D/g, "").slice(0, 10),
-                      })
+                <div className="flex items-center justify-between gap-2">
+                  <Label htmlFor="doctor-phone">
+                    Phone <span className="text-destructive">*</span>
+                  </Label>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() =>
+                      onChange({ ...values, phones: [...values.phones, ""] })
                     }
-                  />
+                  >
+                    <Plus className="mr-1 h-3.5 w-3.5" />
+                    Add phone
+                  </Button>
+                </div>
+                <div className="space-y-2">
+                  {values.phones.map((phoneValue, index) => (
+                    <div key={index} className="flex items-center gap-2">
+                      <div className="flex flex-1 overflow-hidden rounded-md border border-input bg-background focus-within:ring-2 focus-within:ring-ring">
+                        <span className="flex select-none items-center border-r border-input bg-muted/60 px-3 text-sm font-medium text-muted-foreground">
+                          +91
+                        </span>
+                        <Input
+                          id={index === 0 ? "doctor-phone" : `doctor-phone-${index}`}
+                          type="tel"
+                          inputMode="numeric"
+                          value={phoneValue}
+                          placeholder="9876543210"
+                          className="border-0 shadow-none focus-visible:ring-0"
+                          onChange={(event) => {
+                            const digits = event.target.value
+                              .replace(/\D/g, "")
+                              .slice(0, 10);
+                            const next = values.phones.map((p, idx) =>
+                              idx === index ? digits : p,
+                            );
+                            onChange({
+                              ...values,
+                              phone: next[0] ?? "",
+                              phones: next,
+                            });
+                          }}
+                        />
+                      </div>
+                      {values.phones.length > 1 ? (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          aria-label={`Remove phone ${index + 1}`}
+                          className="shrink-0 text-muted-foreground hover:text-destructive"
+                          onClick={() => {
+                            const next = values.phones.filter((_, idx) => idx !== index);
+                            onChange({
+                              ...values,
+                              phone: next[0] ?? "",
+                              phones: next,
+                            });
+                          }}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      ) : null}
+                    </div>
+                  ))}
                 </div>
                 {errors.phone ? (
                   <p className="text-sm text-destructive">{errors.phone}</p>
@@ -566,6 +612,11 @@ export function DoctorProfileForm({
               </div>
             )}
           </div>
+
+          <DoctorTimingsEditor
+            timings={values.timings}
+            onChange={(timings) => onChange({ ...values, timings })}
+          />
 
           <div className="flex flex-wrap gap-2">
             <Button type="submit" disabled={isSubmitting || uploading}>

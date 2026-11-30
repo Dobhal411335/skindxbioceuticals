@@ -81,6 +81,12 @@ export const getDoctorProfiles = cache(async (): Promise<DoctorProfile[]> => {
           ? item.specializations.filter(Boolean)
           : [],
         phone: item.phone ?? "",
+        phones:
+          Array.isArray(item.phones) && item.phones.length > 0
+            ? item.phones.filter(Boolean)
+            : item.phone
+              ? [item.phone]
+              : [],
         email: item.email ?? "",
         location: item.location ?? "",
         qualifications: Array.isArray(item.qualifications)
@@ -92,6 +98,7 @@ export const getDoctorProfiles = cache(async (): Promise<DoctorProfile[]> => {
               }))
               .filter((q) => q.title.trim().length > 0 || q.content.trim().length > 0)
           : [],
+        timings: Array.isArray(item.timings) ? item.timings : [],
       }))
       .filter(
         (item) =>

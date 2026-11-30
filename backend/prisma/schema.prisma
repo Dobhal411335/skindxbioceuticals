@@ -1930,9 +1930,11 @@ model DoctorProfile {
   state            String
   city             String
   phone            String   @default("")
+  phones           String[] @default([])
   email            String   @default("")
   location         String   @default("") @db.Text
   qualifications   Json     @default("[]")
+  timings          Json     @default("[]")
   photoUrl         String   @map("photo_url")
   photoPublicId    String   @default("") @map("photo_public_id")
   isVerified       Boolean  @default(false) @map("is_verified")

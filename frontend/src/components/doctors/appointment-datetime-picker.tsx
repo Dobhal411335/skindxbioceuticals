@@ -10,17 +10,50 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { cn } from "cn";
+import type { DoctorDayTiming, DoctorWeekday } from "@/types/doctors";
 
 const WEEKDAYS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"] as const;
 
-const TIME_SLOTS = Array.from({ length: 24 }, (_, hour) => {
+const FULL_WEEKDAYS: DoctorWeekday[] = [
+  "Sunday",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+];
+
+const DEFAULT_TIME_SLOTS = Array.from({ length: 24 }, (_, hour) => {
   const value = `${String(hour).padStart(2, "0")}:00`;
   return value;
 });
 
+function toMinutes(hhmm: string): number {
+  const [h, m] = hhmm.split(":").map(Number);
+  return (h ?? 0) * 60 + (m ?? 0);
+}
+
+function fromMinutes(total: number): string {
+  const h = Math.floor(total / 60);
+  const m = total % 60;
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+}
+
+function generate30MinSlots(startTime: string, endTime: string): string[] {
+  const start = toMinutes(startTime);
+  const end = toMinutes(endTime);
+  const slots: string[] = [];
+  for (let t = start; t + 30 <= end; t += 30) {
+    slots.push(fromMinutes(t));
+  }
+  return slots;
+}
+
 type AppointmentDateTimePickerProps = {
   value: Date | null;
   onChange: (value: Date | null) => void;
+  doctorTimings?: DoctorDayTiming[];
   disabled?: boolean;
 };
 
@@ -40,24 +73,63 @@ function isSameDay(left: Date, right: Date): boolean {
   );
 }
 
+function formatTime12Hour(hhmm: string): string {
+  const [rawHours, rawMinutes] = hhmm.split(":").map(Number);
+  const hours = rawHours ?? 0;
+  const minutes = rawMinutes ?? 0;
+  const period = hours >= 12 ? "PM" : "AM";
+  const hour12 = hours % 12 === 0 ? 12 : hours % 12;
+  return `${hour12}:${String(minutes).padStart(2, "0")} ${period}`;
+}
+
 function formatDisplay(value: Date | null): string {
   if (!value) return "Choose Time";
   return new Intl.DateTimeFormat("en-IN", {
     dateStyle: "medium",
     timeStyle: "short",
+    hour12: true,
   }).format(value);
 }
 
 export function AppointmentDateTimePicker({
   value,
   onChange,
+  doctorTimings = [],
   disabled,
 }: AppointmentDateTimePickerProps) {
   const [open, setOpen] = useState(false);
   const [month, setMonth] = useState(() => startOfMonth(value ?? new Date()));
+
+  const hasCustomTimings = doctorTimings.length > 0;
+  const timingsByDay = useMemo(() => {
+    const map = new Map<DoctorWeekday, DoctorDayTiming>();
+    for (const entry of doctorTimings) {
+      map.set(entry.day, entry);
+    }
+    return map;
+  }, [doctorTimings]);
+
+  const selectedDayTiming = useMemo(() => {
+    if (!value || !hasCustomTimings) return null;
+    const weekday = FULL_WEEKDAYS[value.getDay()];
+    return weekday ? timingsByDay.get(weekday) ?? null : null;
+  }, [value, hasCustomTimings, timingsByDay]);
+
+  const groupedCustomSlots = useMemo(() => {
+    if (!selectedDayTiming) return [];
+    return selectedDayTiming.slots
+      .map((slot) => ({
+        label: slot.label,
+        times: generate30MinSlots(slot.startTime, slot.endTime),
+      }))
+      .filter((group) => group.times.length > 0);
+  }, [selectedDayTiming]);
+
   const selectedTime = useMemo(() => {
     if (value) {
-      return `${String(value.getHours()).padStart(2, "0")}:00`;
+      return `${String(value.getHours()).padStart(2, "0")}:${String(
+        value.getMinutes(),
+      ).padStart(2, "0")}`;
     }
     const currentHour = new Date().getHours();
     const defaultHour =
@@ -87,13 +159,13 @@ export function AppointmentDateTimePicker({
   }, []);
 
   const applySelection = (day: Date, time: string) => {
-    const [hours] = time.split(":").map(Number);
+    const [hours, minutes] = time.split(":").map(Number);
     const next = new Date(
       day.getFullYear(),
       day.getMonth(),
       day.getDate(),
       hours ?? 10,
-      0,
+      minutes ?? 0,
       0,
       0,
     );
@@ -155,20 +227,31 @@ export function AppointmentDateTimePicker({
                 if (!day) {
                   return <span key={`empty-${index}`} className="size-8" />;
                 }
-                const disabledDay = day < today;
+                const weekday = FULL_WEEKDAYS[day.getDay()];
+                const dayTiming = weekday ? timingsByDay.get(weekday) : undefined;
+                const unavailableDay = hasCustomTimings && !dayTiming;
+                const disabledDay = day < today || unavailableDay;
                 const selected = value ? isSameDay(day, value) : false;
                 return (
                   <button
                     key={day.toISOString()}
                     type="button"
                     disabled={disabledDay}
-                    onClick={() => applySelection(day, selectedTime)}
+                    onClick={() => {
+                      if (hasCustomTimings && dayTiming) {
+                        const firstSlot = dayTiming.slots
+                          .flatMap((s) => generate30MinSlots(s.startTime, s.endTime))[0];
+                        applySelection(day, firstSlot ?? "10:00");
+                        return;
+                      }
+                      applySelection(day, selectedTime);
+                    }}
                     className={cn(
                       "size-8 rounded-full text-sm transition-colors",
                       selected
                         ? "bg-primary text-primary-foreground"
                         : "hover:bg-muted",
-                      disabledDay && "cursor-not-allowed opacity-40",
+                      disabledDay && "cursor-not-allowed opacity-35",
                     )}
                   >
                     {day.getDate()}
@@ -178,33 +261,74 @@ export function AppointmentDateTimePicker({
             </div>
           </div>
 
-          <div className="w-full border-t border-border pt-3 sm:w-28 sm:border-l sm:border-t-0 sm:pl-3 sm:pt-0">
+          <div className="w-full border-t border-border pt-3 sm:w-36 sm:border-l sm:border-t-0 sm:pl-3 sm:pt-0">
             <p className="mb-2 text-xs font-medium text-muted-foreground">Time</p>
-            <div className="max-h-56 space-y-1 overflow-y-auto pr-1">
-              {TIME_SLOTS.map((slot) => {
-                const active = selectedTime === slot;
-                return (
-                  <button
-                    key={slot}
-                    type="button"
-                    disabled={!value}
-                    onClick={() => {
-                      if (!value) return;
-                      applySelection(value, slot);
-                      setOpen(false);
-                    }}
-                    className={cn(
-                      "flex w-full items-center justify-center rounded-lg px-2 py-1.5 text-sm transition-colors",
-                      active
-                        ? "bg-primary text-primary-foreground"
-                        : "hover:bg-muted",
-                      !value && "cursor-not-allowed opacity-40",
-                    )}
-                  >
-                    {slot}
-                  </button>
-                );
-              })}
+            <div className="max-h-56 space-y-2 overflow-y-auto pr-1">
+              {hasCustomTimings ? (
+                !value ? (
+                  <p className="text-xs text-muted-foreground">
+                    Select an available date first.
+                  </p>
+                ) : groupedCustomSlots.length === 0 ? (
+                  <p className="text-xs text-muted-foreground">
+                    No slots available on this day.
+                  </p>
+                ) : (
+                  groupedCustomSlots.map((group) => (
+                    <div key={group.label} className="space-y-1">
+                      <p className="px-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                        {group.label}
+                      </p>
+                      {group.times.map((slot) => {
+                        const active = selectedTime === slot;
+                        return (
+                          <button
+                            key={`${group.label}-${slot}`}
+                            type="button"
+                            onClick={() => {
+                              applySelection(value, slot);
+                              setOpen(false);
+                            }}
+                            className={cn(
+                              "flex w-full items-center justify-center rounded-lg px-2 py-1.5 text-sm transition-colors",
+                              active
+                                ? "bg-primary text-primary-foreground"
+                                : "hover:bg-muted",
+                            )}
+                          >
+                            {formatTime12Hour(slot)}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ))
+                )
+              ) : (
+                DEFAULT_TIME_SLOTS.map((slot) => {
+                  const active = selectedTime === slot;
+                  return (
+                    <button
+                      key={slot}
+                      type="button"
+                      disabled={!value}
+                      onClick={() => {
+                        if (!value) return;
+                        applySelection(value, slot);
+                        setOpen(false);
+                      }}
+                      className={cn(
+                        "flex w-full items-center justify-center rounded-lg px-2 py-1.5 text-sm transition-colors",
+                        active
+                          ? "bg-primary text-primary-foreground"
+                          : "hover:bg-muted",
+                        !value && "cursor-not-allowed opacity-40",
+                      )}
+                    >
+                      {formatTime12Hour(slot)}
+                    </button>
+                  );
+                })
+              )}
             </div>
           </div>
         </div>

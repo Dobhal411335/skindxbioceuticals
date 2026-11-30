@@ -38,9 +38,11 @@ function createEmptyFormValues(): DoctorProfileFormValues {
     state: "",
     city: "",
     phone: "",
+    phones: [""],
     email: "",
     location: "",
     qualifications: [{ title: "", content: "" }],
+    timings: [],
     photoUrl: "",
     photoPublicId: "",
     isVerified: true,
@@ -70,6 +72,12 @@ function dtoToFormValues(doctor: DoctorProfileDto): DoctorProfileFormValues {
     state: doctor.state ?? "",
     city: doctor.city ?? "",
     phone: phoneDigits(doctor.phone ?? ""),
+    phones:
+      Array.isArray(doctor.phones) && doctor.phones.length > 0
+        ? doctor.phones.map((p) => phoneDigits(p))
+        : doctor.phone
+          ? [phoneDigits(doctor.phone)]
+          : [""],
     email: doctor.email ?? "",
     location: doctor.location ?? "",
     qualifications:
@@ -79,6 +87,7 @@ function dtoToFormValues(doctor: DoctorProfileDto): DoctorProfileFormValues {
             content: item.content ?? "",
           }))
         : [{ title: "", content: "" }],
+    timings: Array.isArray(doctor.timings) ? doctor.timings : [],
     photoUrl: doctor.photoUrl,
     photoPublicId: doctor.photoPublicId,
     isVerified: doctor.isVerified ?? false,

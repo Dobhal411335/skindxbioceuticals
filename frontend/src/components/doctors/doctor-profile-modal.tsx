@@ -108,11 +108,17 @@ export function DoctorProfileModal({
   onSelectLocation,
   onBookAppointment,
 }: DoctorProfileModalProps) {
-  const phoneHref = doctor?.phone ? `tel:${doctor.phone.replace(/\s/g, "")}` : "";
+  const contactPhones =
+    doctor?.phones && doctor.phones.length > 0
+      ? doctor.phones.filter((p) => p.trim().length > 0)
+      : doctor?.phone?.trim()
+        ? [doctor.phone.trim()]
+        : [];
   const qualifications = (doctor?.qualifications ?? []).filter(
     (item) => item.title.trim().length > 0 || hasVisibleHtmlContent(item.content),
   );
   const hasQualification = qualifications.length > 0;
+  const timings = doctor?.timings ?? [];
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -171,19 +177,19 @@ export function DoctorProfileModal({
                   </Section>
                 ) : null}
 
-                {doctor.phone.trim() || doctor.email.trim() ? (
+                {contactPhones.length > 0 || doctor.email.trim() ? (
                   <Section title="Contact" tone="mint">
                     <div className="space-y-1 text-sm">
-                      {doctor.phone.trim() ? (
-                        <p>
+                      {contactPhones.map((phoneValue) => (
+                        <p key={phoneValue}>
                           <a
-                            href={phoneHref}
+                            href={`tel:${phoneValue.replace(/\s/g, "")}`}
                             className="font-medium text-primary hover:underline"
                           >
-                            {doctor.phone}
+                            {phoneValue}
                           </a>
                         </p>
-                      ) : null}
+                      ))}
                       {doctor.email.trim() ? (
                         <p>
                           <a
@@ -243,6 +249,33 @@ export function DoctorProfileModal({
                             </p>
                           ) : null}
                           <RichHtmlBlock html={item.content} />
+                        </div>
+                      ))}
+                    </div>
+                  </Section>
+                ) : null}
+
+                {timings.length > 0 ? (
+                  <Section title="Timings" tone="aqua">
+                    <div className="divide-y divide-border/60 text-sm">
+                      {timings.map((dayEntry) => (
+                        <div
+                          key={dayEntry.day}
+                          className="flex flex-col gap-1 py-2 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
+                        >
+                          <span className="font-semibold text-foreground">
+                            {dayEntry.day}
+                          </span>
+                          <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
+                            {dayEntry.slots.map((slot, idx) => (
+                              <span
+                                key={idx}
+                                className="rounded-full bg-white/80 px-2.5 py-0.5 font-medium text-foreground"
+                              >
+                                {slot.label}: {slot.startTime} – {slot.endTime}
+                              </span>
+                            ))}
+                          </div>
                         </div>
                       ))}
                     </div>

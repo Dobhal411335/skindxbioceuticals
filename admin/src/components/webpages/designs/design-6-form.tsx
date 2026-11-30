@@ -96,7 +96,7 @@ export function Design6Form({
             onChange={(v) => patch("bannerImageMobile", v)}
           />
         </div>
-        <div className="grid gap-4 md:grid-cols-2">
+        {/* <div className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2">
             <Label>Main top tag line</Label>
             <Input
@@ -111,7 +111,7 @@ export function Design6Form({
               onChange={(e) => patch("secondTitle", e.target.value)}
             />
           </div>
-        </div>
+        </div> */}
       </SectionCard>
       
       <SectionCard

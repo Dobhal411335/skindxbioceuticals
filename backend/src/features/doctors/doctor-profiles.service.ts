@@ -57,10 +57,17 @@ export function toDoctorProfileDto(
     experienceYears: record.experienceYears,
     state: record.state,
     city: record.city,
-    phone: record.phone,
+    phone: record.phones[0] ?? record.phone,
+    phones:
+      record.phones.length > 0
+        ? record.phones
+        : record.phone
+          ? [record.phone]
+          : [],
     email: record.email,
     location: record.location,
     qualifications: record.qualifications,
+    timings: record.timings,
     photoUrl: preferHttpsUrl(record.photoUrl),
     photoPublicId: record.photoPublicId,
     isVerified: record.isVerified,
@@ -84,10 +91,17 @@ export function toDoctorProfilePublicDto(
     experienceYears: record.experienceYears,
     state: record.state,
     city: record.city,
-    phone: record.phone,
+    phone: record.phones[0] ?? record.phone,
+    phones:
+      record.phones.length > 0
+        ? record.phones
+        : record.phone
+          ? [record.phone]
+          : [],
     email: record.email,
     location: record.location,
     qualifications: record.qualifications,
+    timings: record.timings,
     photoUrl: preferHttpsUrl(record.photoUrl),
     active: record.active,
     order: record.order,
@@ -127,10 +141,12 @@ function bodyToWrite(body: DoctorProfileBody, fallbackOrder: number): DoctorProf
     experienceYears: body.experienceYears,
     state: body.state,
     city: body.city,
-    phone: body.phone,
+    phone: body.phones[0] ?? '',
+    phones: body.phones,
     email: body.email,
     location: body.location,
     qualifications: body.qualifications,
+    timings: body.timings,
     photoUrl: preferHttpsUrl(body.photoUrl),
     photoPublicId: body.photoPublicId ?? '',
     isVerified: body.isVerified ?? true,

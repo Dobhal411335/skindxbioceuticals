@@ -133,7 +133,7 @@ function SplitCopy({ slide }: { slide: StorefrontHeroSlide }) {
             asChild
             variant="outline"
             size="lg"
-            className="border-white border-2 bg-primary-foreground text-primary hover:bg-transparent px-10 py-7 rounded hover:text-primary-foreground"
+            className="border-white rounded-full border-2 bg-primary-foreground text-md text-primary hover:bg-transparent px-10 py-6 hover:text-primary-foreground"
           >
             <Link href={slide.buttonUrl}>
               {slide.buttonLabel} <ArrowUpRight className="size-6 ml-2" />
@@ -145,7 +145,7 @@ function SplitCopy({ slide }: { slide: StorefrontHeroSlide }) {
             asChild
             variant="outline"
             size="lg"
-            className="border-white rounded border-2 bg-primary-foreground text-primary px-10 py-7 hover:bg-transparent hover:text-primary-foreground"
+            className="border-white rounded-full border-2 bg-primary-foreground text-primary px-10 py-6 hover:bg-transparent hover:text-primary-foreground"
           >
             <Link href={slide.button2Url}>
               {slide.button2Label} <ArrowUpRight className="size-6" />

@@ -12,7 +12,7 @@ describe('doctor-profiles validation', () => {
       experienceYears: 10,
       state: 'Maharashtra',
       city: 'Mumbai',
-      phone: '9876543210',
+      phones: ['9876543210'],
       email: 'Daisy@Example.com',
       location: 'Bandra West, Mumbai',
       photoUrl: 'https://cdn.example.com/doc.jpg',
@@ -23,7 +23,7 @@ describe('doctor-profiles validation', () => {
     if (result.success) {
       expect(result.data.name).toBe('Dr. daisy bins');
       expect(result.data.specializations).toEqual(['Dermatology', 'Cosmetology']);
-      expect(result.data.phone).toBe('+91 9876543210');
+      expect(result.data.phones).toEqual(['+91 9876543210']);
       expect(result.data.email).toBe('daisy@example.com');
       expect(result.data.state).toBe('Maharashtra');
       expect(result.data.city).toBe('Mumbai');
@@ -35,7 +35,7 @@ describe('doctor-profiles validation', () => {
       name: 'Daisy',
       specializations: ['Dermatology'],
       about: 'Clinician bio',
-      phone: '9876543210',
+      phones: ['9876543210'],
       email: 'daisy@example.com',
       location: 'Mumbai',
       experienceYears: 10,

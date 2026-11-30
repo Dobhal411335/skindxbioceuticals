@@ -7,6 +7,26 @@ export type DoctorQualificationItem = {
   content: string;
 };
 
+export type DoctorWeekday =
+  | 'Sunday'
+  | 'Monday'
+  | 'Tuesday'
+  | 'Wednesday'
+  | 'Thursday'
+  | 'Friday'
+  | 'Saturday';
+
+export type DoctorTimingSlot = {
+  label: string;
+  startTime: string;
+  endTime: string;
+};
+
+export type DoctorDayTiming = {
+  day: DoctorWeekday;
+  slots: DoctorTimingSlot[];
+};
+
 export type DoctorProfileDto = {
   id: string;
   siteCode: SiteCodeDto;
@@ -17,9 +37,11 @@ export type DoctorProfileDto = {
   state: string;
   city: string;
   phone: string;
+  phones: string[];
   email: string;
   location: string;
   qualifications: DoctorQualificationItem[];
+  timings: DoctorDayTiming[];
   photoUrl: string;
   photoPublicId: string;
   isVerified: boolean;
@@ -40,9 +62,11 @@ export type DoctorProfilePublicDto = {
   state: string;
   city: string;
   phone: string;
+  phones: string[];
   email: string;
   location: string;
   qualifications: DoctorQualificationItem[];
+  timings: DoctorDayTiming[];
   photoUrl: string;
   active: boolean;
   order: number;
@@ -65,9 +89,11 @@ export type DoctorProfileRecord = {
   state: string;
   city: string;
   phone: string;
+  phones: string[];
   email: string;
   location: string;
   qualifications: DoctorQualificationItem[];
+  timings: DoctorDayTiming[];
   photoUrl: string;
   photoPublicId: string;
   isVerified: boolean;
@@ -85,9 +111,11 @@ export type DoctorProfileWrite = {
   state: string;
   city: string;
   phone: string;
+  phones: string[];
   email: string;
   location: string;
   qualifications: DoctorQualificationItem[];
+  timings: DoctorDayTiming[];
   photoUrl: string;
   photoPublicId: string;
   isVerified: boolean;
