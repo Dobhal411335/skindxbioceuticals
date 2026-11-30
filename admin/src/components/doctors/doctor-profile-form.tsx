@@ -443,18 +443,33 @@ export function DoctorProfileForm({
                 ) : null}
               </div>
 
-              <div className="flex items-center justify-between rounded-lg border border-border px-3 py-2">
-                <div className="flex items-center gap-2">
-                  <ImageIcon className="h-4 w-4 text-muted-foreground" />
-                  <Label htmlFor="doctor-active">Active</Label>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="flex items-center justify-between rounded-lg border border-border px-3 py-2">
+                  <div className="flex items-center gap-2">
+                    <ImageIcon className="h-4 w-4 text-muted-foreground" />
+                    <Label htmlFor="doctor-active">Active</Label>
+                  </div>
+                  <Switch
+                    id="doctor-active"
+                    checked={values.active}
+                    onCheckedChange={(checked) =>
+                      onChange({ ...values, active: checked })
+                    }
+                  />
                 </div>
-                <Switch
-                  id="doctor-active"
-                  checked={values.active}
-                  onCheckedChange={(checked) =>
-                    onChange({ ...values, active: checked })
-                  }
-                />
+                <div className="flex items-center justify-between rounded-lg border border-border px-3 py-2">
+                  <div className="flex items-center gap-2">
+                    <Stethoscope className="h-4 w-4 text-muted-foreground" />
+                    <Label htmlFor="doctor-verified">Email Verified</Label>
+                  </div>
+                  <Switch
+                    id="doctor-verified"
+                    checked={values.isVerified}
+                    onCheckedChange={(checked) =>
+                      onChange({ ...values, isVerified: checked })
+                    }
+                  />
+                </div>
               </div>
             </div>
           </div>

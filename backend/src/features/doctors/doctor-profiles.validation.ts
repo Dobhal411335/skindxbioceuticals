@@ -1,10 +1,16 @@
 import { z } from 'zod';
 import { INDIA_STATES } from '@/lib/india-states';
+import { sanitizeRichHtml } from '@/lib/sanitize-rich-html';
 import { normalizeDoctorName } from './doctors.constants';
 
 const doctorQualificationItemSchema = z.object({
   title: z.string().trim().max(200).default(''),
-  content: z.string().trim().max(20_000).default(''),
+  content: z
+    .string()
+    .trim()
+    .max(20_000)
+    .default('')
+    .transform((value) => sanitizeRichHtml(value)),
 });
 
 function normalizeDoctorPhone(value: string): string {
@@ -74,6 +80,7 @@ export const doctorProfileBodySchema = z.object({
     ),
   photoUrl: photoUrlSchema,
   photoPublicId: z.string().trim().max(500).default(''),
+  isVerified: z.boolean().optional(),
   active: z.boolean().default(true),
   order: z.coerce.number().int().min(0).max(10_000).optional(),
 });
@@ -81,11 +88,58 @@ export const doctorProfileBodySchema = z.object({
 export const doctorProfilePatchSchema = z
   .object({
     active: z.boolean().optional(),
+    isVerified: z.boolean().optional(),
     order: z.coerce.number().int().min(0).max(10_000).optional(),
   })
-  .refine((value) => value.active !== undefined || value.order !== undefined, {
-    message: 'At least one of active or order is required',
-  });
+  .refine(
+    (value) =>
+      value.active !== undefined ||
+      value.isVerified !== undefined ||
+      value.order !== undefined,
+    {
+      message: 'At least one of active, isVerified, or order is required',
+    },
+  );
+
+export const doctorRegisterSendOtpSchema = z.object({
+  email: z
+    .string()
+    .trim()
+    .email('Enter a valid email')
+    .max(254)
+    .transform((value) => value.toLowerCase()),
+});
+
+export const doctorRegisterVerifyOtpSchema = z.object({
+  email: z
+    .string()
+    .trim()
+    .email('Enter a valid email')
+    .max(254)
+    .transform((value) => value.toLowerCase()),
+  otp: z
+    .string()
+    .trim()
+    .regex(/^\d{4,8}$/, 'OTP must be a numeric code'),
+});
+
+export const doctorPublicRegisterSchema = doctorProfileBodySchema.extend({
+  emailVerificationToken: z
+    .string()
+    .trim()
+    .min(16, 'Email verification is required')
+    .max(256),
+  turnstileToken: z
+    .string()
+    .trim()
+    .min(1, 'Please complete the human verification challenge')
+    .max(4096),
+  website: z.string().max(0, 'Invalid submission').optional(),
+});
+
+export type DoctorRegisterSendOtpBody = z.infer<typeof doctorRegisterSendOtpSchema>;
+export type DoctorRegisterVerifyOtpBody = z.infer<typeof doctorRegisterVerifyOtpSchema>;
+export type DoctorPublicRegisterBody = z.infer<typeof doctorPublicRegisterSchema>;
 
 export const doctorProfileIdParamSchema = z.object({
   siteCode: siteCodeSchema,

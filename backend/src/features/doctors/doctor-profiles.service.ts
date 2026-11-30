@@ -1,14 +1,22 @@
+import { randomBytes } from 'crypto';
+import { env } from '@/config/env';
+import { generateOtpCode, hashOtp, otpExpiresAt } from '@/features/auth/otp.utils';
 import {
   deleteStoredCloudinaryAsset,
   deleteStoredCloudinaryAssetBestEffort,
 } from '@/lib/cloudinary';
+import { emailService } from '@/lib/email';
+import { getEmailBrand } from '@/lib/email/company/company.config';
 import { logger } from '@/lib/logger';
+import { verifyTurnstileToken } from '@/lib/turnstile';
 import type { SiteCode } from '@/types/common';
-import { NotFoundError } from '@/utils/AppError';
+import { NotFoundError, ValidationError } from '@/utils/AppError';
+import { secureCompare, sha256 } from '@/lib/crypto';
 import { doctorProfilesRepository } from './doctor-profiles.repository';
 import type {
   DoctorProfileBody,
   DoctorProfilePatchBody,
+  DoctorPublicRegisterBody,
 } from './doctor-profiles.validation';
 import type {
   DoctorProfileDto,
@@ -55,6 +63,7 @@ export function toDoctorProfileDto(
     qualifications: record.qualifications,
     photoUrl: preferHttpsUrl(record.photoUrl),
     photoPublicId: record.photoPublicId,
+    isVerified: record.isVerified,
     active: record.active,
     order: record.order,
     createdAt: record.createdAt.toISOString(),
@@ -124,6 +133,7 @@ function bodyToWrite(body: DoctorProfileBody, fallbackOrder: number): DoctorProf
     qualifications: body.qualifications,
     photoUrl: preferHttpsUrl(body.photoUrl),
     photoPublicId: body.photoPublicId ?? '',
+    isVerified: body.isVerified ?? true,
     active: body.active,
     order: body.order ?? fallbackOrder,
   };
@@ -268,6 +278,172 @@ export class DoctorProfilesService {
       },
       'Doctor profile deleted',
     );
+  }
+
+  async sendRegistrationOtp(input: {
+    siteId: string;
+    siteCode: SiteCode;
+    email: string;
+  }): Promise<{ cooldownSeconds: number; expiresInMinutes: number }> {
+    const email = input.email.trim().toLowerCase();
+    const existing = await this.repository.findRegistrationOtpByEmail(input.siteId, email);
+    if (existing) {
+      const elapsedMs = Date.now() - existing.lastSentAt.getTime();
+      const cooldownMs = env.OTP_RESEND_COOLDOWN_SECONDS * 1000;
+      if (elapsedMs < cooldownMs) {
+        const waitSeconds = Math.ceil((cooldownMs - elapsedMs) / 1000);
+        throw new ValidationError(
+          `Please wait ${waitSeconds} seconds before requesting another verification code.`,
+        );
+      }
+    }
+
+    const otpCode = generateOtpCode();
+    await this.repository.upsertRegistrationOtp({
+      siteId: input.siteId,
+      email,
+      otpHash: hashOtp(otpCode),
+      expiresAt: otpExpiresAt(),
+      lastSentAt: new Date(),
+    });
+
+    await emailService.sendOtpEmail({
+      to: { email },
+      siteCode: input.siteCode,
+      otpCode,
+      purpose: 'doctor profile email verification',
+      expiresInMinutes: env.OTP_EXPIRES_IN_MINUTES,
+    });
+
+    return {
+      cooldownSeconds: env.OTP_RESEND_COOLDOWN_SECONDS,
+      expiresInMinutes: env.OTP_EXPIRES_IN_MINUTES,
+    };
+  }
+
+  async verifyRegistrationOtp(input: {
+    siteId: string;
+    email: string;
+    otp: string;
+  }): Promise<{ verified: true; emailVerificationToken: string }> {
+    const email = input.email.trim().toLowerCase();
+    const record = await this.repository.findRegistrationOtpByEmail(input.siteId, email);
+    if (!record) {
+      throw new ValidationError('No verification code found for this email. Request a new code.');
+    }
+    if (record.expiresAt.getTime() < Date.now()) {
+      throw new ValidationError('Verification code has expired. Please request a new code.');
+    }
+    if (record.attemptCount >= env.OTP_MAX_ATTEMPTS) {
+      throw new ValidationError(
+        'Too many invalid verification attempts. Please request a new code.',
+      );
+    }
+
+    if (!secureCompare(hashOtp(input.otp), record.otpHash)) {
+      await this.repository.incrementRegistrationOtpAttempt(record.id);
+      throw new ValidationError('Invalid verification code.');
+    }
+
+    const emailVerificationToken = randomBytes(32).toString('hex');
+    const tokenExpiresAt = new Date(Date.now() + 30 * 60_000);
+    await this.repository.markRegistrationOtpVerified(
+      record.id,
+      sha256(emailVerificationToken),
+      tokenExpiresAt,
+    );
+
+    return { verified: true, emailVerificationToken };
+  }
+
+  async registerPublicDoctor(input: {
+    siteId: string;
+    siteCode: SiteCode;
+    body: DoctorPublicRegisterBody;
+    remoteIp?: string;
+  }): Promise<DoctorProfileDto> {
+    const turnstileOk = await verifyTurnstileToken(input.body.turnstileToken, input.remoteIp);
+    if (!turnstileOk) {
+      throw new ValidationError('Human verification failed. Please complete the captcha again.');
+    }
+
+    const tokenValid = await this.repository.consumeRegistrationVerificationToken(
+      input.siteId,
+      input.body.email,
+      sha256(input.body.emailVerificationToken),
+    );
+    if (!tokenValid) {
+      throw new ValidationError(
+        'Email verification is missing or expired. Please verify your email before submitting.',
+      );
+    }
+
+    const nextOrder = await this.repository.nextOrder(input.siteId);
+    const data: DoctorProfileWrite = {
+      ...bodyToWrite(input.body, nextOrder),
+      isVerified: true,
+      active: false,
+    };
+
+    const record = await this.repository.create(input.siteId, data);
+
+    logger.info(
+      {
+        event: 'doctor_profile.public_registered',
+        siteCode: input.siteCode,
+        doctorProfileId: record.id,
+        state: record.state,
+        city: record.city,
+      },
+      'Public doctor registration submitted',
+    );
+
+    try {
+      await emailService.sendDoctorRegistrationReceivedEmail({
+        to: { email: record.email, name: record.name },
+        siteCode: input.siteCode,
+        doctorName: record.name,
+        specializations: record.specializations,
+      });
+    } catch (error) {
+      logger.warn(
+        {
+          event: 'doctor_registration.confirmation_email_failed',
+          doctorProfileId: record.id,
+          message: error instanceof Error ? error.message : 'Unknown error',
+        },
+        'Failed to send doctor registration confirmation email',
+      );
+    }
+
+    const adminNotifyEmail =
+      env.DOCTOR_REGISTRATION_NOTIFY_EMAIL?.trim() ||
+      getEmailBrand(input.siteCode).supportEmail;
+    if (adminNotifyEmail) {
+      try {
+        await emailService.sendDoctorRegistrationAdminAlertEmail({
+          to: { email: adminNotifyEmail },
+          siteCode: input.siteCode,
+          doctorName: record.name,
+          doctorEmail: record.email,
+          doctorPhone: record.phone,
+          city: record.city,
+          state: record.state,
+          specializations: record.specializations,
+        });
+      } catch (error) {
+        logger.warn(
+          {
+            event: 'doctor_registration.admin_alert_email_failed',
+            doctorProfileId: record.id,
+            message: error instanceof Error ? error.message : 'Unknown error',
+          },
+          'Failed to send doctor registration admin alert email',
+        );
+      }
+    }
+
+    return toDoctorProfileDto(record, input.siteCode);
   }
 }
 

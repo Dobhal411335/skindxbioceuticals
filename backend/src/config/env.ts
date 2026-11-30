@@ -97,6 +97,10 @@ const envSchema = z.object({
   // Guest checkout session lifetime (hours)
   GUEST_CHECKOUT_SESSION_HOURS: z.coerce.number().int().positive().default(24),
   GUEST_CONFIRMATION_TOKEN_MINUTES: z.coerce.number().int().positive().default(60),
+
+  // Cloudflare Turnstile & doctor registration admin alert
+  TURNSTILE_SECRET_KEY: z.string().trim().optional(),
+  DOCTOR_REGISTRATION_NOTIFY_EMAIL: z.string().trim().email().optional(),
 });
 
 const parsed = envSchema.safeParse(process.env);

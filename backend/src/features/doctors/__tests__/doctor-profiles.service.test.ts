@@ -37,6 +37,7 @@ function makeRecord(overrides: Partial<DoctorProfileRecord> = {}): DoctorProfile
     ],
     photoUrl: 'https://cdn.example.com/doctor.jpg',
     photoPublicId: 'doctors/photo',
+    isVerified: true,
     active: true,
     order: 1,
     createdAt: new Date('2026-01-01T00:00:00.000Z'),

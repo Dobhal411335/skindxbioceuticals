@@ -23,6 +23,8 @@ import type {
   DoctorAppointmentRequestedEmailInput,
   DoctorAppointmentConfirmedEmailInput,
   DoctorAppointmentCancelledEmailInput,
+  DoctorRegistrationReceivedEmailInput,
+  DoctorRegistrationAdminAlertEmailInput,
   PromotionalEmailInput,
   NewsletterWelcomeEmailInput,
 } from './email.types';
@@ -30,6 +32,8 @@ import {
   renderDoctorAppointmentCancelledEmail,
   renderDoctorAppointmentConfirmedEmail,
   renderDoctorAppointmentRequestedEmail,
+  renderDoctorRegistrationReceivedEmail,
+  renderDoctorRegistrationAdminAlertEmail,
   renderEmailVerificationEmail,
   renderEnquiryConfirmationEmail,
   renderOrderCancelledEmail,
@@ -193,6 +197,24 @@ export class EmailService {
     const siteCode = validateSiteCode(input.siteCode);
     const rendered = renderDoctorAppointmentCancelledEmail({ ...input, siteCode });
     return this.submit(to, rendered, EMAIL_TAGS.DOCTOR_APPOINTMENT_CANCELLED);
+  }
+
+  async sendDoctorRegistrationReceivedEmail(
+    input: DoctorRegistrationReceivedEmailInput,
+  ): Promise<EmailSendResult> {
+    const to = validateRecipient(input.to);
+    const siteCode = validateSiteCode(input.siteCode);
+    const rendered = renderDoctorRegistrationReceivedEmail({ ...input, siteCode });
+    return this.submit(to, rendered, EMAIL_TAGS.DOCTOR_REGISTRATION_RECEIVED);
+  }
+
+  async sendDoctorRegistrationAdminAlertEmail(
+    input: DoctorRegistrationAdminAlertEmailInput,
+  ): Promise<EmailSendResult> {
+    const to = validateRecipient(input.to);
+    const siteCode = validateSiteCode(input.siteCode);
+    const rendered = renderDoctorRegistrationAdminAlertEmail({ ...input, siteCode });
+    return this.submit(to, rendered, EMAIL_TAGS.DOCTOR_REGISTRATION_ADMIN_ALERT);
   }
 
   async sendPromotionalEmail(input: PromotionalEmailInput): Promise<EmailSendResult> {

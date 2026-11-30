@@ -110,6 +110,12 @@ export const API_ENDPOINTS = {
   },
   DOCTORS: {
     PUBLIC: (siteCode: string) => `/sites/${siteCode}/doctors`,
+    REGISTER_PHOTO: (siteCode: string) => `/sites/${siteCode}/doctors/photo`,
+    REGISTER_SEND_OTP: (siteCode: string) =>
+      `/sites/${siteCode}/doctors/register/send-otp`,
+    REGISTER_VERIFY_OTP: (siteCode: string) =>
+      `/sites/${siteCode}/doctors/register/verify-otp`,
+    REGISTER: (siteCode: string) => `/sites/${siteCode}/doctors/register`,
     APPOINTMENTS: (siteCode: string) =>
       `/sites/${siteCode}/doctor-appointments`,
     MEDICAL_HISTORY_UPLOAD: (siteCode: string) =>

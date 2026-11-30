@@ -43,6 +43,7 @@ function createEmptyFormValues(): DoctorProfileFormValues {
     qualifications: [{ title: "", content: "" }],
     photoUrl: "",
     photoPublicId: "",
+    isVerified: true,
     active: true,
     order: "",
   };
@@ -80,6 +81,7 @@ function dtoToFormValues(doctor: DoctorProfileDto): DoctorProfileFormValues {
         : [{ title: "", content: "" }],
     photoUrl: doctor.photoUrl,
     photoPublicId: doctor.photoPublicId,
+    isVerified: doctor.isVerified ?? false,
     active: doctor.active,
     order: String(doctor.order ?? ""),
   };

@@ -23,6 +23,8 @@ export const EMAIL_TAGS = {
   DOCTOR_APPOINTMENT_REQUESTED: 'doctor-appointment-requested',
   DOCTOR_APPOINTMENT_CONFIRMED: 'doctor-appointment-confirmed',
   DOCTOR_APPOINTMENT_CANCELLED: 'doctor-appointment-cancelled',
+  DOCTOR_REGISTRATION_RECEIVED: 'doctor-registration-received',
+  DOCTOR_REGISTRATION_ADMIN_ALERT: 'doctor-registration-admin-alert',
   PROMOTIONAL: 'promotional',
   NEWSLETTER: 'newsletter',
 } as const;

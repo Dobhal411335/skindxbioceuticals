@@ -18,6 +18,7 @@ export type DoctorProfileDto = {
   qualifications: DoctorQualificationItem[];
   photoUrl: string;
   photoPublicId: string;
+  isVerified: boolean;
   active: boolean;
   order: number;
   createdAt: string;
@@ -38,6 +39,7 @@ export type DoctorProfileFormValues = {
   qualifications: DoctorQualificationItem[];
   photoUrl: string;
   photoPublicId: string;
+  isVerified: boolean;
   active: boolean;
   order: string;
 };
@@ -55,6 +57,7 @@ export type DoctorProfilePayload = {
   qualifications: DoctorQualificationItem[];
   photoUrl: string;
   photoPublicId: string;
+  isVerified: boolean;
   active: boolean;
   order?: number;
 };

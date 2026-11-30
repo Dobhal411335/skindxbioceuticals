@@ -1,11 +1,28 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import Image from "next/image";
-import { CheckCircle2, Plus, Trash2, Upload } from "lucide-react";
+import {
+  CheckCircle2,
+  Loader2,
+  MailCheck,
+  Plus,
+  Trash2,
+  UploadCloud,
+  X,
+} from "lucide-react";
+
+import { RichTextEditor } from "@/components/editor/rich-text-editor";
+import { TurnstileWidget } from "@/components/security/turnstile-widget";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import {
+  InputOTP,
+  InputOTPGroup,
+  InputOTPSlot,
+} from "@/components/ui/input-otp";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -15,28 +32,33 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { doctorRegistrationService } from "@/features/doctors/doctor-registration.service";
+import { sanitizeRichHtml } from "@/lib/sanitize-rich-html";
 import { showError, showSuccess } from "@/lib/toast";
+import type { DoctorQualificationItem } from "@/types/doctors";
 import { INDIA_STATES } from "@/utils/state";
 
-type SpecialisationEntry = {
-  id: string;
-  title: string;
-  detail: string;
-};
+const DOCTOR_PREFIX_OPTIONS = [
+  { value: "Dr.", label: "Dr." },
+  { value: "MD.", label: "MD." },
+  { value: "Prof.", label: "Prof." },
+  { value: "Prof. Dr.", label: "Prof. Dr." },
+] as const;
 
 type FormErrors = Partial<{
-  firstName: string;
-  lastName: string;
-  email: string;
-  phones: string;
-  qualifications: string;
+  photoUrl: string;
+  name: string;
+  specializations: string;
   experienceYears: string;
-  hospitalName: string;
-  address: string;
   state: string;
   city: string;
-  availability: string;
+  phone: string;
+  email: string;
+  emailVerified: string;
+  location: string;
+  about: string;
   confirmed: string;
+  turnstile: string;
 }>;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -44,202 +66,329 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const pillInputClass =
   "h-10 rounded-full border-[#d6cfc4] bg-white px-4 text-sm text-[#172d35] placeholder:text-[#7c8990] focus-visible:border-[#102832] focus-visible:ring-[#102832]/20";
 
+function getErrorMessage(error: unknown, fallback: string): string {
+  if (error && typeof error === "object" && "response" in error) {
+    const resp = (error as { response?: { data?: { message?: string } } }).response;
+    if (resp?.data?.message) return resp.data.message;
+  }
+  if (error instanceof Error && error.message) return error.message;
+  return fallback;
+}
+
 export function DoctorRegisterForm() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
-  const [photoFile, setPhotoFile] = useState<File | null>(null);
-  const [photoPreviewUrl, setPhotoPreviewUrl] = useState<string | null>(null);
-  const [email, setEmail] = useState("");
-  const [phones, setPhones] = useState<string[]>([""]);
-  const [about, setAbout] = useState("");
-  const [qualifications, setQualifications] = useState<string[]>([""]);
+  const [photoUrl, setPhotoUrl] = useState("");
+  const [photoPublicId, setPhotoPublicId] = useState("");
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+
+  const [prefix, setPrefix] = useState("Dr.");
+  const [name, setName] = useState("");
+  const [specializationDraft, setSpecializationDraft] = useState("");
+  const [specializations, setSpecializations] = useState<string[]>([]);
   const [experienceYears, setExperienceYears] = useState("");
-  const [specialisations, setSpecialisations] = useState<SpecialisationEntry[]>([
-    { id: "spec-1", title: "", detail: "" },
-  ]);
-  const [hospitalName, setHospitalName] = useState("");
-  const [address, setAddress] = useState("");
   const [stateValue, setStateValue] = useState("");
   const [city, setCity] = useState("");
-  const [availability, setAvailability] = useState("");
+  const [phone, setPhone] = useState("");
+
+  const [email, setEmail] = useState("");
+  const [otpStep, setOtpStep] = useState<"idle" | "sent" | "verified">("idle");
+  const [otpCode, setOtpCode] = useState("");
+  const [otpBusy, setOtpBusy] = useState(false);
+  const [emailVerificationToken, setEmailVerificationToken] = useState("");
+
+  const [location, setLocation] = useState("");
+  const [about, setAbout] = useState("");
+  const [qualifications, setQualifications] = useState<DoctorQualificationItem[]>([
+    { title: "", content: "" },
+  ]);
+
   const [confirmed, setConfirmed] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileResetSignal, setTurnstileResetSignal] = useState(0);
+  const [honeypot, setHoneypot] = useState("");
 
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
-  const handlePhotoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleTurnstileVerify = useCallback((token: string) => {
+    setTurnstileToken(token);
+    if (token) {
+      setErrors((prev) => ({ ...prev, turnstile: undefined }));
+    }
+  }, []);
+
+  const handleTurnstileExpire = useCallback(() => {
+    setTurnstileToken("");
+  }, []);
+
+  const handlePhotoChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
+    event.target.value = "";
     if (!file) return;
     if (!file.type.startsWith("image/")) {
-      showError("Please select a valid image file.", { id: "doctor.register.photo.type" });
+      showError("Please select a valid image file.", {
+        id: "doctor.register.photo.type",
+      });
       return;
     }
-    if (photoPreviewUrl) {
-      URL.revokeObjectURL(photoPreviewUrl);
+
+    setUploadingPhoto(true);
+    try {
+      const uploaded = await doctorRegistrationService.uploadPhoto(file);
+      setPhotoUrl(uploaded.url);
+      setPhotoPublicId(uploaded.publicId);
+      setErrors((prev) => ({ ...prev, photoUrl: undefined }));
+      showSuccess("Profile photo uploaded.", { id: "doctor.register.photo.ok" });
+    } catch (error) {
+      showError(getErrorMessage(error, "Failed to upload profile photo."), {
+        id: "doctor.register.photo.err",
+      });
+    } finally {
+      setUploadingPhoto(false);
     }
-    setPhotoFile(file);
-    setPhotoPreviewUrl(URL.createObjectURL(file));
   };
 
-  const clearPhoto = () => {
-    if (photoPreviewUrl) {
-      URL.revokeObjectURL(photoPreviewUrl);
+  const specializationInputRef = useRef<HTMLInputElement | null>(null);
+
+  const addSpecialization = () => {
+    const trimmed = specializationDraft.trim();
+    if (!trimmed) {
+      setErrors((prev) => ({
+        ...prev,
+        specializations: "Type a specialization first, then click Add.",
+      }));
+      specializationInputRef.current?.focus();
+      return;
     }
-    setPhotoFile(null);
-    setPhotoPreviewUrl(null);
-    if (fileInputRef.current) {
-      fileInputRef.current.value = "";
+    const exists = specializations.some(
+      (item) => item.toLowerCase() === trimmed.toLowerCase(),
+    );
+    if (!exists) {
+      setSpecializations((prev) => [...prev, trimmed]);
+      setErrors((prev) => ({ ...prev, specializations: undefined }));
+    }
+    setSpecializationDraft("");
+  };
+
+  const handleEmailChange = (nextEmail: string) => {
+    setEmail(nextEmail);
+    if (otpStep !== "idle" || emailVerificationToken) {
+      setOtpStep("idle");
+      setOtpCode("");
+      setEmailVerificationToken("");
     }
   };
 
-  const updatePhone = (index: number, value: string) => {
-    setPhones((prev) => prev.map((item, i) => (i === index ? value : item)));
+  const handleSendOtp = async () => {
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail || !EMAIL_RE.test(cleanEmail)) {
+      setErrors((prev) => ({
+        ...prev,
+        email: "Enter a valid email address before verifying.",
+      }));
+      return;
+    }
+
+    setOtpBusy(true);
+    try {
+      await doctorRegistrationService.sendEmailOtp(cleanEmail);
+      setOtpStep("sent");
+      setOtpCode("");
+      setErrors((prev) => ({ ...prev, email: undefined, emailVerified: undefined }));
+      showSuccess("Verification code sent to your email.", {
+        id: "doctor.register.otp.sent",
+      });
+    } catch (error) {
+      showError(getErrorMessage(error, "Could not send verification code."), {
+        id: "doctor.register.otp.send.err",
+      });
+    } finally {
+      setOtpBusy(false);
+    }
   };
 
-  const addPhone = () => {
-    setPhones((prev) => [...prev, ""]);
-  };
+  const handleVerifyOtp = async () => {
+    const cleanEmail = email.trim().toLowerCase();
+    if (otpCode.trim().length < 6) {
+      showError("Enter the 6-digit verification code.", {
+        id: "doctor.register.otp.len",
+      });
+      return;
+    }
 
-  const removePhone = (index: number) => {
-    setPhones((prev) => (prev.length > 1 ? prev.filter((_, i) => i !== index) : prev));
-  };
-
-  const updateQualification = (index: number, value: string) => {
-    setQualifications((prev) => prev.map((item, i) => (i === index ? value : item)));
-  };
-
-  const addQualification = () => {
-    setQualifications((prev) => [...prev, ""]);
-  };
-
-  const removeQualification = (index: number) => {
-    setQualifications((prev) =>
-      prev.length > 1 ? prev.filter((_, i) => i !== index) : prev,
-    );
-  };
-
-  const addSpecialisation = () => {
-    setSpecialisations((prev) => [
-      ...prev,
-      { id: `spec-${Date.now()}-${prev.length + 1}`, title: "", detail: "" },
-    ]);
-  };
-
-  const updateSpecialisation = (
-    id: string,
-    field: "title" | "detail",
-    value: string,
-  ) => {
-    setSpecialisations((prev) =>
-      prev.map((entry) => (entry.id === id ? { ...entry, [field]: value } : entry)),
-    );
-  };
-
-  const removeSpecialisation = (id: string) => {
-    setSpecialisations((prev) =>
-      prev.length > 1 ? prev.filter((entry) => entry.id !== id) : prev,
-    );
+    setOtpBusy(true);
+    try {
+      const result = await doctorRegistrationService.verifyEmailOtp(
+        cleanEmail,
+        otpCode.trim(),
+      );
+      setEmailVerificationToken(result.emailVerificationToken);
+      setOtpStep("verified");
+      setErrors((prev) => ({ ...prev, emailVerified: undefined }));
+      showSuccess("Email verified successfully.", {
+        id: "doctor.register.otp.verified",
+      });
+    } catch (error) {
+      showError(getErrorMessage(error, "Invalid or expired verification code."), {
+        id: "doctor.register.otp.verify.err",
+      });
+    } finally {
+      setOtpBusy(false);
+    }
   };
 
   const validate = (): FormErrors => {
     const next: FormErrors = {};
-    if (!firstName.trim()) next.firstName = "First name is required.";
-    if (!lastName.trim()) next.lastName = "Last name is required.";
-    if (!email.trim() || !EMAIL_RE.test(email.trim())) {
-      next.email = "Enter a valid professional email address.";
+    if (!photoUrl.trim()) next.photoUrl = "Doctor profile photo is required.";
+    if (!name.trim()) next.name = "Doctor name is required.";
+    if (specializations.length === 0) {
+      next.specializations = "Add at least one specialization.";
     }
-    const validPhones = phones.map((p) => p.replace(/\D/g, "")).filter((p) => p.length >= 10);
-    if (validPhones.length === 0) {
-      next.phones = "Enter at least one valid 10-digit contact number.";
+    const years = Number(experienceYears);
+    if (
+      experienceYears.trim() === "" ||
+      Number.isNaN(years) ||
+      !Number.isInteger(years) ||
+      years < 0 ||
+      years > 80
+    ) {
+      next.experienceYears = "Enter valid years of experience (0–80).";
     }
-    if (qualifications.every((q) => !q.trim())) {
-      next.qualifications = "Enter at least one medical qualification.";
-    }
-    if (!experienceYears.trim() || Number.isNaN(Number(experienceYears)) || Number(experienceYears) < 0) {
-      next.experienceYears = "Enter valid years of experience.";
-    }
-    if (!hospitalName.trim()) next.hospitalName = "Clinic or hospital name is required.";
-    if (!address.trim()) next.address = "Clinic or hospital address is required.";
     if (!stateValue) next.state = "Select a state.";
     if (!city.trim()) next.city = "City is required.";
-    if (!availability.trim()) next.availability = "Enter your preferred day & time.";
+
+    const digits = phone.replace(/\D/g, "");
+    if (!/^[6-9]\d{9}$/.test(digits)) {
+      next.phone = "Enter a valid 10-digit Indian mobile number.";
+    }
+
+    if (!email.trim() || !EMAIL_RE.test(email.trim())) {
+      next.email = "Enter a valid professional email address.";
+    } else if (otpStep !== "verified" || !emailVerificationToken) {
+      next.emailVerified = "Please verify your email address before submitting.";
+    }
+
+    if (!location.trim()) next.location = "Clinic / hospital location is required.";
+    if (!about.trim()) next.about = "About is required.";
     if (!confirmed) {
       next.confirmed = "Please confirm that your submitted details are accurate.";
+    }
+    if (!turnstileToken.trim()) {
+      next.turnstile = "Please complete the human verification check.";
     }
     return next;
   };
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const nextErrors = validate();
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) {
-      showError("Please complete all required fields.", { id: "doctor.register.validation" });
+      showError("Please complete all required fields.", {
+        id: "doctor.register.validation",
+      });
       return;
     }
 
+    const sanitizedQualifications = qualifications
+      .map((item) => ({
+        title: item.title.trim(),
+        content: sanitizeRichHtml(item.content),
+      }))
+      .filter((item) => item.title.length > 0 || item.content.length > 0);
+
     setSubmitting(true);
-    setTimeout(() => {
-      setSubmitting(false);
+    try {
+      await doctorRegistrationService.submitRegistration({
+        name: `${prefix} ${name.trim()}`.trim(),
+        specializations,
+        about: about.trim(),
+        experienceYears: Number(experienceYears),
+        state: stateValue.trim(),
+        city: city.trim(),
+        phone: `+91 ${phone.replace(/\D/g, "").slice(0, 10)}`,
+        email: email.trim().toLowerCase(),
+        location: location.trim(),
+        qualifications: sanitizedQualifications,
+        photoUrl: photoUrl.trim(),
+        photoPublicId: photoPublicId.trim(),
+        emailVerificationToken,
+        turnstileToken,
+        website: honeypot,
+      });
+
       setSubmitted(true);
-      showSuccess("Doctor registration submitted successfully.", {
+      showSuccess("Doctor profile submitted for review!", {
         id: "doctor.register.success",
       });
-    }, 350);
+    } catch (error) {
+      setTurnstileToken("");
+      setTurnstileResetSignal((prev) => prev + 1);
+      showError(getErrorMessage(error, "Failed to submit doctor registration."), {
+        id: "doctor.register.submit.err",
+      });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const resetForm = () => {
-    setFirstName("");
-    setLastName("");
-    clearPhoto();
-    setEmail("");
-    setPhones([""]);
-    setAbout("");
-    setQualifications([""]);
+    setPhotoUrl("");
+    setPhotoPublicId("");
+    setPrefix("Dr.");
+    setName("");
+    setSpecializationDraft("");
+    setSpecializations([]);
     setExperienceYears("");
-    setSpecialisations([{ id: "spec-1", title: "", detail: "" }]);
-    setHospitalName("");
-    setAddress("");
     setStateValue("");
     setCity("");
-    setAvailability("");
+    setPhone("");
+    setEmail("");
+    setOtpStep("idle");
+    setOtpCode("");
+    setEmailVerificationToken("");
+    setLocation("");
+    setAbout("");
+    setQualifications([{ title: "", content: "" }]);
     setConfirmed(false);
+    setTurnstileToken("");
+    setTurnstileResetSignal((prev) => prev + 1);
+    setHoneypot("");
     setErrors({});
     setSubmitted(false);
   };
 
   return (
-    <div className="mx-auto grid max-w-6xl overflow-hidden rounded-3xl border border-[#e3ddd3] bg-white shadow-[0_24px_60px_-20px_rgba(16,40,50,0.18)] lg:h-[calc(100vh-7.5rem)] lg:min-h-[640px] lg:max-h-[840px] lg:grid-cols-[minmax(0,470px)_minmax(0,1fr)]">
-      {/* Left column: Fixed image */}
-      <aside className="flex items-center justify-center bg-[#f4f8fb] p-4 sm:p-6 lg:h-full lg:overflow-hidden lg:border-r lg:border-[#e6e0d6]">
-        <div className="relative aspect-[9/10] w-full max-w-[440px] overflow-hidden rounded-2xl shadow-sm lg:h-full lg:max-w-none lg:aspect-auto">
+    <div className="mx-auto grid max-w-6xl items-start rounded-3xl lg:grid-cols-[510px_minmax(0,1fr)]">
+      {/* Left column: Sticky larger image */}
+      <aside className="overflow-hidden rounded-t-3xl bg-[#f4f8fb] lg:sticky lg:top-24 lg:rounded-l-3xl lg:rounded-tr-none lg:border-r lg:border-[#e6e0d6]">
+        <div className="relative aspect-[9/10] w-full">
           <Image
             src="/person/Doctor_Register.webp"
             alt="Join With Us Doctor Profiles — SkinDx Bioceuticals Healthcare Network"
             fill
             loading="eager"
-            sizes="(min-width: 1024px) 470px, 100vw"
-            className="object-contain object-center"
+            sizes="(min-width: 1024px) 510px, 100vw"
+            className="object-cover object-center"
           />
         </div>
       </aside>
 
-      {/* Right column: Scrollable form */}
-      <div className="bg-[#f6f1e7] lg:h-full lg:overflow-y-auto">
+      {/* Right column: Full-height natural page scroll */}
+      <div className="rounded-b-3xl bg-[#f6f1e7] lg:rounded-r-3xl lg:rounded-bl-none">
         <div className="p-6 sm:p-8 lg:p-10">
           {submitted ? (
-            <div className="flex min-h-[420px] flex-col items-center justify-center rounded-2xl border border-[#ded7ca] bg-white/85 p-8 text-center">
-              <CheckCircle2 className="size-12 text-[#102832]" />
+            <div className="flex min-h-[420px] flex-col items-center justify-center rounded-2xl border border-[#ded7ca] bg-white/90 p-8 text-center">
+              <CheckCircle2 className="size-12 text-[#1d7a3c]" />
               <h2 className="mt-4 text-2xl font-semibold text-[#172d35]">
                 Application Received
               </h2>
               <p className="mt-2 max-w-md text-sm text-[#5e6e76]">
-                Thank you, Dr. {firstName} {lastName}. Our healthcare team will review your
-                profile details and reach out to you at{" "}
-                <span className="font-medium text-[#172d35]">{email}</span>.
+                Thank you, {prefix} {name}. We have sent a confirmation email to{" "}
+                <span className="font-medium text-[#172d35]">{email}</span> and notified our
+                admin team to review and activate your profile.
               </p>
               <Button
                 type="button"
@@ -250,221 +399,199 @@ export function DoctorRegisterForm() {
               </Button>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} noValidate className="space-y-5">
+            <form onSubmit={(e) => void handleSubmit(e)} noValidate className="space-y-5">
               <div className="border-b border-[#dfd8cb] pb-4 text-center">
                 <h2 className="text-lg font-semibold text-[#172d35] sm:text-xl">
                   Fill In Your Details &amp; Join Our Healthcare Team
                 </h2>
               </div>
 
-              {/* Dr. First Name / Last Name */}
-              <div className="space-y-1.5">
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                  <span className="shrink-0 text-base font-bold text-[#172d35]">Dr.</span>
-                  <div className="grid flex-1 grid-cols-1 gap-2 sm:grid-cols-2">
-                    <div>
-                      <Input
-                        aria-label="First Name"
-                        placeholder="First Name"
-                        value={firstName}
-                        onChange={(e) => setFirstName(e.target.value)}
-                        className={pillInputClass}
-                      />
-                      {errors.firstName ? (
-                        <p className="mt-1 text-xs text-destructive">{errors.firstName}</p>
-                      ) : null}
-                    </div>
-                    <div>
-                      <Input
-                        aria-label="Last Name"
-                        placeholder="Last Name"
-                        value={lastName}
-                        onChange={(e) => setLastName(e.target.value)}
-                        className={pillInputClass}
-                      />
-                      {errors.lastName ? (
-                        <p className="mt-1 text-xs text-destructive">{errors.lastName}</p>
-                      ) : null}
-                    </div>
-                  </div>
-                </div>
-              </div>
+              {/* Honeypot */}
+              <input
+                type="text"
+                name="website"
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                value={honeypot}
+                onChange={(e) => setHoneypot(e.target.value)}
+                className="hidden"
+              />
 
-              {/* Professional Profile Photograph */}
+              {/* Doctor Profile Photo */}
               <div className="space-y-2">
                 <Label className="text-sm font-semibold text-[#172d35]">
-                  Professional Profile Photograph
+                  Doctor photo <span className="text-destructive">*</span>
                 </Label>
                 <input
                   ref={fileInputRef}
                   type="file"
                   accept="image/*"
-                  onChange={handlePhotoChange}
+                  onChange={(e) => void handlePhotoChange(e)}
                   className="hidden"
-                  aria-label="Upload Professional Profile Photograph"
                 />
-                <div className="flex items-center gap-3">
+                {!photoUrl ? (
                   <button
                     type="button"
+                    disabled={uploadingPhoto}
                     onClick={() => fileInputRef.current?.click()}
-                    className="flex h-10 flex-1 cursor-pointer items-center justify-between rounded-full bg-[#8f9194] px-5 text-sm font-medium text-white transition-colors hover:bg-[#77797c]"
+                    className="flex h-36 w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-[#c7bfb2] bg-white/80 text-center transition-colors hover:bg-white"
                   >
-                    <span className="truncate">
-                      {photoFile ? photoFile.name : "Upload Here"}
-                    </span>
-                    <Upload className="size-4 shrink-0" />
+                    {uploadingPhoto ? (
+                      <>
+                        <Loader2 className="size-6 animate-spin text-[#f46418]" />
+                        <span className="text-xs font-medium text-[#5e6e76]">
+                          Uploading photo...
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        <UploadCloud className="size-6 text-[#5e6e76]" />
+                        <span className="text-sm font-medium text-[#172d35]">
+                          Click to upload profile photo
+                        </span>
+                        <span className="text-xs text-[#7c8990]">
+                          PNG, JPG or WebP (max 5 MB)
+                        </span>
+                      </>
+                    )}
                   </button>
-                  {photoPreviewUrl ? (
-                    <div className="flex items-center gap-2">
-                      <img
-                        src={photoPreviewUrl}
-                        alt="Profile preview"
-                        className="size-10 rounded-full border border-[#d6cfc4] object-cover"
-                      />
+                ) : (
+                  <div className="flex items-center gap-4 rounded-2xl border border-[#d6cfc4] bg-white p-3">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- uploaded Cloudinary preview */}
+                    <img
+                      src={photoUrl}
+                      alt="Doctor profile preview"
+                      className="size-20 rounded-xl object-cover"
+                    />
+                    <div className="flex flex-1 flex-wrap gap-2">
                       <Button
                         type="button"
-                        variant="ghost"
-                        size="icon"
-                        onClick={clearPhoto}
-                        aria-label="Remove photograph"
-                        className="size-8 text-muted-foreground hover:text-destructive"
+                        variant="outline"
+                        size="sm"
+                        disabled={uploadingPhoto}
+                        onClick={() => fileInputRef.current?.click()}
                       >
-                        <Trash2 className="size-4" />
+                        Replace
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          setPhotoUrl("");
+                          setPhotoPublicId("");
+                        }}
+                      >
+                        Remove
                       </Button>
                     </div>
-                  ) : null}
-                </div>
+                  </div>
+                )}
+                {errors.photoUrl ? (
+                  <p className="text-xs text-destructive">{errors.photoUrl}</p>
+                ) : null}
               </div>
 
-              {/* Professional Email Address */}
+              {/* Prefix + Doctor Name */}
               <div className="space-y-1.5">
-                <Label htmlFor="doctor-email" className="text-sm font-semibold text-[#172d35]">
-                  Professional Email Address
+                <Label htmlFor="reg-doctor-name" className="text-sm font-semibold text-[#172d35]">
+                  Doctor name <span className="text-destructive">*</span>
+                </Label>
+                <div className="flex gap-2">
+                  <div className="w-28 shrink-0">
+                    <Select value={prefix} onValueChange={setPrefix}>
+                      <SelectTrigger className="h-10 py-4.5 w-full rounded-full border-[#d6cfc4] bg-white px-3 text-sm text-[#172d35]">
+                        <SelectValue placeholder="Prefix" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {DOCTOR_PREFIX_OPTIONS.map((opt) => (
+                          <SelectItem key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <Input
+                    id="reg-doctor-name"
+                    placeholder="Full Name (e.g. Daisy Bins)"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    className={pillInputClass}
+                  />
+                </div>
+                {errors.name ? (
+                  <p className="text-xs text-destructive">{errors.name}</p>
+                ) : null}
+              </div>
+
+              {/* Specializations */}
+              <div className="space-y-2">
+                <Label htmlFor="reg-specialization" className="text-sm font-semibold text-[#172d35]">
+                  Specialization <span className="text-destructive">*</span>
+                </Label>
+                <div className="flex gap-2">
+                  <Input
+                    ref={specializationInputRef}
+                    id="reg-specialization"
+                    value={specializationDraft}
+                    placeholder="e.g. Dermatology"
+                    onChange={(e) => setSpecializationDraft(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        addSpecialization();
+                      }
+                    }}
+                    className={pillInputClass}
+                  />
+                  <Button
+                    type="button"
+                    onClick={addSpecialization}
+                    aria-label="Add specialization"
+                    className="h-10 shrink-0 rounded-full bg-[#f46418] px-4 text-xs font-semibold text-white hover:bg-[#dc530c]"
+                  >
+                    <Plus className="mr-1 size-4" />
+                    Add
+                  </Button>
+                </div>
+                {specializations.length > 0 ? (
+                  <div className="flex flex-wrap gap-2">
+                    {specializations.map((item) => (
+                      <Badge key={item} variant="secondary" className="gap-1 bg-white pr-1.5 text-[#172d35]">
+                        {item}
+                        <button
+                          type="button"
+                          aria-label={`Remove ${item}`}
+                          className="rounded-full p-0.5 hover:bg-muted"
+                          onClick={() =>
+                            setSpecializations((prev) =>
+                              prev.filter((current) => current !== item),
+                            )
+                          }
+                        >
+                          <X className="size-3" />
+                        </button>
+                      </Badge>
+                    ))}
+                  </div>
+                ) : null}
+                {errors.specializations ? (
+                  <p className="text-xs text-destructive">{errors.specializations}</p>
+                ) : null}
+              </div>
+
+              {/* Experience */}
+              <div className="space-y-1.5">
+                <Label htmlFor="reg-experience" className="text-sm font-semibold text-[#172d35]">
+                  Experience (years) <span className="text-destructive">*</span>
                 </Label>
                 <Input
-                  id="doctor-email"
-                  type="email"
-                  placeholder="doctor@clinic.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className={pillInputClass}
-                />
-                {errors.email ? (
-                  <p className="text-xs text-destructive">{errors.email}</p>
-                ) : null}
-              </div>
-
-              {/* Contact Number (+91 + Add More) */}
-              <div className="space-y-2">
-                <Label className="text-sm font-semibold text-[#172d35]">Contact Number</Label>
-                <div className="space-y-2">
-                  {phones.map((phone, index) => (
-                    <div key={index} className="flex items-center gap-2">
-                      <div className="flex h-10 flex-1 overflow-hidden rounded-full border border-[#d6cfc4] bg-white">
-                        <span className="flex items-center bg-[#f46418] px-4 text-sm font-semibold text-white">
-                          +91
-                        </span>
-                        <input
-                          type="tel"
-                          inputMode="numeric"
-                          placeholder="Enter 10-digit mobile number"
-                          value={phone}
-                          onChange={(e) => updatePhone(index, e.target.value)}
-                          className="w-full bg-transparent px-3 text-sm text-[#172d35] outline-none placeholder:text-[#7c8990]"
-                        />
-                      </div>
-                      {index === 0 ? (
-                        <Button
-                          type="button"
-                          onClick={addPhone}
-                          className="h-10 shrink-0 rounded-full bg-[#f46418] px-4 text-xs font-semibold text-white hover:bg-[#dc530c]"
-                        >
-                          Add More
-                        </Button>
-                      ) : (
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="icon"
-                          onClick={() => removePhone(index)}
-                          aria-label="Remove contact number"
-                          className="size-10 shrink-0 rounded-full border-[#d6cfc4]"
-                        >
-                          <Trash2 className="size-4 text-destructive" />
-                        </Button>
-                      )}
-                    </div>
-                  ))}
-                </div>
-                {errors.phones ? (
-                  <p className="text-xs text-destructive">{errors.phones}</p>
-                ) : null}
-              </div>
-
-              {/* Type About Yourself */}
-              <div className="space-y-1.5">
-                <Label htmlFor="doctor-about" className="sr-only">
-                  About Yourself
-                </Label>
-                <Textarea
-                  id="doctor-about"
-                  rows={4}
-                  placeholder="Type About Yourself"
-                  value={about}
-                  onChange={(e) => setAbout(e.target.value)}
-                  className="rounded-xl border-[#d6cfc4] bg-white px-4 py-3 text-sm text-[#172d35] placeholder:text-[#7c8990] focus-visible:border-[#102832] focus-visible:ring-[#102832]/20"
-                />
-              </div>
-
-              {/* Medical Qualification + Add More */}
-              <div className="space-y-2">
-                <Label className="text-sm font-semibold text-[#172d35]">
-                  Medical Qualification (MBBS, MD, MS, BDS, etc.)
-                </Label>
-                <div className="space-y-2">
-                  {qualifications.map((qualification, index) => (
-                    <div key={index} className="flex items-center gap-2">
-                      <Input
-                        placeholder="e.g. MBBS, MD (Dermatology)"
-                        value={qualification}
-                        onChange={(e) => updateQualification(index, e.target.value)}
-                        className={pillInputClass}
-                      />
-                      {index === 0 ? (
-                        <Button
-                          type="button"
-                          onClick={addQualification}
-                          className="h-10 shrink-0 rounded-full bg-[#f46418] px-4 text-xs font-semibold text-white hover:bg-[#dc530c]"
-                        >
-                          Add More
-                        </Button>
-                      ) : (
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="icon"
-                          onClick={() => removeQualification(index)}
-                          aria-label="Remove qualification"
-                          className="size-10 shrink-0 rounded-full border-[#d6cfc4]"
-                        >
-                          <Trash2 className="size-4 text-destructive" />
-                        </Button>
-                      )}
-                    </div>
-                  ))}
-                </div>
-                {errors.qualifications ? (
-                  <p className="text-xs text-destructive">{errors.qualifications}</p>
-                ) : null}
-              </div>
-
-              {/* Years of Professional Experience */}
-              <div className="space-y-1.5">
-                <Input
+                  id="reg-experience"
                   type="number"
                   min={0}
                   max={80}
-                  aria-label="Years of Professional Experience"
                   placeholder="Years of Professional Experience"
                   value={experienceYears}
                   onChange={(e) => setExperienceYears(e.target.value)}
@@ -475,123 +602,254 @@ export function DoctorRegisterForm() {
                 ) : null}
               </div>
 
-              {/* Medical Specialisation Or Work History */}
-              <div className="space-y-2.5">
-                <div className="flex items-center justify-between">
+              {/* State & City */}
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="space-y-1.5">
                   <Label className="text-sm font-semibold text-[#172d35]">
-                    Medical Specialisation Or Work History
+                    State <span className="text-destructive">*</span>
                   </Label>
+                  <Select value={stateValue || undefined} onValueChange={setStateValue}>
+                    <SelectTrigger className="h-10 py-4.5 w-full rounded-full border-[#d6cfc4] bg-white px-4 text-sm text-[#172d35]">
+                      <SelectValue placeholder="Select state" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {INDIA_STATES.map((stateName) => (
+                        <SelectItem key={stateName} value={stateName}>
+                          {stateName}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  {errors.state ? (
+                    <p className="text-xs text-destructive">{errors.state}</p>
+                  ) : null}
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="reg-city" className="text-sm font-semibold text-[#172d35]">
+                    City <span className="text-destructive">*</span>
+                  </Label>
+                  <Input
+                    id="reg-city"
+                    placeholder="Mumbai"
+                    value={city}
+                    onChange={(e) => setCity(e.target.value)}
+                    className={pillInputClass}
+                  />
+                  {errors.city ? (
+                    <p className="text-xs text-destructive">{errors.city}</p>
+                  ) : null}
+                </div>
+              </div>
+
+              {/* Phone */}
+              <div className="space-y-1.5">
+                <Label htmlFor="reg-phone" className="text-sm font-semibold text-[#172d35]">
+                  Phone <span className="text-destructive">*</span>
+                </Label>
+                <div className="flex h-10 overflow-hidden rounded-full border border-[#d6cfc4] bg-white">
+                  <span className="flex items-center bg-[#f46418] px-4 text-sm font-semibold text-white">
+                    +91
+                  </span>
+                  <input
+                    id="reg-phone"
+                    type="tel"
+                    inputMode="numeric"
+                    placeholder="9876543210"
+                    value={phone}
+                    onChange={(e) =>
+                      setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))
+                    }
+                    className="w-full bg-transparent px-3 text-sm text-[#172d35] outline-none placeholder:text-[#7c8990]"
+                  />
+                </div>
+                {errors.phone ? (
+                  <p className="text-xs text-destructive">{errors.phone}</p>
+                ) : null}
+              </div>
+
+              {/* Email + OTP Verification */}
+              <div className="space-y-2">
+                <Label htmlFor="reg-email" className="text-sm font-semibold text-[#172d35]">
+                  Email <span className="text-destructive">*</span>
+                </Label>
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  <Input
+                    id="reg-email"
+                    type="email"
+                    placeholder="doctor@example.com"
+                    value={email}
+                    disabled={otpBusy}
+                    onChange={(e) => handleEmailChange(e.target.value)}
+                    className={pillInputClass}
+                  />
+                  {otpStep === "verified" ? (
+                    <span className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-50 px-4 text-xs font-semibold text-emerald-700">
+                      <MailCheck className="size-4" />
+                      Verified
+                    </span>
+                  ) : (
+                    <Button
+                      type="button"
+                      disabled={otpBusy}
+                      onClick={() => void handleSendOtp()}
+                      className="h-10 shrink-0 rounded-full bg-[#102832] px-4 text-xs font-semibold text-white hover:bg-[#193b49]"
+                    >
+                      {otpBusy
+                        ? "Sending..."
+                        : otpStep === "sent"
+                          ? "Resend OTP"
+                          : "Verify Email"}
+                    </Button>
+                  )}
+                </div>
+
+                {otpStep === "sent" ? (
+                  <div className="space-y-2 rounded-2xl border border-[#dfd8cb] bg-white p-4">
+                    <p className="text-xs font-medium text-[#5e6e76]">
+                      Enter the 6-digit verification code sent to{" "}
+                      <span className="font-semibold text-[#172d35]">{email}</span>:
+                    </p>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <InputOTP
+                        maxLength={6}
+                        value={otpCode}
+                        onChange={setOtpCode}
+                        disabled={otpBusy}
+                      >
+                        <InputOTPGroup>
+                          {[0, 1, 2, 3, 4, 5].map((idx) => (
+                            <InputOTPSlot key={idx} index={idx} />
+                          ))}
+                        </InputOTPGroup>
+                      </InputOTP>
+                      <Button
+                        type="button"
+                        disabled={otpBusy || otpCode.length < 6}
+                        onClick={() => void handleVerifyOtp()}
+                        className="h-9 rounded-full bg-[#f46418] px-5 text-xs font-semibold text-white hover:bg-[#dc530c]"
+                      >
+                        {otpBusy ? "Verifying..." : "Confirm OTP"}
+                      </Button>
+                    </div>
+                  </div>
+                ) : null}
+
+                {errors.email ? (
+                  <p className="text-xs text-destructive">{errors.email}</p>
+                ) : null}
+                {errors.emailVerified ? (
+                  <p className="text-xs text-destructive">{errors.emailVerified}</p>
+                ) : null}
+              </div>
+
+              {/* Location */}
+              <div className="space-y-1.5">
+                <Label htmlFor="reg-location" className="text-sm font-semibold text-[#172d35]">
+                  Location <span className="text-destructive">*</span>
+                </Label>
+                <Textarea
+                  id="reg-location"
+                  rows={3}
+                  placeholder="Clinic address or practice location"
+                  value={location}
+                  onChange={(e) => setLocation(e.target.value)}
+                  className="rounded-xl border-[#d6cfc4] bg-white px-4 py-3 text-sm text-[#172d35] placeholder:text-[#7c8990] focus-visible:border-[#102832] focus-visible:ring-[#102832]/20"
+                />
+                {errors.location ? (
+                  <p className="text-xs text-destructive">{errors.location}</p>
+                ) : null}
+              </div>
+
+              {/* About */}
+              <div className="space-y-1.5">
+                <Label htmlFor="reg-about" className="text-sm font-semibold text-[#172d35]">
+                  About <span className="text-destructive">*</span>
+                </Label>
+                <Textarea
+                  id="reg-about"
+                  rows={4}
+                  placeholder="Short description shown on doctor cards"
+                  value={about}
+                  onChange={(e) => setAbout(e.target.value)}
+                  className="rounded-xl border-[#d6cfc4] bg-white px-4 py-3 text-sm text-[#172d35] placeholder:text-[#7c8990] focus-visible:border-[#102832] focus-visible:ring-[#102832]/20"
+                />
+                {errors.about ? (
+                  <p className="text-xs text-destructive">{errors.about}</p>
+                ) : null}
+              </div>
+
+              {/* Qualification Sections (Title + RichTextEditor) */}
+              <div className="space-y-3 rounded-2xl border border-[#dfd8cb] bg-white/60 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 className="text-sm font-semibold text-[#172d35]">Qualification</h3>
+                    <p className="text-xs text-[#5e6e76]">
+                      Add sections (e.g. Education, Degree, Work history, Work days).
+                    </p>
+                  </div>
                   <Button
                     type="button"
-                    variant="ghost"
-                    size="icon"
-                    onClick={addSpecialisation}
-                    aria-label="Add specialisation or work history"
-                    className="size-8 rounded-full text-[#172d35] hover:bg-[#e8e1d5]"
+                    variant="outline"
+                    size="sm"
+                    onClick={() =>
+                      setQualifications((prev) => [...prev, { title: "", content: "" }])
+                    }
+                    className="rounded-full border-[#d6cfc4] bg-white"
                   >
-                    <Plus className="size-5" />
+                    <Plus className="mr-1.5 size-4" />
+                    Add section
                   </Button>
                 </div>
+
                 <div className="space-y-3">
-                  {specialisations.map((entry, index) => (
+                  {qualifications.map((section, index) => (
                     <div
-                      key={entry.id}
-                      className="space-y-2 rounded-2xl border border-[#e3dccf] bg-white/60 p-3"
+                      key={index}
+                      className="space-y-2.5 rounded-xl border border-[#e3dccf] bg-white p-3"
                     >
                       <div className="flex items-center gap-2">
                         <Input
-                          placeholder="Title Here"
-                          value={entry.title}
+                          placeholder="Section title (e.g. Education, Degree, Work history)"
+                          value={section.title}
                           onChange={(e) =>
-                            updateSpecialisation(entry.id, "title", e.target.value)
+                            setQualifications((prev) =>
+                              prev.map((item, idx) =>
+                                idx === index ? { ...item, title: e.target.value } : item,
+                              ),
+                            )
                           }
                           className={pillInputClass}
                         />
-                        {index > 0 ? (
+                        {qualifications.length > 1 ? (
                           <Button
                             type="button"
                             variant="ghost"
                             size="icon"
-                            onClick={() => removeSpecialisation(entry.id)}
-                            aria-label="Remove entry"
+                            aria-label={`Remove section ${index + 1}`}
+                            onClick={() =>
+                              setQualifications((prev) =>
+                                prev.filter((_, idx) => idx !== index),
+                              )
+                            }
                             className="size-9 shrink-0 text-muted-foreground hover:text-destructive"
                           >
                             <Trash2 className="size-4" />
                           </Button>
                         ) : null}
                       </div>
-                      <Textarea
-                        rows={2}
-                        placeholder="Detail Here"
-                        value={entry.detail}
-                        onChange={(e) =>
-                          updateSpecialisation(entry.id, "detail", e.target.value)
+                      <RichTextEditor
+                        value={section.content}
+                        placeholder="Write details for this section..."
+                        onChange={(html) =>
+                          setQualifications((prev) =>
+                            prev.map((item, idx) =>
+                              idx === index ? { ...item, content: html } : item,
+                            ),
+                          )
                         }
-                        className="rounded-xl border-[#d6cfc4] bg-white px-4 py-2.5 text-sm text-[#172d35] placeholder:text-[#7c8990] focus-visible:border-[#102832] focus-visible:ring-[#102832]/20"
                       />
                     </div>
                   ))}
-                </div>
-              </div>
-
-              {/* Clinic / Hospital Address */}
-              <div className="space-y-2.5">
-                <Label className="text-sm font-semibold text-[#172d35]">
-                  Clinic / Hospital Address
-                </Label>
-                <div className="space-y-2">
-                  <div>
-                    <Input
-                      placeholder="Name Of Hospital"
-                      value={hospitalName}
-                      onChange={(e) => setHospitalName(e.target.value)}
-                      className={pillInputClass}
-                    />
-                    {errors.hospitalName ? (
-                      <p className="mt-1 text-xs text-destructive">{errors.hospitalName}</p>
-                    ) : null}
-                  </div>
-                  <div>
-                    <Input
-                      placeholder="Address"
-                      value={address}
-                      onChange={(e) => setAddress(e.target.value)}
-                      className={pillInputClass}
-                    />
-                    {errors.address ? (
-                      <p className="mt-1 text-xs text-destructive">{errors.address}</p>
-                    ) : null}
-                  </div>
-                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    <div>
-                      <Select value={stateValue} onValueChange={setStateValue}>
-                        <SelectTrigger className="h-10 w-full rounded-full border-[#d6cfc4] bg-white px-4 text-sm text-[#172d35]">
-                          <SelectValue placeholder="State" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {INDIA_STATES.map((stateName) => (
-                            <SelectItem key={stateName} value={stateName}>
-                              {stateName}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      {errors.state ? (
-                        <p className="mt-1 text-xs text-destructive">{errors.state}</p>
-                      ) : null}
-                    </div>
-                    <div>
-                      <Input
-                        placeholder="City"
-                        value={city}
-                        onChange={(e) => setCity(e.target.value)}
-                        className={pillInputClass}
-                      />
-                      {errors.city ? (
-                        <p className="mt-1 text-xs text-destructive">{errors.city}</p>
-                      ) : null}
-                    </div>
-                  </div>
                 </div>
               </div>
 
@@ -614,11 +872,23 @@ export function DoctorRegisterForm() {
                 ) : null}
               </div>
 
-              {/* Submit Button */}
+              {/* Cloudflare Turnstile */}
+              <div className="space-y-1.5">
+                <TurnstileWidget
+                  onVerify={handleTurnstileVerify}
+                  onExpire={handleTurnstileExpire}
+                  resetSignal={turnstileResetSignal}
+                />
+                {errors.turnstile ? (
+                  <p className="text-center text-xs text-destructive">{errors.turnstile}</p>
+                ) : null}
+              </div>
+
+              {/* Submit */}
               <div className="pt-2 text-center">
                 <Button
                   type="submit"
-                  disabled={submitting}
+                  disabled={submitting || uploadingPhoto}
                   className="h-11 rounded-full bg-[#f46418] px-10 text-xs font-bold uppercase tracking-wider text-white shadow-sm hover:bg-[#dc530c]"
                 >
                   {submitting ? "Submitting..." : "REGISTER MY DOCTOR PROFILE"}

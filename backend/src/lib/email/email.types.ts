@@ -250,6 +250,24 @@ export interface DoctorAppointmentCancelledEmailInput {
   scheduledAt?: Date;
 }
 
+export interface DoctorRegistrationReceivedEmailInput {
+  to: EmailRecipient;
+  siteCode: SiteCode;
+  doctorName: string;
+  specializations: string[];
+}
+
+export interface DoctorRegistrationAdminAlertEmailInput {
+  to: EmailRecipient;
+  siteCode: SiteCode;
+  doctorName: string;
+  doctorEmail: string;
+  doctorPhone: string;
+  city: string;
+  state: string;
+  specializations: string[];
+}
+
 export interface BrevoSendPayload {
   to: EmailRecipient[];
   subject: string;

@@ -166,6 +166,7 @@ export function toDoctorProfilePayload(
       .filter((item) => item.title.length > 0 || item.content.length > 0),
     photoUrl: values.photoUrl.trim(),
     photoPublicId: values.photoPublicId.trim(),
+    isVerified: values.isVerified,
     active: values.active,
     order:
       values.order.trim() === "" ? fallbackOrder : Number(values.order),

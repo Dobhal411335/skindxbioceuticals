@@ -119,7 +119,7 @@ export function DoctorsGridSection({
             ) : null}
           </div>
         ) : (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {doctors.map((doctor) => {
               const specialty = doctor.specializations[0] ?? "";
               const subtitle = doctorSubtitle(doctor);
@@ -160,17 +160,17 @@ export function DoctorsGridSection({
                       </p>
                     ) : null}
 
-                    <div className="mt-auto flex flex-col gap-2 pt-2">
+                    <div className="mt-auto flex flex-wrap items-center gap-2 pt-3">
                       <button
                         type="button"
                         onClick={() => {
                           setProfileDoctorId(doctor.id);
                           setProfileOpen(true);
                         }}
-                        className="inline-flex w-fit cursor-pointer items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
+                        className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg bg-primary px-3.5 py-2.5 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary-hover sm:text-sm"
                       >
                         View Profile
-                        <ArrowUpRight className="size-4" aria-hidden />
+                        <ArrowUpRight className="size-3.5 shrink-0" aria-hidden />
                       </button>
                       <button
                         type="button"
@@ -178,10 +178,10 @@ export function DoctorsGridSection({
                           setSelectedDoctorId(doctor.id);
                           setOpen(true);
                         }}
-                        className="inline-flex w-fit cursor-pointer items-center gap-2 rounded-lg border border-border bg-background px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:border-primary hover:text-primary"
+                        className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border border-gray-500 bg-background px-3.5 py-2.5 text-xs font-semibold text-foreground transition-colors hover:border-primary hover:text-primary sm:text-sm"
                       >
                         Book Appointment
-                        <ArrowUpRight className="size-4" aria-hidden />
+                        <ArrowUpRight className="size-3.5 shrink-0" aria-hidden />
                       </button>
                     </div>
                   </div>

@@ -105,11 +105,23 @@ export function DoctorProfileTable({
                       {[doctor.city, doctor.state].filter(Boolean).join(", ") || "—"}
                     </td>
                     <td className="px-3 py-4 text-center">
-                      <button type="button" onClick={() => onToggleActive(doctor)}>
-                        <Badge variant={doctor.active ? "default" : "secondary"}>
-                          {doctor.active ? "Active" : "Hidden"}
+                      <div className="flex flex-col items-center gap-1">
+                        <button type="button" onClick={() => onToggleActive(doctor)}>
+                          <Badge className="cursor-pointer" variant={doctor.active ? "default" : "secondary"}>
+                            {doctor.active ? "Active" : "Hidden"}
+                          </Badge>
+                        </button>
+                        <Badge
+                          variant={doctor.isVerified ? "outline" : "secondary"}
+                          className={
+                            doctor.isVerified
+                              ? "border-emerald-500/40 cursor-pointer text-emerald-700"
+                              : "text-muted-foreground cursor-pointer"
+                          }
+                        >
+                          {doctor.isVerified ? "Verified" : "Unverified"}
                         </Badge>
-                      </button>
+                      </div>
                     </td>
                     <td className="px-4 py-4">
                       <div className="flex items-center justify-end gap-1">

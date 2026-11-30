@@ -103,7 +103,7 @@ export class DoctorProfilesRepository {
   async patch(
     siteId: string,
     doctorId: string,
-    data: { active?: boolean; order?: number },
+    data: { active?: boolean; isVerified?: boolean; order?: number },
   ): Promise<DoctorProfileRecord | null> {
     const existing = await prisma.doctorProfile.findFirst({
       where: { id: doctorId, siteId },
@@ -126,6 +126,86 @@ export class DoctorProfilesRepository {
     if (!existing) return false;
 
     await prisma.doctorProfile.delete({ where: { id: doctorId } });
+    return true;
+  }
+
+  async findRegistrationOtpByEmail(siteId: string, email: string) {
+    return prisma.doctorRegistrationOtp.findUnique({
+      where: { siteId_email: { siteId, email } },
+    });
+  }
+
+  async upsertRegistrationOtp(input: {
+    siteId: string;
+    email: string;
+    otpHash: string;
+    expiresAt: Date;
+    lastSentAt: Date;
+  }) {
+    return prisma.doctorRegistrationOtp.upsert({
+      where: { siteId_email: { siteId: input.siteId, email: input.email } },
+      create: {
+        siteId: input.siteId,
+        email: input.email,
+        otpHash: input.otpHash,
+        attemptCount: 0,
+        expiresAt: input.expiresAt,
+        verifiedAt: null,
+        verificationTokenHash: null,
+        lastSentAt: input.lastSentAt,
+      },
+      update: {
+        otpHash: input.otpHash,
+        attemptCount: 0,
+        expiresAt: input.expiresAt,
+        verifiedAt: null,
+        verificationTokenHash: null,
+        lastSentAt: input.lastSentAt,
+      },
+    });
+  }
+
+  async incrementRegistrationOtpAttempt(id: string) {
+    return prisma.doctorRegistrationOtp.update({
+      where: { id },
+      data: { attemptCount: { increment: 1 } },
+    });
+  }
+
+  async markRegistrationOtpVerified(
+    id: string,
+    verificationTokenHash: string,
+    expiresAt: Date,
+  ) {
+    return prisma.doctorRegistrationOtp.update({
+      where: { id },
+      data: {
+        verifiedAt: new Date(),
+        verificationTokenHash,
+        expiresAt,
+      },
+    });
+  }
+
+  async consumeRegistrationVerificationToken(
+    siteId: string,
+    email: string,
+    verificationTokenHash: string,
+  ): Promise<boolean> {
+    const record = await prisma.doctorRegistrationOtp.findUnique({
+      where: { siteId_email: { siteId, email } },
+    });
+    if (
+      !record ||
+      !record.verifiedAt ||
+      !record.verificationTokenHash ||
+      record.verificationTokenHash !== verificationTokenHash ||
+      record.expiresAt.getTime() < Date.now()
+    ) {
+      return false;
+    }
+
+    await prisma.doctorRegistrationOtp.delete({ where: { id: record.id } });
     return true;
   }
 }

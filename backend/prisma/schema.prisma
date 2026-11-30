@@ -1935,6 +1935,7 @@ model DoctorProfile {
   qualifications   Json     @default("[]")
   photoUrl         String   @map("photo_url")
   photoPublicId    String   @default("") @map("photo_public_id")
+  isVerified       Boolean  @default(false) @map("is_verified")
   active           Boolean  @default(true)
   order            Int      @default(0)
   createdAt        DateTime @default(now()) @map("created_at")
@@ -1946,6 +1947,25 @@ model DoctorProfile {
   @@index([siteId, order])
   @@index([siteId, active, order])
   @@map("doctor_profiles")
+}
+
+/// Ephemeral email OTP + verification token for public doctor self-registration.
+model DoctorRegistrationOtp {
+  id                    String    @id @default(uuid()) @db.Uuid
+  siteId                String    @map("site_id") @db.Uuid
+  email                 String
+  otpHash               String    @map("otp_hash")
+  attemptCount          Int       @default(0) @map("attempt_count")
+  expiresAt             DateTime  @map("expires_at")
+  verifiedAt            DateTime? @map("verified_at")
+  verificationTokenHash String?   @map("verification_token_hash")
+  lastSentAt            DateTime  @default(now()) @map("last_sent_at")
+  createdAt             DateTime  @default(now()) @map("created_at")
+  updatedAt             DateTime  @updatedAt @map("updated_at")
+
+  @@unique([siteId, email])
+  @@index([verificationTokenHash])
+  @@map("doctor_registration_otps")
 }
 
 /// Public storefront appointment requests linked to a doctor profile.

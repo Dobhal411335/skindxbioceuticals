@@ -16,5 +16,7 @@ export { renderVendorApprovedEmail } from './vendor-approved.template';
 export { renderDoctorAppointmentRequestedEmail } from './doctor-appointment-requested.template';
 export { renderDoctorAppointmentConfirmedEmail } from './doctor-appointment-confirmed.template';
 export { renderDoctorAppointmentCancelledEmail } from './doctor-appointment-cancelled.template';
+export { renderDoctorRegistrationReceivedEmail } from './doctor-registration-received.template';
+export { renderDoctorRegistrationAdminAlertEmail } from './doctor-registration-admin-alert.template';
 export { renderPromotionalEmail } from './promotional.template';
 export { renderNewsletterWelcomeEmail } from './newsletter-welcome.template';

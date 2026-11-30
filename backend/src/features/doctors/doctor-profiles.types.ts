@@ -22,6 +22,7 @@ export type DoctorProfileDto = {
   qualifications: DoctorQualificationItem[];
   photoUrl: string;
   photoPublicId: string;
+  isVerified: boolean;
   active: boolean;
   order: number;
   createdAt: string;
@@ -69,6 +70,7 @@ export type DoctorProfileRecord = {
   qualifications: DoctorQualificationItem[];
   photoUrl: string;
   photoPublicId: string;
+  isVerified: boolean;
   active: boolean;
   order: number;
   createdAt: Date;
@@ -88,6 +90,7 @@ export type DoctorProfileWrite = {
   qualifications: DoctorQualificationItem[];
   photoUrl: string;
   photoPublicId: string;
+  isVerified: boolean;
   active: boolean;
   order: number;
 };
