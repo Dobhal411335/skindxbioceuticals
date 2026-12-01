@@ -86,7 +86,7 @@ function VendorLoginFormInner() {
       <aside className="hidden w-full overflow-hidden bg-[#071c45] lg:sticky lg:top-24 lg:block lg:aspect-[799/1024] lg:rounded-l-xl">
         <div className="relative h-full w-full">
           <Image
-            src="/person/distributor.webp"
+            src="/person/Distributor.webp"
             alt="SkinDx Bioceuticals distributor partnership"
             fill
             loading="eager"
@@ -100,7 +100,7 @@ function VendorLoginFormInner() {
         <div className="relative mb-6 overflow-hidden rounded-lg bg-[#071c45] lg:hidden">
           <div className="relative mx-auto aspect-[799/1024] max-h-96 w-full">
             <Image
-              src="/person/distributor.webp"
+              src="/person/Distributor.webp"
               alt="SkinDx Bioceuticals distributor partnership"
               fill
               loading="eager"
