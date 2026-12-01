@@ -328,7 +328,24 @@ export function OrderDetailModal({
                           {item.quantity}
                         </td>
                         <td className="py-2.5 text-right font-bold text-foreground">
-                          {formatCurrency(item.lineTotal, order.currency)}
+                          <div>{formatCurrency(item.lineTotal, order.currency)}</div>
+                          {item.cgstAmount + item.sgstAmount > 0 ? (
+                            <div className="text-[10px] font-normal text-muted-foreground">
+                              Base{" "}
+                              {formatCurrency(
+                                Math.max(
+                                  0,
+                                  item.lineTotal - (item.cgstAmount + item.sgstAmount),
+                                ),
+                                order.currency,
+                              )}{" "}
+                              + Tax{" "}
+                              {formatCurrency(
+                                item.cgstAmount + item.sgstAmount,
+                                order.currency,
+                              )}
+                            </div>
+                          ) : null}
                         </td>
                       </tr>
                     ))}
@@ -346,38 +363,112 @@ export function OrderDetailModal({
                 </Badge>
               </div>
               <div className="space-y-1.5 text-xs text-muted-foreground max-w-sm ml-auto">
-                <div className="flex justify-between">
-                  <span>Subtotal:</span>
-                  <span className="font-medium text-foreground">
-                    {formatCurrency(order.subtotal, order.currency)}
-                  </span>
-                </div>
-                {order.discountTotal > 0 && (
-                  <div className="flex justify-between text-emerald-600">
-                    <span>Discount:</span>
-                    <span className="font-medium">
-                      -{formatCurrency(order.discountTotal, order.currency)}
-                    </span>
-                  </div>
-                )}
-                <div className="flex justify-between">
-                  <span>Shipping Total:</span>
-                  <span className="font-medium text-foreground">
-                    {order.shippingTotal > 0
-                      ? formatCurrency(order.shippingTotal, order.currency)
-                      : "Free"}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span>Tax (GST):</span>
-                  <span className="font-medium text-foreground">
-                    {formatCurrency(order.taxTotal, order.currency)}
-                  </span>
-                </div>
-                <div className="flex justify-between border-t border-border/60 pt-2 text-sm font-bold text-foreground">
-                  <span>Grand Total:</span>
-                  <span>{formatCurrency(order.grandTotal, order.currency)}</span>
-                </div>
+                {(() => {
+                  const isTaxInclusive =
+                    order.taxTotal > 0 &&
+                    Math.abs(
+                      order.subtotal -
+                        order.discountTotal +
+                        order.shippingTotal -
+                        order.grandTotal,
+                    ) < 0.05;
+                  const basePrice = Math.max(
+                    0,
+                    order.grandTotal - order.shippingTotal - order.taxTotal,
+                  );
+
+                  return (
+                    <>
+                      {isTaxInclusive ? (
+                        <>
+                          {order.discountTotal > 0 && (
+                            <>
+                              <div className="flex justify-between">
+                                <span>Original price:</span>
+                                <span className="font-medium text-foreground">
+                                  {formatCurrency(order.subtotal, order.currency)}
+                                </span>
+                              </div>
+                              <div className="flex justify-between text-emerald-600">
+                                <span>Discount:</span>
+                                <span className="font-medium">
+                                  -{formatCurrency(order.discountTotal, order.currency)}
+                                </span>
+                              </div>
+                            </>
+                          )}
+                          <div className="flex justify-between">
+                            <span>Base price (excl. tax):</span>
+                            <span className="font-medium text-foreground">
+                              {formatCurrency(basePrice, order.currency)}
+                            </span>
+                          </div>
+                        </>
+                      ) : (
+                        <>
+                          <div className="flex justify-between">
+                            <span>Subtotal:</span>
+                            <span className="font-medium text-foreground">
+                              {formatCurrency(order.subtotal, order.currency)}
+                            </span>
+                          </div>
+                          {order.discountTotal > 0 && (
+                            <div className="flex justify-between text-emerald-600">
+                              <span>Discount:</span>
+                              <span className="font-medium">
+                                -{formatCurrency(order.discountTotal, order.currency)}
+                              </span>
+                            </div>
+                          )}
+                        </>
+                      )}
+
+                      {order.cgstTotal > 0 ? (
+                        <div className="flex justify-between">
+                          <span>CGST:</span>
+                          <span className="font-medium text-foreground">
+                            {formatCurrency(order.cgstTotal, order.currency)}
+                          </span>
+                        </div>
+                      ) : null}
+                      {order.sgstTotal > 0 ? (
+                        <div className="flex justify-between">
+                          <span>SGST:</span>
+                          <span className="font-medium text-foreground">
+                            {formatCurrency(order.sgstTotal, order.currency)}
+                          </span>
+                        </div>
+                      ) : null}
+                      {order.taxTotal > 0 &&
+                      !(order.cgstTotal > 0 || order.sgstTotal > 0) ? (
+                        <div className="flex justify-between">
+                          <span>Tax (GST):</span>
+                          <span className="font-medium text-foreground">
+                            {formatCurrency(order.taxTotal, order.currency)}
+                          </span>
+                        </div>
+                      ) : null}
+
+                      <div className="flex justify-between">
+                        <span>Shipping Total:</span>
+                        <span className="font-medium text-foreground">
+                          {order.shippingTotal > 0
+                            ? formatCurrency(order.shippingTotal, order.currency)
+                            : "Free"}
+                        </span>
+                      </div>
+
+                      <div className="flex justify-between border-t border-border/60 pt-2 text-sm font-bold text-foreground">
+                        <span>
+                          {isTaxInclusive
+                            ? "Grand Total (incl. tax):"
+                            : "Grand Total:"}
+                        </span>
+                        <span>{formatCurrency(order.grandTotal, order.currency)}</span>
+                      </div>
+                    </>
+                  );
+                })()}
               </div>
             </div>
 

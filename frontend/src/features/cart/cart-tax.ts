@@ -1,6 +1,11 @@
 import type { CartItem } from "@/types/cart";
 
-/** Original (list) line total in paise — tax base per product GST rules. */
+/** Payable line total in paise (tax-inclusive). */
+export function cartLinePayableTotalInPaise(item: CartItem): number {
+  return item.unitPriceInPaise * item.quantity;
+}
+
+/** Original (list) line total in paise. */
 export function cartLineOriginalTotalInPaise(item: CartItem): number {
   const unit =
     item.originalUnitPriceInPaise != null &&
@@ -10,19 +15,19 @@ export function cartLineOriginalTotalInPaise(item: CartItem): number {
   return unit * item.quantity;
 }
 
-/** CGST/SGST amounts from original line total (additive on top of payable). */
+/** CGST/SGST amounts extracted from tax-inclusive payable line total. */
 export function cartLineTaxInPaise(item: CartItem): {
   cgstInPaise: number;
   sgstInPaise: number;
   taxInPaise: number;
 } {
-  const originalLine = cartLineOriginalTotalInPaise(item);
+  const payableLine = cartLinePayableTotalInPaise(item);
   const cgstPercent = item.cgstPercent ?? 0;
   const sgstPercent = item.sgstPercent ?? 0;
   const cgstInPaise =
-    cgstPercent > 0 ? Math.round(originalLine * (cgstPercent / 100)) : 0;
+    cgstPercent > 0 ? Math.round(payableLine * (cgstPercent / 100)) : 0;
   const sgstInPaise =
-    sgstPercent > 0 ? Math.round(originalLine * (sgstPercent / 100)) : 0;
+    sgstPercent > 0 ? Math.round(payableLine * (sgstPercent / 100)) : 0;
   return {
     cgstInPaise,
     sgstInPaise,

@@ -32,18 +32,21 @@ export function useCartTotals() {
     const sgstPercent = selectCartTaxDisplayPercent(items, "sgst");
     const giftWrapInPaise = 0;
     const shippingInPaise = 0;
-    // Payable after discount + CGST/SGST (from original list totals).
-    const totalInPaise = subtotalInPaise + taxInPaise;
+    // Prices are tax-inclusive: base = payable - tax, grand total = payable.
+    const baseSubtotalInPaise = Math.max(0, subtotalInPaise - taxInPaise);
+    const totalInPaise = subtotalInPaise;
     const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
 
     return {
       items,
       extras,
       itemCount,
-      /** Original / list-price subtotal (before product discounts). */
+      /** Original / list-price subtotal (before product discounts, tax-inclusive). */
       originalSubtotalInPaise,
-      /** Payable subtotal after product discounts (before tax). */
+      /** Payable subtotal after product discounts (tax-inclusive). */
       subtotalInPaise,
+      /** Base subtotal excluding extracted CGST/SGST. */
+      baseSubtotalInPaise,
       discountInPaise,
       discountPercent,
       cgstInPaise,
@@ -53,7 +56,7 @@ export function useCartTotals() {
       taxInPaise,
       giftWrapInPaise,
       shippingInPaise,
-      /** Grand total: payable + CGST + SGST. */
+      /** Grand total: tax-inclusive payable + shipping. */
       totalInPaise,
       amountToFreeShippingInPaise: 0,
     };

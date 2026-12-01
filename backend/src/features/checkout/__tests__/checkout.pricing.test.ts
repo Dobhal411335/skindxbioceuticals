@@ -28,8 +28,8 @@ describe('applyProductCouponRupees', () => {
 });
 
 describe('sumCheckoutTotals', () => {
-  it('adds CGST/SGST from original line totals onto payable', () => {
-    // Original 2000 @ 9%+9% → tax 360; payable 1800 → grand 2160
+  it('keeps grandTotal equal to payable for tax-inclusive pricing', () => {
+    // Original 2000, payable 1800 @ 9%+9% → tax 324 (extracted); grand 1800
     const lines: PricedLine[] = [
       {
         variantId: 'v1',
@@ -46,20 +46,20 @@ describe('sumCheckoutTotals', () => {
         cgstPercent: 9,
         sgstPercent: 9,
         taxRatePercent: 18,
-        lineCgst: 180,
-        lineSgst: 180,
-        lineTax: 360,
+        lineCgst: 162,
+        lineSgst: 162,
+        lineTax: 324,
       },
     ];
     const totals = sumCheckoutTotals(lines);
     expect(totals.subtotal).toBe(2000);
     expect(totals.discountTotal).toBe(200);
-    expect(totals.cgstTotal).toBe(180);
-    expect(totals.sgstTotal).toBe(180);
-    expect(totals.taxTotal).toBe(360);
+    expect(totals.cgstTotal).toBe(162);
+    expect(totals.sgstTotal).toBe(162);
+    expect(totals.taxTotal).toBe(324);
     expect(totals.shippingTotal).toBe(0);
     expect(totals.payable).toBe(1800);
-    expect(totals.grandTotal).toBe(2160);
+    expect(totals.grandTotal).toBe(1800);
   });
 });
 
@@ -112,15 +112,18 @@ describe('priceCheckoutLines vendor pricing', () => {
     expect(totals.discountTotal).toBe(0);
     expect(totals.payable).toBe(1600);
     expect(totals.taxTotal).toBe(288);
-    expect(totals.grandTotal).toBe(1888);
+    expect(totals.grandTotal).toBe(1600);
   });
 
-  it('still applies coupons for customers', () => {
+  it('still applies coupons for customers and extracts tax from payable', () => {
     const lines = priceCheckoutLines([variant], new Map([['v1', 1]]), {
       isVendor: false,
     });
     const line = lines[0]!;
     expect(line.unitPrice).toBe(900);
     expect(line.discountAmount).toBe(100);
+    expect(line.lineCgst).toBe(81);
+    expect(line.lineSgst).toBe(81);
+    expect(line.lineTax).toBe(162);
   });
 });

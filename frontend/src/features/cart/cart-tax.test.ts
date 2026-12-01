@@ -22,18 +22,18 @@ const baseItem: CartItem = {
 };
 
 describe("cart-tax", () => {
-  it("computes CGST/SGST from original line total", () => {
-    // Original line = 15000 * 3 = 45000 paise; 9% = 4050 each
+  it("extracts CGST/SGST from payable line total", () => {
+    // Payable line = 5000 * 3 = 15000 paise; 9% = 1350 each
     expect(cartLineTaxInPaise(baseItem)).toEqual({
-      cgstInPaise: 4050,
-      sgstInPaise: 4050,
-      taxInPaise: 8100,
+      cgstInPaise: 1350,
+      sgstInPaise: 1350,
+      taxInPaise: 2700,
     });
   });
 
   it("sums cart tax totals", () => {
-    expect(selectCartCgstTotal([baseItem])).toBe(4050);
-    expect(selectCartSgstTotal([baseItem])).toBe(4050);
-    expect(selectCartTaxTotal([baseItem])).toBe(8100);
+    expect(selectCartCgstTotal([baseItem])).toBe(1350);
+    expect(selectCartSgstTotal([baseItem])).toBe(1350);
+    expect(selectCartTaxTotal([baseItem])).toBe(2700);
   });
 });

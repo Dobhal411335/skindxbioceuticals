@@ -301,7 +301,7 @@ export function ProductPurchasePanel({
               vendorPrice={vendorPrice}
               isVendor
               dualLabeled
-              coupon={null}
+              coupon={null} 
               size="lg"
               showBadge={false}
               className="w-full max-w-xs"
@@ -323,7 +323,7 @@ export function ProductPurchasePanel({
           )}
         </div>
         <p className="text-xs text-muted-foreground flex items-center justify-start gap-2">
-          <span className="font-bold text-red-900 text-lg">*</span> Exclusive of CGST/SGST (added at cart &amp; checkout)
+          <span className="font-bold text-red-900 text-lg">*</span> Inclusive of all taxes (CGST/SGST)
         </p>
         {unavailable ? (
           <p className="mt-2 text-sm font-medium text-destructive">

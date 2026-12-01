@@ -378,25 +378,66 @@ function ThankYouContent() {
             Payment summary
           </h3>
 
-          <div className="flex justify-between text-muted-foreground">
-            <span>Subtotal</span>
-            <span>{formatInr(Number(order.subtotal))}</span>
-          </div>
+          {(() => {
+            const subtotalNum = Number(order.subtotal);
+            const discountNum = Number(order.discountTotal);
+            const taxNum = Number(order.taxTotal);
+            const shippingNum = Number(order.shippingTotal ?? 0);
+            const grandNum = Number(order.grandTotal);
+            const isTaxInclusive =
+              taxNum > 0 &&
+              Math.abs(subtotalNum - discountNum + shippingNum - grandNum) < 0.05;
+            const basePriceNum = Math.max(0, grandNum - shippingNum - taxNum);
 
-          {Number(order.discountTotal) > 0 ? (
-            <div className="flex justify-between text-emerald-700 font-medium">
-              <span>
-                Discount savings
-                {Number(order.subtotal) > 0
-                  ? ` (${Math.round(
-                      (Number(order.discountTotal) / Number(order.subtotal)) *
-                        100,
-                    )}% off)`
-                  : ""}
-              </span>
-              <span>-{formatInr(Number(order.discountTotal))}</span>
-            </div>
-          ) : null}
+            return (
+              <>
+                {isTaxInclusive ? (
+                  <>
+                    {discountNum > 0 ? (
+                      <>
+                        <div className="flex justify-between text-muted-foreground">
+                          <span>Original price</span>
+                          <span>{formatInr(subtotalNum)}</span>
+                        </div>
+                        <div className="flex justify-between text-emerald-700 font-medium">
+                          <span>
+                            Discount savings
+                            {subtotalNum > 0
+                              ? ` (${Math.round((discountNum / subtotalNum) * 100)}% off)`
+                              : ""}
+                          </span>
+                          <span>-{formatInr(discountNum)}</span>
+                        </div>
+                      </>
+                    ) : null}
+                    <div className="flex justify-between text-muted-foreground">
+                      <span>Base price (excl. tax)</span>
+                      <span>{formatInr(basePriceNum)}</span>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="flex justify-between text-muted-foreground">
+                      <span>Subtotal</span>
+                      <span>{formatInr(subtotalNum)}</span>
+                    </div>
+
+                    {discountNum > 0 ? (
+                      <div className="flex justify-between text-emerald-700 font-medium">
+                        <span>
+                          Discount savings
+                          {subtotalNum > 0
+                            ? ` (${Math.round((discountNum / subtotalNum) * 100)}% off)`
+                            : ""}
+                        </span>
+                        <span>-{formatInr(discountNum)}</span>
+                      </div>
+                    ) : null}
+                  </>
+                )}
+              </>
+            );
+          })()}
 
           {Number(order.cgstTotal ?? 0) > 0 ? (
             <div className="flex justify-between text-muted-foreground">

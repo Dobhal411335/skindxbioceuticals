@@ -209,7 +209,7 @@ export function CartPageView() {
                         <CartLinePrice item={item} mode="line" hideDiscount={isVendor} />
                         {tax.taxInPaise > 0 ? (
                           <p className="mt-1 text-[11px] text-muted-foreground">
-                            + tax {formatPaiseToInr(tax.taxInPaise)}
+                            Incl. {formatPaiseToInr(tax.taxInPaise)} tax
                           </p>
                         ) : null}
                         {pricing.hasDiscount ? (

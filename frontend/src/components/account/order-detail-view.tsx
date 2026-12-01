@@ -268,28 +268,68 @@ export function OrderDetailView({ orderId }: { orderId: string }) {
               Payment summary
             </h3>
 
-            <div className="flex justify-between text-muted-foreground">
-              <span>Subtotal</span>
-              <span>{formatMoney(order.subtotal, order.currency)}</span>
-            </div>
+            {(() => {
+              const subtotalNum = Number(order.subtotal);
+              const discountNum = Number(order.discountTotal);
+              const taxNum = Number(order.taxTotal);
+              const shippingNum = Number(order.shippingTotal ?? 0);
+              const grandNum = Number(order.grandTotal);
+              const isTaxInclusive =
+                taxNum > 0 &&
+                Math.abs(subtotalNum - discountNum + shippingNum - grandNum) < 0.05;
+              const basePriceNum = Math.max(0, grandNum - shippingNum - taxNum);
 
-            {Number(order.discountTotal) > 0 ? (
-              <div className="flex justify-between font-medium text-emerald-700">
-                <span>
-                  Discount savings
-                  {Number(order.subtotal) > 0
-                    ? ` (${Math.round(
-                        (Number(order.discountTotal) /
-                          Number(order.subtotal)) *
-                          100,
-                      )}% off)`
-                    : ""}
-                </span>
-                <span>
-                  -{formatMoney(order.discountTotal, order.currency)}
-                </span>
-              </div>
-            ) : null}
+              return isTaxInclusive ? (
+                <>
+                  {discountNum > 0 ? (
+                    <>
+                      <div className="flex justify-between text-muted-foreground">
+                        <span>Original price</span>
+                        <span>{formatMoney(order.subtotal, order.currency)}</span>
+                      </div>
+                      <div className="flex justify-between font-medium text-emerald-700">
+                        <span>
+                          Discount savings
+                          {subtotalNum > 0
+                            ? ` (${Math.round((discountNum / subtotalNum) * 100)}% off)`
+                            : ""}
+                        </span>
+                        <span>
+                          -{formatMoney(order.discountTotal, order.currency)}
+                        </span>
+                      </div>
+                    </>
+                  ) : null}
+                  <div className="flex justify-between text-muted-foreground">
+                    <span>Base price (excl. tax)</span>
+                    <span>
+                      {formatMoney(basePriceNum.toFixed(2), order.currency)}
+                    </span>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="flex justify-between text-muted-foreground">
+                    <span>Subtotal</span>
+                    <span>{formatMoney(order.subtotal, order.currency)}</span>
+                  </div>
+
+                  {discountNum > 0 ? (
+                    <div className="flex justify-between font-medium text-emerald-700">
+                      <span>
+                        Discount savings
+                        {subtotalNum > 0
+                          ? ` (${Math.round((discountNum / subtotalNum) * 100)}% off)`
+                          : ""}
+                      </span>
+                      <span>
+                        -{formatMoney(order.discountTotal, order.currency)}
+                      </span>
+                    </div>
+                  ) : null}
+                </>
+              );
+            })()}
 
             {Number(order.cgstTotal ?? 0) > 0 ? (
               <div className="flex justify-between text-muted-foreground">

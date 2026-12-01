@@ -38,27 +38,33 @@ export function CartOrderSummaryRows({
 }: CartOrderSummaryRowsProps) {
   const hasDiscount = !hideDiscount && discountInPaise > 0;
   const displayOriginal = hideDiscount ? subtotalInPaise : originalSubtotalInPaise;
+  const taxInPaise = cgstInPaise + sgstInPaise;
+  const hasTax = taxInPaise > 0;
+  const basePriceInPaise = Math.max(0, subtotalInPaise - taxInPaise);
 
   return (
     <div className={className}>
-      <div className="flex justify-between text-muted-foreground">
-        <span>{hideDiscount ? "Price" : "Original price"}</span>
-        <span>{formatPaiseToInr(displayOriginal)}</span>
-      </div>
-
       {hasDiscount ? (
-        <div className="flex justify-between text-green-600">
-          <span>
-            Discount
-            {discountPercent > 0 ? ` (${discountPercent}% off)` : ""}
-          </span>
-          <span>-{formatPaiseToInr(discountInPaise)}</span>
-        </div>
+        <>
+          <div className="flex justify-between text-muted-foreground">
+            <span>Original price</span>
+            <span>{formatPaiseToInr(displayOriginal)}</span>
+          </div>
+          <div className="flex justify-between text-green-600">
+            <span>
+              Discount
+              {discountPercent > 0 ? ` (${discountPercent}% off)` : ""}
+            </span>
+            <span>-{formatPaiseToInr(discountInPaise)}</span>
+          </div>
+        </>
       ) : null}
 
       <div className="flex justify-between">
-        <span>{hasDiscount ? "Subtotal (after discount)" : "Subtotal"}</span>
-        <span className="font-medium">{formatPaiseToInr(subtotalInPaise)}</span>
+        <span>{hasTax ? "Base price (excl. tax)" : "Subtotal"}</span>
+        <span className="font-medium">
+          {formatPaiseToInr(hasTax ? basePriceInPaise : subtotalInPaise)}
+        </span>
       </div>
 
       <CartTaxSummary
@@ -77,7 +83,7 @@ export function CartOrderSummaryRows({
       ) : null}
 
       <div className="flex justify-between border-t border-gray-500 pt-2 text-base font-semibold mt-2">
-        <span>Total</span>
+        <span>{hasTax ? "Total (incl. of all taxes)" : "Total"}</span>
         <span>{formatPaiseToInr(totalInPaise)}</span>
       </div>
     </div>

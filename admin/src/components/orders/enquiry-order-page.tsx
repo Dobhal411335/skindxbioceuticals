@@ -635,8 +635,20 @@ export function EnquiryOrderPage({ siteCode }: { siteCode: SiteCode }) {
                           </TableCell>
 
                           {/* Grand Total */}
-                          <TableCell className="font-bold whitespace-nowrap text-foreground">
-                            {formatCurrency(ord.grandTotal, ord.currency)}
+                          <TableCell className="whitespace-nowrap text-foreground">
+                            <div className="font-bold">
+                              {formatCurrency(ord.grandTotal, ord.currency)}
+                            </div>
+                            {ord.taxTotal > 0 ? (
+                              <div className="text-[11px] font-normal text-muted-foreground">
+                                Base{" "}
+                                {formatCurrency(
+                                  Math.max(0, ord.grandTotal - ord.taxTotal),
+                                  ord.currency,
+                                )}{" "}
+                                + Tax {formatCurrency(ord.taxTotal, ord.currency)}
+                              </div>
+                            ) : null}
                           </TableCell>
 
                           {/* Status Select Column (before Action) */}

@@ -363,7 +363,19 @@ export function OrderLogPage({
                         </TableCell>
                         <TableCell>{order.itemCount}</TableCell>
                         <TableCell>
-                          {formatCurrency(order.grandTotal, order.currency)}
+                          <div className="font-medium">
+                            {formatCurrency(order.grandTotal, order.currency)}
+                          </div>
+                          {order.taxTotal > 0 ? (
+                            <div className="text-[11px] text-muted-foreground whitespace-nowrap">
+                              Base{" "}
+                              {formatCurrency(
+                                Math.max(0, order.grandTotal - order.taxTotal),
+                                order.currency,
+                              )}{" "}
+                              + Tax {formatCurrency(order.taxTotal, order.currency)}
+                            </div>
+                          ) : null}
                         </TableCell>
                         <TableCell className="whitespace-nowrap">
                           {formatDateTime(order.placedAt ?? order.createdAt)}

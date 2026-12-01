@@ -141,10 +141,9 @@ export function priceCheckoutLines(
     const taxRatePercent = cgstPercent + sgstPercent;
     const linePayableTotal = Math.round(priced.unitPrice * quantity * 100) / 100;
     const lineOriginalTotal = Math.round(originalUnitPrice * quantity * 100) / 100;
-    // Tax on payable line for vendors; customers keep tax on original list total.
-    const taxBaseTotal = isVendor ? linePayableTotal : lineOriginalTotal;
-    const lineCgst = round2(taxBaseTotal * (cgstPercent / 100));
-    const lineSgst = round2(taxBaseTotal * (sgstPercent / 100));
+    // All product & vendor prices are tax-inclusive; extract CGST/SGST from final payable total.
+    const lineCgst = round2(linePayableTotal * (cgstPercent / 100));
+    const lineSgst = round2(linePayableTotal * (sgstPercent / 100));
     const lineTax = round2(lineCgst + lineSgst);
 
     return {
@@ -170,7 +169,8 @@ export function priceCheckoutLines(
 }
 
 /**
- * CGST/SGST are computed from original (list) line totals and added on top of payable.
+ * Prices are tax-inclusive: CGST/SGST are extracted from payable line totals for breakdown,
+ * and grandTotal equals payable + shippingTotal (tax is not added on top).
  */
 export function sumCheckoutTotals(lines: PricedLine[]) {
   const subtotal = round2(lines.reduce((s, l) => s + l.lineOriginalTotal, 0));
@@ -180,7 +180,7 @@ export function sumCheckoutTotals(lines: PricedLine[]) {
   const sgstTotal = round2(lines.reduce((s, l) => s + l.lineSgst, 0));
   const taxTotal = round2(cgstTotal + sgstTotal);
   const shippingTotal = 0;
-  const grandTotal = round2(payable + taxTotal + shippingTotal);
+  const grandTotal = round2(payable + shippingTotal);
   return {
     subtotal,
     discountTotal,
