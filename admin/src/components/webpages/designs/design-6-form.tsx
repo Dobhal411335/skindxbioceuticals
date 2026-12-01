@@ -10,15 +10,18 @@ import {
   RichHtmlField,
   SectionCard,
   SeoKeywordsField,
-  Textarea,
 } from "@/components/webpages/webpage-form-fields";
 import {
+  createEmptyDesign6LeadershipCard,
   createEmptyTeamCard,
   emptyImage,
 } from "@/components/webpages/webpage-form-state";
 import { uploadWebpageImage } from "@/services/api/webpages";
 import type { SiteCode } from "@/types/auth";
-import type { WebpageEditFormValues } from "@/types/webpages";
+import type {
+  WebpageDesign6LeadershipCard,
+  WebpageEditFormValues,
+} from "@/types/webpages";
 
 export function Design6Form({
   siteCode,
@@ -115,63 +118,244 @@ export function Design6Form({
       </SectionCard>
       
       <SectionCard
-        title="Design 6 team sections"
+        title="Leadership section"
+        icon={<Sparkles className="size-4" />}
+      >
+        <div className="space-y-4">
+          {values.design6LeadershipCards.map((leader, index) => {
+            const updateLeader = (patchLeader: Partial<WebpageDesign6LeadershipCard>) => {
+              const next = [...values.design6LeadershipCards];
+              next[index] = { ...next[index], ...patchLeader };
+              patch("design6LeadershipCards", next);
+            };
+
+            return (
+              <div
+                key={index}
+                className="space-y-4 rounded-xl border border-border bg-muted/10 p-4"
+              >
+                <div className="flex items-center justify-between border-b border-border/60 pb-2">
+                  <span className="text-xs font-bold tracking-widest text-muted-foreground uppercase">
+                    Leader #{index + 1}
+                  </span>
+                  {values.design6LeadershipCards.length > 1 && (
+                    <Button
+                      type="button"
+                      size="icon"
+                      variant="outline"
+                      className="border-rose-200 text-rose-600"
+                      onClick={() =>
+                        patch(
+                          "design6LeadershipCards",
+                          values.design6LeadershipCards.filter((_, i) => i !== index),
+                        )
+                      }
+                    >
+                      <Trash2 className="size-3.5" />
+                    </Button>
+                  )}
+                </div>
+
+                <div className="grid gap-4 md:grid-cols-2">
+                  <div className="space-y-2">
+                    <Label>Mini heading</Label>
+                    <Input
+                      placeholder="Our Leadership"
+                      value={leader.miniHeading}
+                      onChange={(e) => updateLeader({ miniHeading: e.target.value })}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Main heading</Label>
+                    <Input
+                      placeholder="Mr. Example"
+                      value={leader.mainHeading}
+                      onChange={(e) => updateLeader({ mainHeading: e.target.value })}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Designation label</Label>
+                    <Input
+                      placeholder="Designation"
+                      value={leader.designationLabel}
+                      onChange={(e) => updateLeader({ designationLabel: e.target.value })}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Designation value</Label>
+                    <Input
+                      placeholder="managing director"
+                      value={leader.designationValue}
+                      onChange={(e) => updateLeader({ designationValue: e.target.value })}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Leadership email</Label>
+                    <Input
+                      type="email"
+                      placeholder="Email@domain.com"
+                      value={leader.email}
+                      onChange={(e) => updateLeader({ email: e.target.value })}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Leadership phone number</Label>
+                    <Input
+                      placeholder="+91 8273411335"
+                      value={leader.phone}
+                      onChange={(e) => updateLeader({ phone: e.target.value })}
+                    />
+                  </div>
+                </div>
+
+                <RichHtmlField
+                  label="Leadership about us description"
+                  value={leader.description}
+                  onChange={(html) => updateLeader({ description: html })}
+                  onUploadImage={uploadInline}
+                />
+
+                <div className="space-y-2 rounded-lg border border-border/70 bg-background/60 p-3">
+                  <div className="flex items-center justify-between">
+                    <Label>Highlight section</Label>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() =>
+                        updateLeader({ highlights: [...leader.highlights, ""] })
+                      }
+                    >
+                      <Plus className="mr-1 size-3.5" /> Add highlight
+                    </Button>
+                  </div>
+                  <div className="space-y-2">
+                    {leader.highlights.map((highlight, hIdx) => (
+                      <div key={hIdx} className="flex items-center gap-2">
+                        <Input
+                          placeholder="Highlight Tag Line"
+                          value={highlight}
+                          onChange={(e) => {
+                            const nextHighlights = [...leader.highlights];
+                            nextHighlights[hIdx] = e.target.value;
+                            updateLeader({ highlights: nextHighlights });
+                          }}
+                        />
+                        {leader.highlights.length > 1 && (
+                          <Button
+                            type="button"
+                            size="icon"
+                            variant="outline"
+                            className="shrink-0 border-rose-200 text-rose-600"
+                            onClick={() =>
+                              updateLeader({
+                                highlights: leader.highlights.filter((_, i) => i !== hIdx),
+                              })
+                            }
+                          >
+                            <Trash2 className="size-3.5" />
+                          </Button>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <RichHtmlField
+                  label="Block quote section"
+                  value={leader.blockquote}
+                  onChange={(html) => updateLeader({ blockquote: html })}
+                  onUploadImage={uploadInline}
+                />
+
+                <div className="space-y-2 rounded-lg border border-border/70 bg-background/60 p-3">
+                  <Label>Client reviews section</Label>
+                  <div className="grid gap-4 md:grid-cols-2">
+                    <div className="space-y-1.5">
+                      <Label>Google reviews (number only)</Label>
+                      <Input
+                        type="text"
+                        inputMode="numeric"
+                        pattern="[0-9]*"
+                        placeholder="e.g. 3000"
+                        value={leader.googleReviews}
+                        onChange={(e) =>
+                          updateLeader({
+                            googleReviews: e.target.value.replace(/\D/g, ""),
+                          })
+                        }
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label>Trustpilot reviews (number only)</Label>
+                      <Input
+                        type="text"
+                        inputMode="numeric"
+                        pattern="[0-9]*"
+                        placeholder="e.g. 2000"
+                        value={leader.trustpilotReviews}
+                        onChange={(e) =>
+                          updateLeader({
+                            trustpilotReviews: e.target.value.replace(/\D/g, ""),
+                          })
+                        }
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <ImageAssetField
+                  siteCode={siteCode}
+                  webpageId={webpageId}
+                  inputId={`d6-leader-${index}`}
+                  label="Leadership image"
+                  value={leader.image || emptyImage()}
+                  onChange={(img) => updateLeader({ image: img })}
+                />
+              </div>
+            );
+          })}
+
+          <Button
+            type="button"
+            size="sm"
+            onClick={() =>
+              patch("design6LeadershipCards", [
+                ...values.design6LeadershipCards,
+                createEmptyDesign6LeadershipCard(),
+              ])
+            }
+          >
+            <Plus className="mr-1 size-3.5" /> Add more
+          </Button>
+        </div>
+      </SectionCard>
+
+      <SectionCard
+        title="Other teams section"
         icon={<Sparkles className="size-4" />}
       >
         <div className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2">
-            <Label>Top chip text</Label>
+            <Label>Mini heading</Label>
             <Input
-              value={values.design6Chip}
-              onChange={(e) => patch("design6Chip", e.target.value)}
+              placeholder="DRIVEN BY EXPERTISE, UNITED BY PURPOSE, COMMITTED TO EXCELLENCE."
+              value={values.design6TeamMiniHeading}
+              onChange={(e) => patch("design6TeamMiniHeading", e.target.value)}
             />
           </div>
           <div className="space-y-2">
-            <Label>Explore area link</Label>
+            <Label>Main heading</Label>
             <Input
-              value={values.design6ExploreLink}
-              onChange={(e) => patch("design6ExploreLink", e.target.value)}
+              placeholder="A Dedicated Team Building Trust Through Quality and Expertise."
+              value={values.design6TeamMainHeading}
+              onChange={(e) => patch("design6TeamMainHeading", e.target.value)}
             />
           </div>
         </div>
-        <div className="space-y-2">
-          <Label>Main heading section</Label>
-          <Input
-            value={values.design6MainHeading}
-            onChange={(e) => patch("design6MainHeading", e.target.value)}
-          />
-        </div>
-        <div className="space-y-2">
-          <Label>Sub heading / paragraph description</Label>
-          <Textarea
-            value={values.design6SubHeading}
-            onChange={(e) => patch("design6SubHeading", e.target.value)}
-          />
-        </div>
-        <div className="space-y-2">
-          <Label>Author attribution</Label>
-          <Input
-            value={values.design6Author}
-            onChange={(e) => patch("design6Author", e.target.value)}
-          />
-        </div>
-        <div className="space-y-2">
-          <Label>Mid section heading</Label>
-          <Input
-            value={values.design6MidHeading}
-            onChange={(e) => patch("design6MidHeading", e.target.value)}
-          />
-        </div>
-        <div className="space-y-2">
-          <Label>Mid section link</Label>
-          <Input
-            value={values.design6MidLink}
-            onChange={(e) => patch("design6MidLink", e.target.value)}
-          />
-        </div>
 
         <div className="space-y-4 pt-2">
-          <Label>Team profiles</Label>
+          <Label>Other team members</Label>
           {values.teamCards.map((card, index) => (
             <div
               key={index}
@@ -201,7 +385,7 @@ export function Design6Form({
                   siteCode={siteCode}
                   webpageId={webpageId}
                   inputId={`d6-team-${index}`}
-                  label="Avatar photo"
+                  label="Team image"
                   value={card.image || emptyImage()}
                   onChange={(img) => {
                     const next = [...values.teamCards];
@@ -209,55 +393,29 @@ export function Design6Form({
                     patch("teamCards", next);
                   }}
                 />
-                <div className="grid gap-3.5 md:col-span-2 md:grid-cols-2">
-                  {(
-                    [
-                      ["name", "Full name"],
-                      ["designation", "Designation"],
-                      ["phone", "Phone number"],
-                      ["facebook", "Facebook URL"],
-                      ["instagram", "Instagram URL"],
-                      ["youtube", "YouTube URL"],
-                    ] as const
-                  ).map(([key, label]) => (
-                    <div key={key} className="space-y-1">
-                      <Label>{label}</Label>
-                      <Input
-                        value={card[key]}
-                        onChange={(e) => {
-                          const next = [...values.teamCards];
-                          next[index] = {
-                            ...next[index],
-                            [key]: e.target.value,
-                          };
-                          patch("teamCards", next);
-                        }}
-                      />
-                    </div>
-                  ))}
-                  <div className="space-y-1 md:col-span-2">
-                    <Label>Qualification</Label>
-                    <Textarea
-                      value={card.qualification}
+                <div className="grid gap-4 md:col-span-2 md:content-start">
+                  <div className="space-y-1.5">
+                    <Label>Name</Label>
+                    <Input
+                      placeholder="Name Of Person"
+                      value={card.name}
                       onChange={(e) => {
                         const next = [...values.teamCards];
-                        next[index] = {
-                          ...next[index],
-                          qualification: e.target.value,
-                        };
+                        next[index] = { ...next[index], name: e.target.value };
                         patch("teamCards", next);
                       }}
                     />
                   </div>
-                  <div className="space-y-1 md:col-span-2">
-                    <Label>Specialization</Label>
-                    <Textarea
-                      value={card.specialization}
+                  <div className="space-y-1.5">
+                    <Label>Designation</Label>
+                    <Input
+                      placeholder="Managing Director (MD)"
+                      value={card.designation}
                       onChange={(e) => {
                         const next = [...values.teamCards];
                         next[index] = {
                           ...next[index],
-                          specialization: e.target.value,
+                          designation: e.target.value,
                         };
                         patch("teamCards", next);
                       }}

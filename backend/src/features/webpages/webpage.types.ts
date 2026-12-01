@@ -88,6 +88,9 @@ export type WebpageDto = WebpageListDto & {
   design6Author: string;
   design6MidHeading: string;
   design6MidLink: string;
+  design6LeadershipCards: unknown;
+  design6TeamMiniHeading: string;
+  design6TeamMainHeading: string;
   teamCards: unknown;
   design7Chip: string;
   design7ExploreLink: string;
@@ -191,6 +194,9 @@ export type WebpageRecord = {
   design6Author: string;
   design6MidHeading: string;
   design6MidLink: string;
+  design6LeadershipCards: Prisma.JsonValue;
+  design6TeamMiniHeading: string;
+  design6TeamMainHeading: string;
   teamCards: Prisma.JsonValue;
   design7Chip: string;
   design7ExploreLink: string;

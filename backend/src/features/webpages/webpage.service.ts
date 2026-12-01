@@ -117,6 +117,7 @@ function collectPublicIds(record: WebpageRecord): string[] {
   walk(record.imageGallery);
   walk(record.gridCards);
   walk(record.teamCards);
+  walk(record.design6LeadershipCards);
   walk(record.design9Cards);
   walk(record.design10HeroImage); walk(record.design10JourneyImage); walk(record.design10LeadershipCards); walk(record.design10GlobalCards); walk(record.design10GlobalImage); walk(record.design10DefineCards); walk(record.design10JourneyTimeline); walk(record.design10ExploreCards);
   return [...keys];
@@ -170,6 +171,37 @@ function sanitizeTeamCards(cards: unknown): unknown {
       facebook: String(c.facebook || '').trim(),
       instagram: String(c.instagram || '').trim(),
       youtube: String(c.youtube || '').trim(),
+    };
+  });
+}
+
+function sanitizeDesign6LeadershipCards(cards: unknown): unknown {
+  if (!Array.isArray(cards)) return [];
+  return cards.map((card) => {
+    const c = (card && typeof card === 'object' ? card : {}) as Record<string, unknown>;
+    const image =
+      c.image && typeof c.image === 'object'
+        ? (c.image as Record<string, unknown>)
+        : {};
+    const highlights = Array.isArray(c.highlights)
+      ? c.highlights.map((item) => String(item || '').trim()).filter(Boolean)
+      : [];
+    return {
+      miniHeading: String(c.miniHeading || '').trim(),
+      mainHeading: String(c.mainHeading || '').trim(),
+      designationLabel: String(c.designationLabel || '').trim(),
+      designationValue: String(c.designationValue || '').trim(),
+      email: String(c.email || '').trim(),
+      phone: String(c.phone || '').trim(),
+      description: String(c.description || ''),
+      highlights,
+      blockquote: String(c.blockquote || ''),
+      googleReviews: String(c.googleReviews ?? '').replace(/\D/g, ''),
+      trustpilotReviews: String(c.trustpilotReviews ?? '').replace(/\D/g, ''),
+      image: {
+        url: String(image.url || ''),
+        key: String(image.key || image.publicId || ''),
+      },
     };
   });
 }
@@ -271,6 +303,9 @@ export function toWebpageDto(record: WebpageRecord, siteCode: SiteCode): Webpage
     design6Author: record.design6Author,
     design6MidHeading: record.design6MidHeading,
     design6MidLink: record.design6MidLink,
+    design6LeadershipCards: record.design6LeadershipCards ?? [],
+    design6TeamMiniHeading: record.design6TeamMiniHeading,
+    design6TeamMainHeading: record.design6TeamMainHeading,
     teamCards: record.teamCards ?? [],
     design7Chip: record.design7Chip,
     design7ExploreLink: record.design7ExploreLink,
@@ -507,6 +542,8 @@ export class WebpageService {
     assign('design6Author');
     assign('design6MidHeading');
     assign('design6MidLink');
+    assign('design6TeamMiniHeading');
+    assign('design6TeamMainHeading');
     assign('design7Chip');
     assign('design7ExploreLink');
     assign('design7MainHeading');
@@ -551,6 +588,9 @@ export class WebpageService {
     }
     if (input.body.teamCards !== undefined) {
       data.teamCards = sanitizeTeamCards(input.body.teamCards);
+    }
+    if (input.body.design6LeadershipCards !== undefined) {
+      data.design6LeadershipCards = sanitizeDesign6LeadershipCards(input.body.design6LeadershipCards);
     }
     if (input.body.design9Cards !== undefined) {
       data.design9Cards = sanitizeDesign9Cards(input.body.design9Cards);

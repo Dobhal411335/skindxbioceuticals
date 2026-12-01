@@ -1130,6 +1130,9 @@ model Webpage {
   design6Author       String @default("") @map("design6_author")
   design6MidHeading   String @default("") @map("design6_mid_heading")
   design6MidLink      String @default("") @map("design6_mid_link")
+  design6LeadershipCards Json @default("[]") @map("design6_leadership_cards")
+  design6TeamMiniHeading String @default("") @map("design6_team_mini_heading")
+  design6TeamMainHeading String @default("") @map("design6_team_main_heading")
   teamCards           Json   @default("[]") @map("team_cards")
 
   design7Chip        String @default("") @map("design7_chip")

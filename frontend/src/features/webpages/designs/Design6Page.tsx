@@ -1,19 +1,59 @@
 "use client";
 
+import { Mail, Phone } from "lucide-react";
+import Image from "next/image";
 import {
-  Phone,
-} from "lucide-react";
-import {
-  ContentImageFrame,
-  Facebook,
-  Instagram,
+  HtmlBlock,
   WebpageHero,
-  Youtube,
   isFilledText,
 } from "@/features/webpages/webpage-shared";
 import type { StorefrontWebpage } from "@/features/webpages/webpage.types";
-import Image from "next/image";
 
+function formatReviewCount(raw?: string): string {
+  const digits = String(raw || "").replace(/\D/g, "");
+  if (!digits) return "";
+  const num = Number(digits);
+  if (!Number.isFinite(num) || num <= 0) return "";
+  if (num >= 1000) {
+    const k = num / 1000;
+    return `${Number.isInteger(k) ? k : k.toFixed(1)}K+`;
+  }
+  return `${num}+`;
+}
+
+function GoogleGIcon({ className = "size-5" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+      <path
+        fill="#4285F4"
+        d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
+      />
+    </svg>
+  );
+}
+
+function TrustpilotStarIcon({ className = "size-5" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+      <path
+        fill="#00B67A"
+        d="M12 1.5l3.09 6.56 7.16.9-5.26 4.94 1.35 7.1-6.34-3.49L5.66 21l1.35-7.1L1.75 8.96l7.16-.9L12 1.5Z"
+      />
+    </svg>
+  );
+}
 
 export function Design6Page({ data }: { data: StorefrontWebpage }) {
   const designHeaderDesktop =
@@ -29,199 +69,315 @@ export function Design6Page({ data }: { data: StorefrontWebpage }) {
     data.imageFirst?.url ||
     "";
 
-return (
-      <div className="min-h-screen bg-[#f8f5ee] text-[#172d35]">
-        <WebpageHero
-          miniHeading={data.heroMiniHeading}
-          mainHeading={data.heroMainHeading}
-          description={data.heroDescription}
-          desktopImageUrl={designHeaderDesktop}
-          mobileImageUrl={designHeaderMobile}
-        />
+  const leaders = (data.design6LeadershipCards || []).filter(
+    (leader) =>
+      isFilledText(leader.miniHeading) ||
+      isFilledText(leader.mainHeading) ||
+      isFilledText(leader.description) ||
+      isFilledText(leader.blockquote) ||
+      Boolean(leader.image?.url),
+  );
 
-        {/* Main Content Area */}
-        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-          {/* Top Section */}
-          <div className="mb-12 max-w-7xl">
-            <div className="flex justify-between items-start mb-6">
-              {isFilledText(data.design6Chip) && (
-                <div className="inline-block border border-gray-400 rounded-full px-4 py-1 text-sm font-medium text-gray-600">
-                  {data.design6Chip}
-                </div>
-              )}
-              {isFilledText(data.design6ExploreLink) && (
-                <a
-                  href={data.design6ExploreLink}
-                  className="flex items-center gap-1 text-sm font-semibold text-gray-700 hover:text-black border border-gray-200 px-4 py-1 rounded-md"
-                >
-                  Explore Area
-                  <svg
-                    className="w-4 h-4 ml-1 transform -rotate-45"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
+  const teamMembers = (data.teamCards || []).filter(
+    (card) =>
+      isFilledText(card.name) ||
+      isFilledText(card.designation) ||
+      Boolean(card.image?.url),
+  );
+
+  return (
+    <div className="min-h-screen bg-[#f8f5ee] text-[#172d35]">
+      <WebpageHero
+        miniHeading={data.heroMiniHeading}
+        mainHeading={data.heroMainHeading}
+        description={data.heroDescription}
+        desktopImageUrl={designHeaderDesktop}
+        mobileImageUrl={designHeaderMobile}
+      />
+
+      {/* Leadership Section */}
+      {leaders.length > 0 && (
+        <section className="w-full bg-white py-12 lg:py-16">
+          <div className="mx-auto max-w-7xl space-y-16 px-4 sm:px-6 lg:px-8">
+            {leaders.map((leader, idx) => {
+              const imageOnLeft = idx % 2 === 1;
+              const highlights = (leader.highlights || []).filter(isFilledText);
+              const googleCount = formatReviewCount(leader.googleReviews);
+              const trustpilotCount = formatReviewCount(leader.trustpilotReviews);
+              const hasReviews = Boolean(googleCount || trustpilotCount);
+              const hasQuoteOrReviews = isFilledText(leader.blockquote) || hasReviews;
+
+              return (
+                <div key={idx} className="relative">
+                <div className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12">
+                  {/* Leader Content + Overlapping Blockquote */}
+                  <div
+                    className={`flex flex-col justify-between gap-6 lg:col-span-7 ${
+                      imageOnLeft ? "lg:order-2" : "lg:order-1"
+                    }`}
                   >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M14 5l7 7m0 0l-7 7m7-7H3"
-                    />
-                  </svg>
-                </a>
-              )}
-            </div>
+                    <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-[1.25fr_auto]">
+                      <div>
+                        {isFilledText(leader.miniHeading) && (
+                          <div className="flex items-center gap-3">
+                            <p className="text-base font-semibold text-[#c7923e]">
+                              {leader.miniHeading}
+                            </p>
+                            <span
+                              className="h-px w-20 bg-[#c7923e]/60"
+                              aria-hidden="true"
+                            />
+                          </div>
+                        )}
 
-            {isFilledText(data.design6MainHeading) && (
-              <h2 className="text-3xl md:text-4xl font-serif text-gray-800 leading-tight mb-6">
-                {data.design6MainHeading}
-              </h2>
-            )}
+                        {isFilledText(leader.mainHeading) && (
+                          <h2 className="mt-1 text-3xl font-bold tracking-tight text-[#0d2f36] sm:text-4xl lg:text-[42px]">
+                            {leader.mainHeading}
+                          </h2>
+                        )}
 
-            {isFilledText(data.design6SubHeading) && (
-              <p className="text-gray-800 text-sm md:text-lg leading-relaxed mb-8 w-full text-justify">
-                {data.design6SubHeading}
-              </p>
-            )}
+                        {isFilledText(leader.designationValue) && (
+                          <p className="mt-2 text-[15px] font-semibold text-[#172d35]">
+                            {isFilledText(leader.designationLabel)
+                              ? `${leader.designationLabel} : `
+                              : ""}
+                            <span className="font-medium">
+                              {leader.designationValue}
+                            </span>
+                          </p>
+                        )}
 
-            {isFilledText(data.design6Author) && (
-              <p className="text-sm font-medium text-gray-800">
-                {data.design6Author}
-              </p>
-            )}
-          </div>
+                        {(isFilledText(leader.email) || isFilledText(leader.phone)) && (
+                          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-medium text-[#c7923e]">
+                            {isFilledText(leader.email) && (
+                              <a
+                                href={`mailto:${leader.email.trim()}`}
+                                className="inline-flex items-center gap-2 hover:underline"
+                              >
+                                <Mail className="size-4 text-[#172d35]" />
+                                <span>{leader.email}</span>
+                              </a>
+                            )}
+                            {isFilledText(leader.email) &&
+                              isFilledText(leader.phone) && (
+                                <span
+                                  className="hidden h-4 w-px bg-[#c7923e]/50 sm:inline-block"
+                                  aria-hidden="true"
+                                />
+                              )}
+                            {isFilledText(leader.phone) && (
+                              <a
+                                href={`tel:${leader.phone.replace(/[^0-9+]/g, "")}`}
+                                className="inline-flex items-center gap-2 hover:underline"
+                              >
+                                <Phone className="size-4 text-[#172d35]" />
+                                <span>{leader.phone}</span>
+                              </a>
+                            )}
+                          </div>
+                        )}
 
-          <hr className="my-10 border-gray-300" />
+                        {isFilledText(leader.description) && (
+                          <HtmlBlock
+                            html={leader.description}
+                            className="mt-4 text-sm leading-relaxed text-[#374151] [&_p+p]:mt-3"
+                          />
+                        )}
+                      </div>
 
-          {/* Mid Section */}
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-10 gap-6">
-            {isFilledText(data.design6MidHeading) && (
-              <h2 className="text-2xl md:text-4xl font-serif text-gray-800 leading-snug max-w-2xl">
-                {data.design6MidHeading}
-              </h2>
-            )}
-          </div>
-          {/* Team members */}
-          <div className="flex flex-col gap-10">
-            {(data.teamCards || []).map((card, idx) => (
-              <div
-                key={idx}
-                className={`mx-auto flex w-full max-w-7xl flex-col gap-5 md:flex-row md:gap-6 border border-border rounded-2xl p-5 md:p-6 ${
-                  idx % 2 === 1 ? "md:flex-row-reverse" : ""
-                }`}
-              >
-                {/* Image */}
-                <div className="md:w-[42%]">
-                  {card.image?.url ? (
-                    <ContentImageFrame className="bg-gray-100">
-                      <Image
-                        src={card.image.url}
-                        quality={90}
-                        width={500}
-                        height={400}
-                        alt={card.name || "Team member"}
-                        className="h-[320px] w-full object-cover md:h-[500px]"
-                      />
-                    </ContentImageFrame>
-                  ) : (
-                    <div className="flex h-[320px] items-center justify-center rounded-2xl bg-gray-100 text-gray-400">
-                      No Image
+                      {highlights.length > 0 && (
+                        <div className="flex flex-col gap-2.5 md:pt-8">
+                          {highlights.map((tag, hIdx) => (
+                            <span
+                              key={hIdx}
+                              className="inline-flex items-center justify-center rounded-md border border-[#d6b36a] bg-white/85 px-5 py-2 text-center text-xs font-medium text-[#172d35] shadow-2xs"
+                            >
+                              {tag}
+                            </span>
+                          ))}
+                        </div>
+                      )}
                     </div>
-                  )}
-                </div>
 
-                {/* Content */}
-                <div className="flex flex-1 flex-col md:w-[58%]">
-                  <div className="flex-1 rounded-2xl bg-gray-100 border border-gray-200 p-5 md:p-6">
-                    {isFilledText(card.name) && (
-                      <h3 className="text-xl font-bold text-gray-900 md:text-3xl">
-                        {card.name}
-                      </h3>
-                    )}
+                    {/* Overlapping Blockquote & Clients Reviews Card */}
+                    {hasQuoteOrReviews && (
+                      <div
+                        className={`relative z-20 rounded-2xl border border-white/80 bg-[#e8e8f4] p-5 shadow-sm sm:p-6 lg:mb-4 ${
+                          imageOnLeft ? "lg:-ml-[34%]" : "lg:-mr-[34%]"
+                        }`}
+                      >
+                        <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-[1fr_auto_auto]">
+                          <div>
+                            {isFilledText(leader.blockquote) && (
+                              <>
+                                <span
+                                  className="block font-serif text-5xl leading-none text-[#c7923e]"
+                                  aria-hidden="true"
+                                >
+                                  &ldquo;
+                                </span>
+                                <HtmlBlock
+                                  html={leader.blockquote}
+                                  className="text-base font-medium leading-relaxed text-[#172d35] sm:text-lg [&_p+p]:mt-2"
+                                />
+                              </>
+                            )}
+                          </div>
 
-                    {isFilledText(card.designation) && (
-                      <p className="mt-1 text-sm font-medium text-gray-700">
-                        {card.designation}
-                      </p>
-                    )}
+                          {isFilledText(leader.blockquote) && hasReviews && (
+                            <div
+                              className="hidden h-28 w-px bg-[#d6b36a]/60 md:block"
+                              aria-hidden="true"
+                            />
+                          )}
 
-                    {isFilledText(card.qualification) && (
-                      <p className="mt-4 text-md leading-relaxed text-justify text-gray-700">
-                        <span className="font-bold text-gray-900">
-                          Qualification:{" "}
-                        </span>
-                        {card.qualification}
-                      </p>
-                    )}
-
-                    {isFilledText(card.specialization) && (
-                      <p className="mt-3 text-md leading-relaxed text-justify text-gray-700">
-                        <span className="font-bold text-gray-900">
-                          Specialization:{" "}
-                        </span>
-                        {card.specialization}
-                      </p>
+                          {hasReviews && (
+                            <div className="flex min-w-[200px] flex-col gap-2.5">
+                              <p className="text-center text-xs font-bold uppercase tracking-wider text-[#172d35]">
+                                CLIENTS REVIEWS
+                              </p>
+                              {googleCount && (
+                                <div className="rounded-xl border border-[#e5cfa0] bg-[#fdfaf3] px-4 py-2.5 text-center shadow-2xs">
+                                  <div className="flex items-center justify-center gap-2">
+                                    <GoogleGIcon className="size-5" />
+                                    <span className="text-xl font-bold text-[#172d35]">
+                                      {googleCount}
+                                    </span>
+                                  </div>
+                                  <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#4b5563]">
+                                    GOOGLE REVIEWS
+                                  </p>
+                                </div>
+                              )}
+                              {trustpilotCount && (
+                                <div className="rounded-xl border border-[#e5cfa0] bg-[#fdfaf3] px-4 py-2.5 text-center shadow-2xs">
+                                  <div className="flex items-center justify-center gap-2">
+                                    <TrustpilotStarIcon className="size-5" />
+                                    <span className="text-xl font-bold text-[#172d35]">
+                                      {trustpilotCount}
+                                    </span>
+                                  </div>
+                                  <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#4b5563]">
+                                    TRUSTPILOT REVIEWS
+                                  </p>
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      </div>
                     )}
                   </div>
 
-                  {/* Bottom info */}
-                  <div className="mt-3 flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <Phone className="h-4 w-4 text-gray-500" />
-
-                      {isFilledText(card.phone) && (
-                        <a
-                          href={`tel:${card.phone?.replace(/[^0-9+]/g, "")}`}
-                          className="text-md font-medium text-gray-700 hover:text-gray-900"
-                        >
-                          {card.phone}
-                        </a>
-                      )}
-                    </div>
-
-                    <div className="flex items-center gap-1">
-                      {isFilledText(card.facebook) && (
-                        <a
-                          href={card.facebook}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="rounded-full p-2 text-gray-500 transition hover:bg-gray-100 hover:text-gray-900"
-                        >
-                          <Facebook className="h-5 w-5" />
-                        </a>
-                      )}
-
-                      {isFilledText(card.instagram) && (
-                        <a
-                          href={card.instagram}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="rounded-full p-2 text-gray-500 transition hover:bg-gray-100 hover:text-gray-900"
-                        >
-                          <Instagram className="h-5 w-5" />
-                        </a>
-                      )}
-
-                      {isFilledText(card.youtube) && (
-                        <a
-                          href={card.youtube}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="rounded-full p-2 text-gray-500 transition hover:bg-gray-100 hover:text-gray-900"
-                        >
-                          <Youtube className="h-5 w-5" />
-                        </a>
-                      )}
-                    </div>
+                  {/* Leader Image */}
+                  <div
+                    className={`lg:col-span-5 ${
+                      imageOnLeft ? "lg:order-1" : "lg:order-2"
+                    }`}
+                  >
+                    {leader.image?.url ? (
+                      <div className="relative aspect-[4/4.3] w-full overflow-hidden rounded-2xl bg-white shadow-sm lg:aspect-[4/4.6]">
+                        
+                    {/* Thin white border inside and on top of image */}
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-2.5 z-10 rounded-xl border-2 border-white/80 transition-colors duration-300 group-hover:border-white"
+                    />
+                        <Image
+                          src={leader.image.url}
+                          alt={leader.mainHeading || "Leadership"}
+                          fill
+                          sizes="(max-width: 1024px) 100vw, 42vw"
+                          className="object-cover object-top hover:scale-105 duration-300"
+                        />
+                      </div>
+                    ) : (
+                      <div className="flex aspect-[4/4.3] w-full items-center justify-center rounded-2xl bg-gray-100 text-sm text-gray-400">
+                        No Image
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
-            ))}
+            );
+          })}
           </div>
-        </div>
+        </section>
+      )}
 
-        {/* <PopularDestinations /> */}
-      </div>
-    );
-  
+      {/* Other Teams Section */}
+      {(isFilledText(data.design6TeamMiniHeading) ||
+        isFilledText(data.design6TeamMainHeading) ||
+        teamMembers.length > 0) && (
+        <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+          {(isFilledText(data.design6TeamMiniHeading) ||
+            isFilledText(data.design6TeamMainHeading)) && (
+            <div>
+              {isFilledText(data.design6TeamMiniHeading) && (
+                <p className="inline-flex items-center gap-3 border-b border-[#c7923e]/60 pb-2 text-sm font-semibold uppercase tracking-[0.14em] text-[#c7923e]">
+                  <span
+                    className="h-px w-8 bg-[#c7923e]"
+                    aria-hidden="true"
+                  />
+                  {data.design6TeamMiniHeading}
+                </p>
+              )}
+              {isFilledText(data.design6TeamMainHeading) && (
+                <h2 className="mt-4 max-w-2xl text-3xl font-bold leading-tight text-[#0d2f36] sm:text-4xl">
+                  {data.design6TeamMainHeading}
+                </h2>
+              )}
+            </div>
+          )}
+
+          {teamMembers.length > 0 && (
+            <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {teamMembers.map((card, idx) => (
+                <article
+                  key={idx}
+                  className="group relative overflow-hidden rounded-2xl border border-[#c7923e]/70 bg-[#0a363c] shadow-md transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl"
+                >
+                  <div className="relative aspect-[3/3.6] overflow-hidden">
+                    {card.image?.url ? (
+                      <Image
+                        src={card.image.url}
+                        alt={card.name || "Team member"}
+                        fill
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                        className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center bg-[#0a363c] text-sm text-white/50">
+                        No Image
+                      </div>
+                    )}
+
+                    {/* Thin white border inside and on top of image */}
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-2.5 z-10 rounded-xl border border-white/60 transition-colors duration-300 group-hover:border-white"
+                    />
+
+                    {/* Bottom gradient + Name & Designation */}
+                    <div className="absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-[#07292e] via-[#07292e]/75 to-transparent px-4 pb-5 pt-14 text-center">
+                      {isFilledText(card.name) && (
+                        <h3 className="text-base font-bold text-white">
+                          {card.name}
+                        </h3>
+                      )}
+                      {isFilledText(card.designation) && (
+                        <p className="mt-0.5 text-xs text-white/85">
+                          {card.designation}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+    </div>
+  );
 }

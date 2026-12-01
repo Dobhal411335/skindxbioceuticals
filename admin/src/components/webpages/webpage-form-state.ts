@@ -1,4 +1,5 @@
 import type {
+  WebpageDesign6LeadershipCard,
   WebpageDesign9Card,
   WebpageDesign10DefineCard, WebpageDesign10TimelineItem, WebpageDesign10Leader, WebpageDesign10GlobalCard, WebpageDesign10ExploreCard,
   WebpageDesign11CapabilityCard, WebpageDesign11ProcessCard, WebpageDesign11EngagementCard, WebpageDesign11FaqItem, WebpageDesign11ExploreCard,
@@ -49,6 +50,21 @@ export const createEmptyTeamCard = (): WebpageTeamCard => ({
   facebook: "",
   instagram: "",
   youtube: "",
+});
+
+export const createEmptyDesign6LeadershipCard = (): WebpageDesign6LeadershipCard => ({
+  miniHeading: "",
+  mainHeading: "",
+  designationLabel: "Designation",
+  designationValue: "",
+  email: "",
+  phone: "",
+  description: "",
+  highlights: [""],
+  blockquote: "",
+  googleReviews: "",
+  trustpilotReviews: "",
+  image: emptyImage(),
 });
 
 export const createEmptyDesign9Card = (): WebpageDesign9Card => ({
@@ -188,6 +204,36 @@ function normalizeTeamCards(value: unknown): WebpageTeamCard[] {
   });
 }
 
+function normalizeDesign6LeadershipCards(value: unknown): WebpageDesign6LeadershipCard[] {
+  if (!Array.isArray(value) || value.length === 0) {
+    return [createEmptyDesign6LeadershipCard()];
+  }
+  return value.map((card) => {
+    const row = (card ?? {}) as Record<string, unknown>;
+    const highlights = Array.isArray(row.highlights) && row.highlights.length > 0
+      ? row.highlights.map((h) => (typeof h === "string" ? h : ""))
+      : [""];
+    return {
+      miniHeading: typeof row.miniHeading === "string" ? row.miniHeading : "",
+      mainHeading: typeof row.mainHeading === "string" ? row.mainHeading : "",
+      designationLabel:
+        typeof row.designationLabel === "string" ? row.designationLabel : "Designation",
+      designationValue:
+        typeof row.designationValue === "string" ? row.designationValue : "",
+      email: typeof row.email === "string" ? row.email : "",
+      phone: typeof row.phone === "string" ? row.phone : "",
+      description: typeof row.description === "string" ? row.description : "",
+      highlights,
+      blockquote: typeof row.blockquote === "string" ? row.blockquote : "",
+      googleReviews:
+        typeof row.googleReviews === "string" ? row.googleReviews : "",
+      trustpilotReviews:
+        typeof row.trustpilotReviews === "string" ? row.trustpilotReviews : "",
+      image: asImage(row.image),
+    };
+  });
+}
+
 function normalizeDesign9Cards(value: unknown): WebpageDesign9Card[] {
   if (!Array.isArray(value) || value.length === 0) {
     return [createEmptyDesign9Card()];
@@ -303,6 +349,9 @@ export function createEmptyEditValues(
     design6Author: "",
     design6MidHeading: "",
     design6MidLink: "",
+    design6LeadershipCards: [createEmptyDesign6LeadershipCard()],
+    design6TeamMiniHeading: "",
+    design6TeamMainHeading: "",
     teamCards: [createEmptyTeamCard()],
     design7Chip: "",
     design7ExploreLink: "",
@@ -460,6 +509,11 @@ export function dtoToEditValues(data: WebpageDto): WebpageEditFormValues {
     design6Author: data.design6Author || "",
     design6MidHeading: data.design6MidHeading || "",
     design6MidLink: data.design6MidLink || "",
+    design6LeadershipCards: normalizeDesign6LeadershipCards(
+      data.design6LeadershipCards,
+    ),
+    design6TeamMiniHeading: data.design6TeamMiniHeading || "",
+    design6TeamMainHeading: data.design6TeamMainHeading || "",
     teamCards: normalizeTeamCards(data.teamCards),
     design7Chip: data.design7Chip || "",
     design7ExploreLink: data.design7ExploreLink || "",
@@ -590,6 +644,12 @@ export function buildContentPayload(
     design6Author: values.design6Author ?? "",
     design6MidHeading: values.design6MidHeading ?? "",
     design6MidLink: values.design6MidLink ?? "",
+    design6LeadershipCards: values.design6LeadershipCards.map((card) => ({
+      ...card,
+      image: normalizeImageForPayload(card.image),
+    })),
+    design6TeamMiniHeading: values.design6TeamMiniHeading ?? "",
+    design6TeamMainHeading: values.design6TeamMainHeading ?? "",
     teamCards: values.teamCards,
     design7Chip: values.design7Chip ?? "",
     design7ExploreLink: values.design7ExploreLink ?? "",

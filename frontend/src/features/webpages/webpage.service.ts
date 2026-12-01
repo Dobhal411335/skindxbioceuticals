@@ -135,6 +135,11 @@ function mapWebpage(row: Record<string, unknown>): StorefrontWebpage {
     design6Author: String(row.design6Author || ""),
     design6MidHeading: String(row.design6MidHeading || ""),
     design6MidLink: String(row.design6MidLink || ""),
+    design6LeadershipCards: Array.isArray(row.design6LeadershipCards)
+      ? (row.design6LeadershipCards as StorefrontWebpage["design6LeadershipCards"])
+      : [],
+    design6TeamMiniHeading: String(row.design6TeamMiniHeading || ""),
+    design6TeamMainHeading: String(row.design6TeamMainHeading || ""),
     teamCards: Array.isArray(row.teamCards)
       ? (row.teamCards as StorefrontWebpage["teamCards"])
       : [],

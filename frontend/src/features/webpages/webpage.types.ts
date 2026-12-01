@@ -101,6 +101,22 @@ export type StorefrontWebpage = {
   design6Author: string;
   design6MidHeading: string;
   design6MidLink: string;
+  design6LeadershipCards: Array<{
+    miniHeading?: string;
+    mainHeading?: string;
+    designationLabel?: string;
+    designationValue?: string;
+    email?: string;
+    phone?: string;
+    description?: string;
+    highlights?: string[];
+    blockquote?: string;
+    googleReviews?: string;
+    trustpilotReviews?: string;
+    image?: WebpageImageAsset | null;
+  }>;
+  design6TeamMiniHeading: string;
+  design6TeamMainHeading: string;
   teamCards: Array<{
     image?: WebpageImageAsset | null;
     name?: string;
