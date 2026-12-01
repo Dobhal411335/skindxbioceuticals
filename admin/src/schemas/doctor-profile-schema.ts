@@ -106,6 +106,11 @@ export function validateDoctorProfileForm(
     errors.city = "City must be 120 characters or fewer";
   }
 
+  const pincodeDigits = values.pincode.replace(/\D/g, "");
+  if (pincodeDigits && !/^\d{6}$/.test(pincodeDigits)) {
+    errors.pincode = "Pincode must be a 6-digit number";
+  }
+
   if (!values.photoUrl.trim()) {
     errors.photoUrl = "Doctor photo is required";
   }
@@ -139,6 +144,7 @@ export function validateDoctorProfileForm(
       })),
       state: values.state.trim(),
       city: values.city.trim(),
+      pincode: pincodeDigits,
     },
   };
 }
@@ -158,6 +164,7 @@ export function toDoctorProfilePayload(
     experienceYears: Number(values.experienceYears),
     state: values.state.trim(),
     city: values.city.trim(),
+    pincode: values.pincode.replace(/\D/g, "").slice(0, 6),
     phone: `+91 ${(values.phones[0] ?? values.phone).replace(/\D/g, "")}`,
     phones: values.phones
       .map((p) => p.replace(/\D/g, ""))

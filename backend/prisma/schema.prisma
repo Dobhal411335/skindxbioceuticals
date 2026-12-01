@@ -1929,6 +1929,7 @@ model DoctorProfile {
   experienceYears  Int      @map("experience_years")
   state            String
   city             String
+  pincode          String   @default("")
   phone            String   @default("")
   phones           String[] @default([])
   email            String   @default("")

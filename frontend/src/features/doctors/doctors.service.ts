@@ -80,6 +80,7 @@ export const getDoctorProfiles = cache(async (): Promise<DoctorProfile[]> => {
         specializations: Array.isArray(item.specializations)
           ? item.specializations.filter(Boolean)
           : [],
+        pincode: item.pincode ?? "",
         phone: item.phone ?? "",
         phones:
           Array.isArray(item.phones) && item.phones.length > 0

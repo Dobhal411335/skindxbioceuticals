@@ -67,6 +67,7 @@ export default async function HomePage() {
     <div className="">
       <HeroSection slides={heroSlides} />
       <TrustBenefitsBar />
+      <FeaturedProductRail products={landingProducts} />
       <ClinicalConfidenceSection config={clinicalConfidence} />
       <SpecialsHeader promo={aboutUsBanner.promo} />
       <OurServices
@@ -78,7 +79,6 @@ export default async function HomePage() {
         }
         services={aboutUsBanner.services ?? []}
       />
-      <FeaturedProductRail products={landingProducts} />
       <PromoBannerRow items={promoBanners} />
       <ProductHighlightColumns highlights={productHighlights} />
       <AboutSplit cards={aboutUsBanner.aboutCards} />

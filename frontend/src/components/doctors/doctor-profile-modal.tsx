@@ -220,10 +220,12 @@ export function DoctorProfileModal({
                           className="text-left text-sm font-medium text-primary hover:underline"
                         >
                           {[doctor.city, doctor.state].filter(Boolean).join(", ")}
+                          {doctor.pincode ? ` - ${doctor.pincode}` : ""}
                         </button>
                       ) : (
                         <p className="text-sm text-muted-foreground">
                           {[doctor.city, doctor.state].filter(Boolean).join(", ")}
+                          {doctor.pincode ? ` - ${doctor.pincode}` : ""}
                         </p>
                       )
                     ) : null}

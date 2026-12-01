@@ -101,6 +101,14 @@ export const doctorProfileBodySchema = z.object({
   experienceYears: z.coerce.number().int().min(0).max(80),
   state: z.enum(INDIA_STATES, { message: 'Select a valid Indian state' }),
   city: z.string().trim().min(1, 'City is required').max(120),
+  pincode: z
+    .string()
+    .trim()
+    .max(10)
+    .default('')
+    .refine((value) => value === '' || /^\d{6}$/.test(value), {
+      message: 'Pincode must be a 6-digit number',
+    }),
   phones: z
     .array(doctorPhoneSchema)
     .min(1, 'At least one phone number is required')
@@ -247,6 +255,7 @@ export function normalizeDoctorProfileInput(raw: unknown): unknown {
     about: text(payload.about),
     state: text(payload.state),
     city: text(payload.city),
+    pincode: typeof payload.pincode === 'string' ? payload.pincode.replace(/\D/g, '').slice(0, 6) : '',
     phone: text(payload.phone),
     phones: Array.isArray(payload.phones)
       ? payload.phones

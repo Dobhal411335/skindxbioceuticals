@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import {
   CheckCircle2,
@@ -18,6 +18,14 @@ import { TurnstileWidget } from "@/components/security/turnstile-widget";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import {
   InputOTP,
@@ -69,13 +77,13 @@ type FormErrors = Partial<{
   experienceYears: string;
   state: string;
   city: string;
+  pincode: string;
   phone: string;
   email: string;
   emailVerified: string;
   location: string;
   about: string;
   timings: string;
-  confirmed: string;
   turnstile: string;
 }>;
 
@@ -95,6 +103,7 @@ function getErrorMessage(error: unknown, fallback: string): string {
 
 export function DoctorRegisterForm() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const submittedSectionRef = useRef<HTMLDivElement | null>(null);
 
   const [photoUrl, setPhotoUrl] = useState("");
   const [photoPublicId, setPhotoPublicId] = useState("");
@@ -107,6 +116,7 @@ export function DoctorRegisterForm() {
   const [experienceYears, setExperienceYears] = useState("");
   const [stateValue, setStateValue] = useState("");
   const [city, setCity] = useState("");
+  const [pincode, setPincode] = useState("");
   const [phones, setPhones] = useState<string[]>([""]);
 
   const [email, setEmail] = useState("");
@@ -121,15 +131,23 @@ export function DoctorRegisterForm() {
     { title: "", content: "" },
   ]);
   const [timings, setTimings] = useState<DoctorDayTiming[]>([]);
-
-  const [confirmed, setConfirmed] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState("");
   const [turnstileResetSignal, setTurnstileResetSignal] = useState(0);
   const [honeypot, setHoneypot] = useState("");
 
   const [errors, setErrors] = useState<FormErrors>({});
+  const [declarationOpen, setDeclarationOpen] = useState(false);
+  const [declarationAccepted, setDeclarationAccepted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+
+  useEffect(() => {
+    if (!submitted) return;
+    submittedSectionRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  }, [submitted]);
 
   const handleTurnstileVerify = useCallback((token: string) => {
     setTurnstileToken(token);
@@ -277,6 +295,9 @@ export function DoctorRegisterForm() {
     }
     if (!stateValue) next.state = "Select a state.";
     if (!city.trim()) next.city = "City is required.";
+    if (!/^\d{6}$/.test(pincode.trim())) {
+      next.pincode = "Enter a valid 6-digit pincode.";
+    }
 
     const cleanedPhones = phones.map((p) => p.replace(/\D/g, "")).filter(Boolean);
     if (cleanedPhones.length === 0) {
@@ -306,16 +327,13 @@ export function DoctorRegisterForm() {
       }
       if (next.timings) break;
     }
-    if (!confirmed) {
-      next.confirmed = "Please confirm that your submitted details are accurate.";
-    }
     if (!turnstileToken.trim()) {
       next.turnstile = "Please complete the human verification check.";
     }
     return next;
   };
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const nextErrors = validate();
     setErrors(nextErrors);
@@ -325,6 +343,12 @@ export function DoctorRegisterForm() {
       });
       return;
     }
+    setDeclarationAccepted(false);
+    setDeclarationOpen(true);
+  };
+
+  const confirmAndSubmit = async () => {
+    if (!declarationAccepted) return;
 
     const sanitizedQualifications = qualifications
       .map((item) => ({
@@ -364,6 +388,7 @@ export function DoctorRegisterForm() {
         experienceYears: Number(experienceYears),
         state: stateValue.trim(),
         city: city.trim(),
+        pincode: pincode.trim(),
         phone: formattedPhones[0] ?? "",
         phones: formattedPhones,
         email: email.trim().toLowerCase(),
@@ -377,6 +402,7 @@ export function DoctorRegisterForm() {
         website: honeypot,
       });
 
+      setDeclarationOpen(false);
       setSubmitted(true);
       showSuccess("Doctor profile submitted for review!", {
         id: "doctor.register.success",
@@ -402,6 +428,7 @@ export function DoctorRegisterForm() {
     setExperienceYears("");
     setStateValue("");
     setCity("");
+    setPincode("");
     setPhones([""]);
     setEmail("");
     setOtpStep("idle");
@@ -411,7 +438,6 @@ export function DoctorRegisterForm() {
     setAbout("");
     setQualifications([{ title: "", content: "" }]);
     setTimings([]);
-    setConfirmed(false);
     setTurnstileToken("");
     setTurnstileResetSignal((prev) => prev + 1);
     setHoneypot("");
@@ -436,11 +462,24 @@ export function DoctorRegisterForm() {
       </aside>
 
       {/* Right column: Full-height natural page scroll */}
-      <div className="rounded-b-3xl bg-[#f6f1e7] lg:rounded-r-3xl lg:rounded-bl-none">
+      <div className="rounded-b-3xl lg:rounded-r-3xl lg:rounded-bl-none">
         <div className="p-6 sm:p-8 lg:p-10">
           {submitted ? (
-            <div className="flex min-h-[420px] flex-col items-center justify-center rounded-2xl border border-[#ded7ca] bg-white/90 p-8 text-center">
-              <CheckCircle2 className="size-12 text-[#1d7a3c]" />
+            <div
+              ref={submittedSectionRef}
+              className="flex min-h-[520px] scroll-mt-28 flex-col items-center justify-center rounded-2xl border border-[#ded7ca] bg-white/90 p-8 text-center"
+            >
+              <div className="relative flex size-16 items-center justify-center">
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-0 animate-ping rounded-full bg-[#1d7a3c]/25"
+                />
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-1 animate-pulse rounded-full bg-[#1d7a3c]/15"
+                />
+                <CheckCircle2 className="relative size-12 text-[#1d7a3c]" />
+              </div>
               <h2 className="mt-4 text-2xl font-semibold text-[#172d35]">
                 Application Received
               </h2>
@@ -700,6 +739,29 @@ export function DoctorRegisterForm() {
                 </div>
               </div>
 
+              {/* Pincode */}
+              <div className="space-y-1.5">
+                <Label htmlFor="reg-pincode" className="text-sm font-semibold text-[#172d35]">
+                  Pincode <span className="text-destructive">*</span>
+                </Label>
+                <Input
+                  id="reg-pincode"
+                  inputMode="numeric"
+                  maxLength={6}
+                  placeholder="400001"
+                  value={pincode}
+                  onChange={(e) =>
+                    setPincode(e.target.value.replace(/\D/g, "").slice(0, 6))
+                  }
+                  className={pillInputClass}
+                />
+                {errors.pincode ? (
+                  <p className="text-xs text-destructive">{errors.pincode}</p>
+                ) : null}
+              </div>
+
+              
+
               {/* Phone (multiple numbers) */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
@@ -818,7 +880,7 @@ export function DoctorRegisterForm() {
                         type="button"
                         disabled={otpBusy || otpCode.length < 6}
                         onClick={() => void handleVerifyOtp()}
-                        className="h-9 rounded-full bg-[#f46418] px-5 text-xs font-semibold text-white hover:bg-[#dc530c]"
+                        className="h-9 rounded-md bg-[#f46418] px-5 text-xs font-semibold text-white hover:bg-[#dc530c]"
                       >
                         {otpBusy ? "Verifying..." : "Confirm OTP"}
                       </Button>
@@ -1206,25 +1268,6 @@ export function DoctorRegisterForm() {
                 );
               })()}
 
-              {/* Confirmation Checkbox */}
-              <div className="space-y-1.5 pt-1">
-                <label className="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-[#1d7a3c]">
-                  <Checkbox
-                    checked={confirmed}
-                    onCheckedChange={(checked) => setConfirmed(checked === true)}
-                    className="mt-0.5 border-[#9ca3af] bg-white data-[state=checked]:border-[#1d7a3c] data-[state=checked]:bg-[#1d7a3c]"
-                  />
-                  <span>
-                    I confirm that the information provided is accurate and agree to the
-                    verification and use of my submitted details for creating and managing
-                    my professional doctor profile.
-                  </span>
-                </label>
-                {errors.confirmed ? (
-                  <p className="text-xs text-destructive">{errors.confirmed}</p>
-                ) : null}
-              </div>
-
               {/* Cloudflare Turnstile */}
               <div className="space-y-1.5">
                 <TurnstileWidget
@@ -1251,6 +1294,78 @@ export function DoctorRegisterForm() {
           )}
         </div>
       </div>
+
+      <Dialog
+        open={declarationOpen}
+        onOpenChange={(open) => {
+          if (!open && !submitting) setDeclarationOpen(false);
+        }}
+      >
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="text-base font-bold uppercase tracking-wide text-[#172d35]">
+              DECLARATION &amp; CONSENT OF MEDICAL PRACTITIONER
+            </DialogTitle>
+            <DialogDescription className="sr-only">
+              Review and accept the medical practitioner declaration before submitting your
+              doctor profile.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-3 text-sm leading-relaxed text-[#384952]">
+            <p>
+              <strong className="text-[#172d35]">Accuracy of Information:</strong> I
+              declare that I have carefully reviewed all the details submitted in this
+              form and confirm that the information is true, accurate, and complete to
+              the best of my professional knowledge and clinical expertise.
+            </p>
+            <p>
+              <strong className="text-[#172d35]">Authorization for Use:</strong> I have
+              no objection to SkinDx Bioceuticals utilizing, reproducing, or displaying
+              this information—along with my name, qualifications, clinic details, and
+              clinical insights—for commercial, promotional, research, educational, and
+              patient-information purposes on its website, product literature, and
+              marketing channels.
+            </p>
+            <p>
+              <strong className="text-[#172d35]">Compliance:</strong> I confirm that
+              sharing this information does not violate any patient confidentiality
+              regulations or applicable medical ethics guidelines.
+            </p>
+          </div>
+
+          <label className="mt-2 flex cursor-pointer items-start gap-2.5 rounded-xl border border-[#e3dccf] bg-[#f8f5ee] p-3 text-xs font-medium leading-relaxed text-[#172d35]">
+            <Checkbox
+              checked={declarationAccepted}
+              onCheckedChange={(checked) => setDeclarationAccepted(checked === true)}
+              className="mt-0.5 border-[#9ca3af] bg-white data-[state=checked]:border-[#1d7a3c] data-[state=checked]:bg-[#1d7a3c]"
+            />
+            <span>
+              I have read, understood, and agree to the above declaration and terms.
+            </span>
+          </label>
+
+          <DialogFooter className="gap-2 sm:gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={submitting}
+              onClick={() => setDeclarationOpen(false)}
+              className="rounded-full"
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              disabled={!declarationAccepted || submitting}
+              onClick={() => void confirmAndSubmit()}
+              className="rounded-full bg-[#f46418] text-white hover:bg-[#dc530c]"
+            >
+              {submitting ? "Submitting..." : "Confirm & Submit"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

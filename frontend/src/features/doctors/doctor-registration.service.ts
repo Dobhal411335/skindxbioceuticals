@@ -21,6 +21,7 @@ export type DoctorPublicRegisterPayload = {
   experienceYears: number;
   state: string;
   city: string;
+  pincode: string;
   phone: string;
   phones: string[];
   email: string;

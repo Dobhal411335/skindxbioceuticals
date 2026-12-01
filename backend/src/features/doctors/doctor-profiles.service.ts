@@ -57,6 +57,7 @@ export function toDoctorProfileDto(
     experienceYears: record.experienceYears,
     state: record.state,
     city: record.city,
+    pincode: record.pincode,
     phone: record.phones[0] ?? record.phone,
     phones:
       record.phones.length > 0
@@ -91,6 +92,7 @@ export function toDoctorProfilePublicDto(
     experienceYears: record.experienceYears,
     state: record.state,
     city: record.city,
+    pincode: record.pincode,
     phone: record.phones[0] ?? record.phone,
     phones:
       record.phones.length > 0
@@ -141,6 +143,7 @@ function bodyToWrite(body: DoctorProfileBody, fallbackOrder: number): DoctorProf
     experienceYears: body.experienceYears,
     state: body.state,
     city: body.city,
+    pincode: body.pincode,
     phone: body.phones[0] ?? '',
     phones: body.phones,
     email: body.email,

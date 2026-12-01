@@ -363,6 +363,28 @@ export function DoctorProfileForm({
               </div>
 
               <div className="space-y-2">
+                <Label htmlFor="doctor-pincode">Pincode</Label>
+                <Input
+                  id="doctor-pincode"
+                  inputMode="numeric"
+                  maxLength={6}
+                  value={values.pincode}
+                  placeholder="400001"
+                  onChange={(event) =>
+                    onChange({
+                      ...values,
+                      pincode: event.target.value.replace(/\D/g, "").slice(0, 6),
+                    })
+                  }
+                />
+                {errors.pincode ? (
+                  <p className="text-sm text-destructive">{errors.pincode}</p>
+                ) : null}
+              </div>
+
+              
+
+              <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <Label htmlFor="doctor-phone">
                     Phone <span className="text-destructive">*</span>

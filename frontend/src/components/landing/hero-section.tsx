@@ -243,7 +243,9 @@ function SplitDualSlide({ slide, priority }: { slide: StorefrontHeroSlide; prior
 
 function MultiImageSlide({ slide }: { slide: StorefrontHeroSlide }) {
   const images = slide.gridImages;
-  const lastRowStart = images.length - (images.length % 2 === 0 ? 2 : 1);
+  const cols = 3;
+  const remainder = images.length % cols;
+  const lastRowStart = images.length - (remainder === 0 ? cols : remainder);
 
   return (
     <div
@@ -322,12 +324,12 @@ function MultiImageSlide({ slide }: { slide: StorefrontHeroSlide }) {
         </div>
 
         <div
-          className="grid shrink-0 grid-cols-2 overflow-hidden rounded-[3px] border border-white/40"
+          className="grid shrink-0 grid-cols-3 overflow-hidden rounded-[3px] border border-white/40"
           role="list"
           aria-label="Associate brands"
         >
           {images.map((image, index) => {
-            const isLeftCol = index % 2 === 0;
+            const isNotRightCol = (index + 1) % cols !== 0;
             const isNotLastRow = index < lastRowStart;
 
             return (
@@ -336,7 +338,7 @@ function MultiImageSlide({ slide }: { slide: StorefrontHeroSlide }) {
                 role="listitem"
                 className={[
                   "relative h-[150px] w-[150px] overflow-hidden sm:h-[190px] sm:w-[190px] lg:h-[220px] lg:w-[220px]",
-                  isLeftCol ? "border-r border-white/40" : "",
+                  isNotRightCol ? "border-r border-white/40" : "",
                   isNotLastRow ? "border-b border-white/40" : "",
                 ]
                   .filter(Boolean)

@@ -7,6 +7,14 @@ import { DoctorProfileTable } from "@/components/doctors/doctor-profile-table";
 import { AdminAppShell } from "@/components/layout/admin-app-shell";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { showError, showSuccess } from "@/lib/toast";
 import {
   extractDoctorPrefixAndName,
@@ -37,6 +45,7 @@ function createEmptyFormValues(): DoctorProfileFormValues {
     experienceYears: "",
     state: "",
     city: "",
+    pincode: "",
     phone: "",
     phones: [""],
     email: "",
@@ -71,6 +80,7 @@ function dtoToFormValues(doctor: DoctorProfileDto): DoctorProfileFormValues {
     experienceYears: String(doctor.experienceYears ?? ""),
     state: doctor.state ?? "",
     city: doctor.city ?? "",
+    pincode: doctor.pincode ?? "",
     phone: phoneDigits(doctor.phone ?? ""),
     phones:
       Array.isArray(doctor.phones) && doctor.phones.length > 0
@@ -103,6 +113,7 @@ export function DoctorProfilePage({ siteCode }: { siteCode: SiteCode }) {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [formKey, setFormKey] = useState(0);
   const [pendingDelete, setPendingDelete] = useState<DoctorProfileDto | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -180,6 +191,7 @@ export function DoctorProfilePage({ siteCode }: { siteCode: SiteCode }) {
   };
 
   const handleDelete = async (doctor: DoctorProfileDto) => {
+    setIsDeleting(true);
     try {
       await deleteDoctorProfile(siteCode, doctor.id);
       showSuccess("Doctor profile deleted");
@@ -192,6 +204,8 @@ export function DoctorProfilePage({ siteCode }: { siteCode: SiteCode }) {
       showError(
         error instanceof ApiError ? error.message : "Failed to delete doctor profile",
       );
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -258,34 +272,41 @@ export function DoctorProfilePage({ siteCode }: { siteCode: SiteCode }) {
           </Alert>
         ) : null}
 
-        {pendingDelete ? (
-          <Alert>
-            <AlertTitle>Delete doctor profile?</AlertTitle>
-            <AlertDescription className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <span>
-                Delete {pendingDelete.name}? This cannot be undone.
-              </span>
-              <div className="flex gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setPendingDelete(null)}
-                >
-                  Cancel
-                </Button>
-                <Button
-                  type="button"
-                  variant="destructive"
-                  size="sm"
-                  onClick={() => void handleDelete(pendingDelete)}
-                >
-                  Delete
-                </Button>
-              </div>
-            </AlertDescription>
-          </Alert>
-        ) : null}
+        <Dialog
+          open={Boolean(pendingDelete)}
+          onOpenChange={(open) => {
+            if (!open && !isDeleting) setPendingDelete(null);
+          }}
+        >
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Delete doctor profile?</DialogTitle>
+              <DialogDescription>
+                Delete {pendingDelete?.name}? This cannot be undone.
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={isDeleting}
+                onClick={() => setPendingDelete(null)}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="button"
+                variant="destructive"
+                disabled={isDeleting}
+                onClick={() => {
+                  if (pendingDelete) void handleDelete(pendingDelete);
+                }}
+              >
+                {isDeleting ? "Deleting…" : "Delete"}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
 
         <div className="space-y-8">
           <DoctorProfileForm
