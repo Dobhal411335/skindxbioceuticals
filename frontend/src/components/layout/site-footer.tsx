@@ -249,14 +249,10 @@ export function SiteFooter() {
           </p>
         </div>
 
-        <div className="mx-auto w-full max-w-md text-center lg:max-w-none">
+        <div className="mx-auto my-auto w-full max-w-md text-center lg:max-w-none">
           <h2 className="text-base font-semibold text-foreground">
             Subscribe Our Newsletter
           </h2>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            Product updates and store news. Consent required before any live
-            signup.
-          </p>
           <form
             className="mt-5"
             onSubmit={handleSubscribe}

@@ -39,8 +39,14 @@ export const customerReviewIdParamSchema = z.object({
   reviewId: z.string().uuid(),
 });
 
+export const combinedTestimonialsQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(50).default(9),
+});
+
 export type CustomerReviewBody = z.infer<typeof customerReviewBodySchema>;
 export type CustomerReviewPatchBody = z.infer<typeof customerReviewPatchSchema>;
+export type CombinedTestimonialsQuery = z.infer<typeof combinedTestimonialsQuerySchema>;
 
 export function normalizeCustomerReviewInput(raw: unknown): unknown {
   if (!raw || typeof raw !== 'object') {

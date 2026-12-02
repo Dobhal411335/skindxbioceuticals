@@ -42,3 +42,31 @@ export type CustomerReviewWrite = {
   active: boolean;
   order: number;
 };
+
+export type CombinedTestimonialSource =
+  | 'customer_review'
+  | 'product_editorial_review'
+  | 'product_review';
+
+export type CombinedTestimonialDto = {
+  id: string;
+  source: CombinedTestimonialSource;
+  customerName: string;
+  designation: string;
+  title: string | null;
+  description: string;
+  isHtml: boolean;
+  rating: number;
+  imageUrl: string | null;
+  productName: string | null;
+  productSlug: string | null;
+  createdAt: string;
+};
+
+export type PaginatedCombinedTestimonialsDto = {
+  items: CombinedTestimonialDto[];
+  page: number;
+  limit: number;
+  total: number;
+  hasMore: boolean;
+};

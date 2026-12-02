@@ -87,6 +87,7 @@ export const API_ENDPOINTS = {
   },
   CUSTOMER_REVIEWS: {
     PUBLIC: (siteCode: string) => `/sites/${siteCode}/customer-reviews`,
+    PUBLIC_ALL: (siteCode: string) => `/sites/${siteCode}/customer-reviews/all`,
   },
   FAQ: {
     PUBLIC: (siteCode: string) => `/sites/${siteCode}/faq`,

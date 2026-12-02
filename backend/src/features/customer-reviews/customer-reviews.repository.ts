@@ -48,6 +48,38 @@ export class CustomerReviewsRepository {
     return rows.map(mapReview);
   }
 
+  async listAllActiveReviewsForSite(siteId: string) {
+    const [customerReviews, productEditorialReviews, productReviews] = await Promise.all([
+      prisma.customerReview.findMany({
+        where: { siteId, active: true },
+        orderBy: [{ order: 'asc' }, { createdAt: 'desc' }],
+      }),
+      prisma.productEditorialReview.findMany({
+        where: {
+          active: true,
+          product: { siteId, status: 'ACTIVE' },
+        },
+        include: {
+          product: { select: { name: true, slug: true } },
+        },
+        orderBy: [{ sortOrder: 'asc' }, { createdAt: 'desc' }],
+      }),
+      prisma.review.findMany({
+        where: {
+          isApproved: true,
+          product: { siteId, status: 'ACTIVE' },
+        },
+        include: {
+          product: { select: { name: true, slug: true } },
+          user: { select: { firstName: true, lastName: true, imageUrl: true } },
+        },
+        orderBy: { createdAt: 'desc' },
+      }),
+    ]);
+
+    return { customerReviews, productEditorialReviews, productReviews };
+  }
+
   async findByIdForSite(siteId: string, reviewId: string): Promise<CustomerReviewRecord | null> {
     const row = await prisma.customerReview.findFirst({
       where: { id: reviewId, siteId },

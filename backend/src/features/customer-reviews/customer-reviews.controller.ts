@@ -48,6 +48,26 @@ export class CustomerReviewsController {
     sendSuccess(res, data, 'Customer reviews');
   };
 
+  /** Public paginated read — active customer testimonials + product reviews. */
+  listAllPublic = async (req: Request, res: Response): Promise<void> => {
+    const siteCode = normalizeSiteCode(req.params.siteCode);
+    const site = await prisma.site.findFirst({
+      where: { code: siteCode, isActive: true },
+    });
+    if (!site) {
+      throw new NotFoundError('Site not found');
+    }
+
+    const page = Number(req.query.page) || 1;
+    const limit = Number(req.query.limit) || 9;
+    const data = await this.service.listCombinedForSite({
+      siteId: site.id,
+      page: Math.max(1, page),
+      limit: Math.min(50, Math.max(1, limit)),
+    });
+    sendSuccess(res, data, 'All customer and product reviews');
+  };
+
   create = async (req: Request, res: Response): Promise<void> => {
     if (!req.user || !req.site) {
       throw new UnauthorizedError();

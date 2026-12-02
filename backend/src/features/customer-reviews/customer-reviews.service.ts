@@ -11,9 +11,11 @@ import type {
   CustomerReviewPatchBody,
 } from './customer-reviews.validation';
 import type {
+  CombinedTestimonialDto,
   CustomerReviewDto,
   CustomerReviewRecord,
   CustomerReviewWrite,
+  PaginatedCombinedTestimonialsDto,
   SiteCodeDto,
 } from './customer-reviews.types';
 
@@ -68,6 +70,88 @@ export class CustomerReviewsService {
   async listActiveForSite(siteId: string, siteCode: SiteCode): Promise<CustomerReviewDto[]> {
     const rows = await this.repository.listActiveBySiteId(siteId);
     return rows.map((row) => toCustomerReviewDto(row, siteCode));
+  }
+
+  async listCombinedForSite(input: {
+    siteId: string;
+    page: number;
+    limit: number;
+  }): Promise<PaginatedCombinedTestimonialsDto> {
+    const { customerReviews, productEditorialReviews, productReviews } =
+      await this.repository.listAllActiveReviewsForSite(input.siteId);
+
+    const combined: CombinedTestimonialDto[] = [
+      ...customerReviews
+        .filter((r) => r.customerName && r.description && r.rating >= 1 && r.rating <= 5)
+        .map((r) => ({
+          id: `cr:${r.id}`,
+          source: 'customer_review' as const,
+          customerName: r.customerName,
+          designation: r.designation,
+          title: null,
+          description: r.description,
+          isHtml: false,
+          rating: r.rating,
+          imageUrl: r.imageUrl ? preferHttpsUrl(r.imageUrl) : null,
+          productName: null,
+          productSlug: null,
+          createdAt: r.createdAt.toISOString(),
+        })),
+      ...productEditorialReviews
+        .filter((r) => r.createdByName && r.body && r.rating >= 1 && r.rating <= 5)
+        .map((r) => ({
+          id: `per:${r.id}`,
+          source: 'product_editorial_review' as const,
+          customerName: r.createdByName,
+          designation: 'Verified customer',
+          title: r.title || null,
+          description: r.body,
+          isHtml: true,
+          rating: r.rating,
+          imageUrl: r.imageUrl ? preferHttpsUrl(r.imageUrl) : null,
+          productName: r.product.name,
+          productSlug: r.product.slug,
+          createdAt: r.createdAt.toISOString(),
+        })),
+      ...productReviews
+        .filter((r) => (r.body || r.title) && r.rating >= 1 && r.rating <= 5)
+        .map((r) => {
+          const fullName = [r.user.firstName, r.user.lastName]
+            .filter(Boolean)
+            .join(' ')
+            .trim();
+          return {
+            id: `pr:${r.id}`,
+            source: 'product_review' as const,
+            customerName: fullName || 'Verified Customer',
+            designation: 'Verified buyer',
+            title: r.title || null,
+            description: r.body || r.title || '',
+            isHtml: false,
+            rating: r.rating,
+            imageUrl: r.user.imageUrl ? preferHttpsUrl(r.user.imageUrl) : null,
+            productName: r.product.name,
+            productSlug: r.product.slug,
+            createdAt: r.createdAt.toISOString(),
+          };
+        }),
+    ];
+
+    combined.sort(
+      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+    );
+
+    const total = combined.length;
+    const offset = (input.page - 1) * input.limit;
+    const items = combined.slice(offset, offset + input.limit);
+
+    return {
+      items,
+      page: input.page,
+      limit: input.limit,
+      total,
+      hasMore: offset + items.length < total,
+    };
   }
 
   async createForSite(input: {
