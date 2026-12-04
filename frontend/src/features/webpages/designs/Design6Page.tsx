@@ -98,7 +98,7 @@ export function Design6Page({ data }: { data: StorefrontWebpage }) {
       {/* Leadership Section */}
       {leaders.length > 0 && (
         <section className="w-full bg-white py-12 lg:py-16">
-          <div className="mx-auto max-w-7xl space-y-16 px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-8xl space-y-16 px-4 sm:px-6 lg:px-25">
             {leaders.map((leader, idx) => {
               const imageOnLeft = idx % 2 === 1;
               const highlights = (leader.highlights || []).filter(isFilledText);
@@ -109,13 +109,14 @@ export function Design6Page({ data }: { data: StorefrontWebpage }) {
 
               return (
                 <div key={idx} className="relative">
-                <div className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12">
+                <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
                   {/* Leader Content + Overlapping Blockquote */}
                   <div
-                    className={`flex flex-col justify-between gap-6 lg:col-span-7 ${
+                    className={`flex flex-col gap-6 lg:col-span-7 ${
                       imageOnLeft ? "lg:order-2" : "lg:order-1"
                     }`}
                   >
+                    {/* Row 1: Header info + Highlights */}
                     <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-[1.25fr_auto]">
                       <div>
                         {isFilledText(leader.miniHeading) && (
@@ -176,13 +177,6 @@ export function Design6Page({ data }: { data: StorefrontWebpage }) {
                             )}
                           </div>
                         )}
-
-                        {isFilledText(leader.description) && (
-                          <HtmlBlock
-                            html={leader.description}
-                            className="mt-4 text-sm leading-relaxed text-[#374151] [&_p+p]:mt-3"
-                          />
-                        )}
                       </div>
 
                       {highlights.length > 0 && (
@@ -199,12 +193,18 @@ export function Design6Page({ data }: { data: StorefrontWebpage }) {
                       )}
                     </div>
 
+                    {/* Row 2: Full-width Description */}
+                    {isFilledText(leader.description) && (
+                      <HtmlBlock
+                        html={leader.description}
+                        className="w-full text-sm text-justify leading-relaxed text-[#374151] [&_p+p]:mt-3"
+                      />
+                    )}
+
                     {/* Overlapping Blockquote & Clients Reviews Card */}
                     {hasQuoteOrReviews && (
                       <div
-                        className={`relative z-20 rounded-2xl border border-white/80 bg-[#e8e8f4] p-5 shadow-sm sm:p-6 lg:mb-4 ${
-                          imageOnLeft ? "lg:-ml-[34%]" : "lg:-mr-[34%]"
-                        }`}
+                        className={`relative z-20 rounded-2xl border border-white/80 bg-[#e8e8f4] p-5 shadow-sm sm:p-6 lg:mb-4 `}
                       >
                         <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-[1fr_auto_auto]">
                           <div>
@@ -269,9 +269,9 @@ export function Design6Page({ data }: { data: StorefrontWebpage }) {
                     )}
                   </div>
 
-                  {/* Leader Image */}
+                  {/* Leader Image (sticky until section bottom) */}
                   <div
-                    className={`lg:col-span-5 ${
+                    className={`lg:col-span-5 lg:self-start lg:sticky lg:top-24 ${
                       imageOnLeft ? "lg:order-1" : "lg:order-2"
                     }`}
                   >
