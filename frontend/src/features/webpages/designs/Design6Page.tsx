@@ -1,13 +1,73 @@
 "use client";
 
-import { Mail, Phone } from "lucide-react";
+import { ChevronDown, Mail, Phone } from "lucide-react";
 import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
 import {
   HtmlBlock,
   WebpageHero,
   isFilledText,
 } from "@/features/webpages/webpage-shared";
 import type { StorefrontWebpage } from "@/features/webpages/webpage.types";
+
+function LeaderDescription({ html }: { html: string }) {
+  const [expanded, setExpanded] = useState(false);
+  const [canExpand, setCanExpand] = useState(false);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const checkOverflow = () => {
+      if (!expanded) {
+        setCanExpand(el.scrollHeight > el.clientHeight + 2);
+      }
+    };
+
+    checkOverflow();
+    window.addEventListener("resize", checkOverflow);
+    return () => window.removeEventListener("resize", checkOverflow);
+  }, [expanded, html]);
+
+  return (
+    <div className="w-full">
+      <div
+        ref={containerRef}
+        className={`relative overflow-hidden transition-[max-height] duration-300 ease-in-out lg:max-h-none ${
+          expanded ? "max-h-[2000px]" : "max-h-[5.75rem]"
+        }`}
+      >
+        <HtmlBlock
+          html={html}
+          className="w-full text-sm text-justify leading-relaxed text-[#374151] [&_p+p]:mt-3"
+        />
+        {!expanded && canExpand && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-7 bg-gradient-to-t from-white to-transparent lg:hidden"
+          />
+        )}
+      </div>
+      {(canExpand || expanded) && (
+        <button
+          type="button"
+          onClick={() => setExpanded((prev) => !prev)}
+          className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-[#c7923e] hover:underline lg:hidden"
+          aria-expanded={expanded}
+        >
+          <span>{expanded ? "Read less" : "Read more"}</span>
+          <ChevronDown
+            className={`size-3.5 transition-transform duration-300 ${
+              expanded ? "rotate-180" : ""
+            }`}
+            aria-hidden="true"
+          />
+        </button>
+      )}
+    </div>
+  );
+}
 
 function formatReviewCount(raw?: string): string {
   const digits = String(raw || "").replace(/\D/g, "");
@@ -112,7 +172,7 @@ export function Design6Page({ data }: { data: StorefrontWebpage }) {
                 <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
                   {/* Leader Content + Overlapping Blockquote */}
                   <div
-                    className={`flex flex-col gap-6 lg:col-span-7 ${
+                    className={`order-2 flex flex-col gap-6 lg:col-span-7 ${
                       imageOnLeft ? "lg:order-2" : "lg:order-1"
                     }`}
                   >
@@ -195,10 +255,7 @@ export function Design6Page({ data }: { data: StorefrontWebpage }) {
 
                     {/* Row 2: Full-width Description */}
                     {isFilledText(leader.description) && (
-                      <HtmlBlock
-                        html={leader.description}
-                        className="w-full text-sm text-justify leading-relaxed text-[#374151] [&_p+p]:mt-3"
-                      />
+                      <LeaderDescription html={leader.description} />
                     )}
 
                     {/* Overlapping Blockquote & Clients Reviews Card */}
@@ -269,9 +326,9 @@ export function Design6Page({ data }: { data: StorefrontWebpage }) {
                     )}
                   </div>
 
-                  {/* Leader Image (sticky until section bottom) */}
+                  {/* Leader Image (first on mobile, sticky until section bottom on desktop) */}
                   <div
-                    className={`lg:col-span-5 lg:self-start lg:sticky lg:top-24 ${
+                    className={`order-1 lg:col-span-5 lg:self-start lg:sticky lg:top-24 ${
                       imageOnLeft ? "lg:order-1" : "lg:order-2"
                     }`}
                   >
