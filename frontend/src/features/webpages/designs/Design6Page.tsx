@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, Mail, Phone } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Mail, Phone } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -439,12 +439,12 @@ export function Design6Page({ data }: { data: StorefrontWebpage }) {
                       {/* Bottom gradient + Name, Designation & View Profile Button */}
                       <div className="absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-[#07292e] via-[#07292e]/85 to-transparent px-5 pb-6 pt-16 text-center">
                         {isFilledText(displayName) && (
-                          <h3 className="text-lg font-bold text-white">
+                          <h3 className="text-2xl font-bold text-white">
                             {displayName}
                           </h3>
                         )}
                         {isFilledText(displayDesignation) && (
-                          <p className="mt-1 text-sm text-white/85">
+                          <p className="mt-1 text-md text-white/85">
                             {displayDesignation}
                           </p>
                         )}
@@ -454,6 +454,7 @@ export function Design6Page({ data }: { data: StorefrontWebpage }) {
                           className="mt-4 inline-flex items-center justify-center rounded-full border border-[#d6b36a] bg-[#0d2f36]/90 px-5 py-2 text-xs font-semibold tracking-wide text-white uppercase shadow-sm transition-all duration-200 hover:bg-[#c7923e] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c7923e]"
                         >
                           View Profile
+                          <ArrowUpRight/>
                         </button>
                       </div>
                     </div>
