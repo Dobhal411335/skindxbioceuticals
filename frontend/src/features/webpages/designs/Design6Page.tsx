@@ -4,6 +4,11 @@ import { ChevronDown, Mail, Phone } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import {
+  Dialog,
+  DialogContent,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
   HtmlBlock,
   WebpageHero,
   isFilledText,
@@ -138,10 +143,21 @@ export function Design6Page({ data }: { data: StorefrontWebpage }) {
       Boolean(leader.image?.url),
   );
 
+  const [selectedTeamMember, setSelectedTeamMember] = useState<
+    StorefrontWebpage["teamCards"][number] | null
+  >(null);
+
   const teamMembers = (data.teamCards || []).filter(
     (card) =>
       isFilledText(card.name) ||
+      isFilledText(card.mainHeading) ||
+      isFilledText(card.miniHeading) ||
       isFilledText(card.designation) ||
+      isFilledText(card.designationValue) ||
+      isFilledText(card.description) ||
+      isFilledText(card.blockquote) ||
+      isFilledText(card.email) ||
+      isFilledText(card.phone) ||
       Boolean(card.image?.url),
   );
 
@@ -388,53 +404,251 @@ export function Design6Page({ data }: { data: StorefrontWebpage }) {
           )}
 
           {teamMembers.length > 0 && (
-            <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {teamMembers.map((card, idx) => (
-                <article
-                  key={idx}
-                  className="group relative overflow-hidden rounded-2xl border border-[#c7923e]/70 bg-[#0a363c] shadow-md transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl"
-                >
-                  <div className="relative aspect-[3/3.6] overflow-hidden">
-                    {card.image?.url ? (
-                      <Image
-                        src={card.image.url}
-                        alt={card.name || "Team member"}
-                        fill
-                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                        className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
+            <div className="mt-10 grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3">
+              {teamMembers.map((card, idx) => {
+                const displayName = card.name || card.mainHeading || "";
+                const displayDesignation =
+                  card.designation || card.designationValue || "";
+
+                return (
+                  <article
+                    key={idx}
+                    className="group relative overflow-hidden rounded-2xl border border-[#c7923e]/70 bg-[#0a363c] shadow-md transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl"
+                  >
+                    <div className="relative aspect-[3/3.8] overflow-hidden">
+                      {card.image?.url ? (
+                        <Image
+                          src={card.image.url}
+                          alt={displayName || "Team member"}
+                          fill
+                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                          className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                        />
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center bg-[#0a363c] text-sm text-white/50">
+                          No Image
+                        </div>
+                      )}
+
+                      {/* Thin white border inside and on top of image */}
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-3 z-10 rounded-xl border border-white/60 transition-colors duration-300 group-hover:border-white"
                       />
-                    ) : (
-                      <div className="flex h-full w-full items-center justify-center bg-[#0a363c] text-sm text-white/50">
-                        No Image
+
+                      {/* Bottom gradient + Name, Designation & View Profile Button */}
+                      <div className="absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-[#07292e] via-[#07292e]/85 to-transparent px-5 pb-6 pt-16 text-center">
+                        {isFilledText(displayName) && (
+                          <h3 className="text-lg font-bold text-white">
+                            {displayName}
+                          </h3>
+                        )}
+                        {isFilledText(displayDesignation) && (
+                          <p className="mt-1 text-sm text-white/85">
+                            {displayDesignation}
+                          </p>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => setSelectedTeamMember(card)}
+                          className="mt-4 inline-flex items-center justify-center rounded-full border border-[#d6b36a] bg-[#0d2f36]/90 px-5 py-2 text-xs font-semibold tracking-wide text-white uppercase shadow-sm transition-all duration-200 hover:bg-[#c7923e] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c7923e]"
+                        >
+                          View Profile
+                        </button>
                       </div>
-                    )}
-
-                    {/* Thin white border inside and on top of image */}
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-2.5 z-10 rounded-xl border border-white/60 transition-colors duration-300 group-hover:border-white"
-                    />
-
-                    {/* Bottom gradient + Name & Designation */}
-                    <div className="absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-[#07292e] via-[#07292e]/75 to-transparent px-4 pb-5 pt-14 text-center">
-                      {isFilledText(card.name) && (
-                        <h3 className="text-base font-bold text-white">
-                          {card.name}
-                        </h3>
-                      )}
-                      {isFilledText(card.designation) && (
-                        <p className="mt-0.5 text-xs text-white/85">
-                          {card.designation}
-                        </p>
-                      )}
                     </div>
-                  </div>
-                </article>
-              ))}
+                  </article>
+                );
+              })}
             </div>
           )}
         </section>
       )}
+
+      {/* Team Member Profile Modal */}
+      <Dialog
+        open={Boolean(selectedTeamMember)}
+        onOpenChange={(open) => {
+          if (!open) setSelectedTeamMember(null);
+        }}
+      >
+        <DialogContent className="max-h-[90vh] w-[calc(100%-1.5rem)] max-w-5xl overflow-y-auto rounded-2xl border border-[#e5cfa0]/60 bg-white p-6 shadow-2xl duration-300 sm:max-w-5xl sm:p-8 lg:p-10 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95">
+          {selectedTeamMember && (() => {
+            const member = selectedTeamMember;
+            const profileTitle = member.mainHeading || member.name || "Team Profile";
+            const profileDesignation =
+              member.designationValue || member.designation || "";
+            const profileHighlights = (member.highlights || []).filter(isFilledText);
+            const googleCount = formatReviewCount(member.googleReviews);
+            const trustpilotCount = formatReviewCount(member.trustpilotReviews);
+            const hasReviews = Boolean(googleCount || trustpilotCount);
+            const hasQuoteOrReviews = isFilledText(member.blockquote) || hasReviews;
+
+            return (
+              <div className="space-y-8">
+                <DialogTitle className="sr-only">{profileTitle}</DialogTitle>
+
+                <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+                  {/* Left: Section-by-section Profile Details */}
+                  <div className="flex flex-col gap-6 lg:col-span-12">
+                    {/* Section 1: Header info + Highlights */}
+                    <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-[1.25fr_auto]">
+                      <div>
+                        {isFilledText(member.miniHeading) && (
+                          <div className="flex items-center gap-3">
+                            <p className="text-base font-semibold text-[#c7923e]">
+                              {member.miniHeading}
+                            </p>
+                            <span
+                              className="h-px w-20 bg-[#c7923e]/60"
+                              aria-hidden="true"
+                            />
+                          </div>
+                        )}
+
+                        {isFilledText(profileTitle) && (
+                          <h2 className="mt-1 text-2xl font-bold tracking-tight text-[#0d2f36] sm:text-3xl lg:text-4xl">
+                            {profileTitle}
+                          </h2>
+                        )}
+
+                        {isFilledText(profileDesignation) && (
+                          <p className="mt-2 text-[15px] font-semibold text-[#172d35]">
+                            {isFilledText(member.designationLabel)
+                              ? `${member.designationLabel} : `
+                              : ""}
+                            <span className="font-medium">
+                              {profileDesignation}
+                            </span>
+                          </p>
+                        )}
+
+                        {(isFilledText(member.email) || isFilledText(member.phone)) && (
+                          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-medium text-[#c7923e]">
+                            {isFilledText(member.email) && (
+                              <a
+                                href={`mailto:${member.email.trim()}`}
+                                className="inline-flex items-center gap-2 hover:underline"
+                              >
+                                <Mail className="size-4 text-[#172d35]" />
+                                <span>{member.email}</span>
+                              </a>
+                            )}
+                            {isFilledText(member.email) &&
+                              isFilledText(member.phone) && (
+                                <span
+                                  className="hidden h-4 w-px bg-[#c7923e]/50 sm:inline-block"
+                                  aria-hidden="true"
+                                />
+                              )}
+                            {isFilledText(member.phone) && (
+                              <a
+                                href={`tel:${member.phone.replace(/[^0-9+]/g, "")}`}
+                                className="inline-flex items-center gap-2 hover:underline"
+                              >
+                                <Phone className="size-4 text-[#172d35]" />
+                                <span>{member.phone}</span>
+                              </a>
+                            )}
+                          </div>
+                        )}
+                      </div>
+
+                      {profileHighlights.length > 0 && (
+                        <div className="flex flex-col gap-2.5 md:pt-6">
+                          {profileHighlights.map((tag, hIdx) => (
+                            <span
+                              key={hIdx}
+                              className="inline-flex items-center justify-center rounded-md border border-[#d6b36a] bg-white/85 px-4 py-2 text-center text-xs font-medium text-[#172d35] shadow-2xs"
+                            >
+                              {tag}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Section 2: Full Description (no Read more button) */}
+                    {isFilledText(member.description) && (
+                      <div className="border-t border-border/60 pt-5">
+                        <HtmlBlock
+                          html={member.description}
+                          className="w-full text-sm text-justify leading-relaxed text-[#374151] [&_p+p]:mt-3"
+                        />
+                      </div>
+                    )}
+
+                    {/* Section 3: Blockquote & Clients Reviews */}
+                    {hasQuoteOrReviews && (
+                      <div className="rounded-2xl border border-white/80 bg-[#e8e8f4] p-5 shadow-sm sm:p-6">
+                        <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-[1fr_auto_auto]">
+                          <div>
+                            {isFilledText(member.blockquote) && (
+                              <>
+                                <span
+                                  className="block font-serif text-5xl leading-none text-[#c7923e]"
+                                  aria-hidden="true"
+                                >
+                                  &ldquo;
+                                </span>
+                                <HtmlBlock
+                                  html={member.blockquote}
+                                  className="text-base font-medium leading-relaxed text-[#172d35] sm:text-lg [&_p+p]:mt-2"
+                                />
+                              </>
+                            )}
+                          </div>
+
+                          {isFilledText(member.blockquote) && hasReviews && (
+                            <div
+                              className="hidden h-28 w-px bg-[#d6b36a]/60 md:block"
+                              aria-hidden="true"
+                            />
+                          )}
+
+                          {hasReviews && (
+                            <div className="flex min-w-[200px] flex-col gap-2.5">
+                              <p className="text-center text-xs font-bold uppercase tracking-wider text-[#172d35]">
+                                CLIENTS REVIEWS
+                              </p>
+                              {googleCount && (
+                                <div className="rounded-xl border border-[#e5cfa0] bg-[#fdfaf3] px-4 py-2.5 text-center shadow-2xs">
+                                  <div className="flex items-center justify-center gap-2">
+                                    <GoogleGIcon className="size-5" />
+                                    <span className="text-xl font-bold text-[#172d35]">
+                                      {googleCount}
+                                    </span>
+                                  </div>
+                                  <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#4b5563]">
+                                    GOOGLE REVIEWS
+                                  </p>
+                                </div>
+                              )}
+                              {trustpilotCount && (
+                                <div className="rounded-xl border border-[#e5cfa0] bg-[#fdfaf3] px-4 py-2.5 text-center shadow-2xs">
+                                  <div className="flex items-center justify-center gap-2">
+                                    <TrustpilotStarIcon className="size-5" />
+                                    <span className="text-xl font-bold text-[#172d35]">
+                                      {trustpilotCount}
+                                    </span>
+                                  </div>
+                                  <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#4b5563]">
+                                    TRUSTPILOT REVIEWS
+                                  </p>
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

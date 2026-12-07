@@ -44,6 +44,16 @@ export const createEmptyTeamCard = (): WebpageTeamCard => ({
   image: emptyImage(),
   name: "",
   designation: "",
+  miniHeading: "",
+  mainHeading: "",
+  designationLabel: "Designation",
+  designationValue: "",
+  email: "",
+  description: "",
+  highlights: [""],
+  blockquote: "",
+  googleReviews: "",
+  trustpilotReviews: "",
   qualification: "",
   specialization: "",
   phone: "",
@@ -188,10 +198,29 @@ function normalizeTeamCards(value: unknown): WebpageTeamCard[] {
   if (!Array.isArray(value) || value.length === 0) return [createEmptyTeamCard()];
   return value.map((card) => {
     const row = (card ?? {}) as Record<string, unknown>;
+    const highlights = Array.isArray(row.highlights) && row.highlights.length > 0
+      ? row.highlights.map((h) => (typeof h === "string" ? h : ""))
+      : [""];
     return {
       image: asImage(row.image),
       name: typeof row.name === "string" ? row.name : "",
       designation: typeof row.designation === "string" ? row.designation : "",
+      miniHeading: typeof row.miniHeading === "string" ? row.miniHeading : "",
+      mainHeading: typeof row.mainHeading === "string" ? row.mainHeading : "",
+      designationLabel:
+        typeof row.designationLabel === "string" && row.designationLabel.trim()
+          ? row.designationLabel
+          : "Designation",
+      designationValue:
+        typeof row.designationValue === "string" ? row.designationValue : "",
+      email: typeof row.email === "string" ? row.email : "",
+      description: typeof row.description === "string" ? row.description : "",
+      highlights,
+      blockquote: typeof row.blockquote === "string" ? row.blockquote : "",
+      googleReviews:
+        typeof row.googleReviews === "string" ? row.googleReviews : "",
+      trustpilotReviews:
+        typeof row.trustpilotReviews === "string" ? row.trustpilotReviews : "",
       qualification:
         typeof row.qualification === "string" ? row.qualification : "",
       specialization:
@@ -650,7 +679,10 @@ export function buildContentPayload(
     })),
     design6TeamMiniHeading: values.design6TeamMiniHeading ?? "",
     design6TeamMainHeading: values.design6TeamMainHeading ?? "",
-    teamCards: values.teamCards,
+    teamCards: values.teamCards.map((card) => ({
+      ...card,
+      image: normalizeImageForPayload(card.image),
+    })),
     design7Chip: values.design7Chip ?? "",
     design7ExploreLink: values.design7ExploreLink ?? "",
     design7MainHeading: values.design7MainHeading ?? "",

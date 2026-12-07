@@ -158,6 +158,9 @@ function sanitizeTeamCards(cards: unknown): unknown {
       c.image && typeof c.image === 'object'
         ? (c.image as Record<string, unknown>)
         : {};
+    const highlights = Array.isArray(c.highlights)
+      ? c.highlights.map((item) => String(item || '').trim()).filter(Boolean)
+      : [];
     return {
       image: {
         url: String(image.url || ''),
@@ -165,6 +168,16 @@ function sanitizeTeamCards(cards: unknown): unknown {
       },
       name: String(c.name || '').trim(),
       designation: String(c.designation || '').trim(),
+      miniHeading: String(c.miniHeading || '').trim(),
+      mainHeading: String(c.mainHeading || '').trim(),
+      designationLabel: String(c.designationLabel || '').trim(),
+      designationValue: String(c.designationValue || '').trim(),
+      email: String(c.email || '').trim(),
+      description: String(c.description || ''),
+      highlights,
+      blockquote: String(c.blockquote || ''),
+      googleReviews: String(c.googleReviews ?? '').replace(/\D/g, ''),
+      trustpilotReviews: String(c.trustpilotReviews ?? '').replace(/\D/g, ''),
       qualification: String(c.qualification || '').trim(),
       specialization: String(c.specialization || '').trim(),
       phone: String(c.phone || '').trim(),

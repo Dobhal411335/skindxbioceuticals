@@ -121,6 +121,16 @@ export type StorefrontWebpage = {
     image?: WebpageImageAsset | null;
     name?: string;
     designation?: string;
+    miniHeading?: string;
+    mainHeading?: string;
+    designationLabel?: string;
+    designationValue?: string;
+    email?: string;
+    description?: string;
+    highlights?: string[];
+    blockquote?: string;
+    googleReviews?: string;
+    trustpilotReviews?: string;
     qualification?: string;
     specialization?: string;
     phone?: string;

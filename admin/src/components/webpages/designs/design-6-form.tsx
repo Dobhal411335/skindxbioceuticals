@@ -356,75 +356,231 @@ export function Design6Form({
 
         <div className="space-y-4 pt-2">
           <Label>Other team members</Label>
-          {values.teamCards.map((card, index) => (
-            <div
-              key={index}
-              className="space-y-4 rounded-xl border border-border bg-muted/10 p-4"
-            >
-              <div className="flex items-center justify-between border-b border-border/60 pb-2">
-                <span className="text-xs font-bold tracking-widest text-muted-foreground uppercase">
-                  Member #{index + 1}
-                </span>
-                <Button
-                  type="button"
-                  size="icon"
-                  variant="outline"
-                  className="border-rose-200 text-rose-600"
-                  onClick={() =>
-                    patch(
-                      "teamCards",
-                      values.teamCards.filter((_, i) => i !== index),
-                    )
-                  }
-                >
-                  <Trash2 className="size-3.5" />
-                </Button>
-              </div>
-              <div className="grid gap-6 md:grid-cols-3">
-                <ImageAssetField
-                  siteCode={siteCode}
-                  webpageId={webpageId}
-                  inputId={`d6-team-${index}`}
-                  label="Team image"
-                  value={card.image || emptyImage()}
-                  onChange={(img) => {
-                    const next = [...values.teamCards];
-                    next[index] = { ...next[index], image: img };
-                    patch("teamCards", next);
-                  }}
-                />
-                <div className="grid gap-4 md:col-span-2 md:content-start">
-                  <div className="space-y-1.5">
-                    <Label>Name</Label>
+          {values.teamCards.map((card, index) => {
+            const updateTeamCard = (patchCard: Partial<typeof card>) => {
+              const next = [...values.teamCards];
+              next[index] = { ...next[index], ...patchCard };
+              patch("teamCards", next);
+            };
+            const highlights =
+              card.highlights && card.highlights.length > 0
+                ? card.highlights
+                : [""];
+
+            return (
+              <div
+                key={index}
+                className="space-y-4 rounded-xl border border-border bg-muted/10 p-4"
+              >
+                <div className="flex items-center justify-between border-b border-border/60 pb-2">
+                  <span className="text-xs font-bold tracking-widest text-muted-foreground uppercase">
+                    Member #{index + 1}
+                  </span>
+                  <Button
+                    type="button"
+                    size="icon"
+                    variant="outline"
+                    className="border-rose-200 text-rose-600"
+                    onClick={() =>
+                      patch(
+                        "teamCards",
+                        values.teamCards.filter((_, i) => i !== index),
+                      )
+                    }
+                  >
+                    <Trash2 className="size-3.5" />
+                  </Button>
+                </div>
+
+                <div className="grid gap-6 md:grid-cols-3">
+                  <ImageAssetField
+                    siteCode={siteCode}
+                    webpageId={webpageId}
+                    inputId={`d6-team-${index}`}
+                    label="Team card image"
+                    value={card.image || emptyImage()}
+                    onChange={(img) => updateTeamCard({ image: img })}
+                  />
+                  <div className="grid gap-4 md:col-span-2 md:content-start">
+                    <div className="space-y-1.5">
+                      <Label>Name</Label>
+                      <Input
+                        placeholder="Name Of Person"
+                        value={card.name}
+                        onChange={(e) => updateTeamCard({ name: e.target.value })}
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label>Card designation</Label>
+                      <Input
+                        placeholder="Managing Director (MD)"
+                        value={card.designation}
+                        onChange={(e) =>
+                          updateTeamCard({ designation: e.target.value })
+                        }
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid gap-4 md:grid-cols-2">
+                  <div className="space-y-2">
+                    <Label>Mini heading</Label>
                     <Input
-                      placeholder="Name Of Person"
-                      value={card.name}
-                      onChange={(e) => {
-                        const next = [...values.teamCards];
-                        next[index] = { ...next[index], name: e.target.value };
-                        patch("teamCards", next);
-                      }}
+                      placeholder="Our Team"
+                      value={card.miniHeading}
+                      onChange={(e) =>
+                        updateTeamCard({ miniHeading: e.target.value })
+                      }
                     />
                   </div>
-                  <div className="space-y-1.5">
-                    <Label>Designation</Label>
+                  <div className="space-y-2">
+                    <Label>Main heading (profile)</Label>
                     <Input
-                      placeholder="Managing Director (MD)"
-                      value={card.designation}
-                      onChange={(e) => {
-                        const next = [...values.teamCards];
-                        next[index] = {
-                          ...next[index],
-                          designation: e.target.value,
-                        };
-                        patch("teamCards", next);
-                      }}
+                      placeholder="Dr. Example"
+                      value={card.mainHeading}
+                      onChange={(e) =>
+                        updateTeamCard({ mainHeading: e.target.value })
+                      }
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Designation label</Label>
+                    <Input
+                      placeholder="Designation"
+                      value={card.designationLabel}
+                      onChange={(e) =>
+                        updateTeamCard({ designationLabel: e.target.value })
+                      }
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Designation value</Label>
+                    <Input
+                      placeholder="Head of Operations"
+                      value={card.designationValue}
+                      onChange={(e) =>
+                        updateTeamCard({ designationValue: e.target.value })
+                      }
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Email</Label>
+                    <Input
+                      type="email"
+                      placeholder="Email@domain.com"
+                      value={card.email}
+                      onChange={(e) => updateTeamCard({ email: e.target.value })}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Phone number</Label>
+                    <Input
+                      placeholder="+91 8273411335"
+                      value={card.phone}
+                      onChange={(e) => updateTeamCard({ phone: e.target.value })}
                     />
                   </div>
                 </div>
+
+                <RichHtmlField
+                  label="About description"
+                  value={card.description}
+                  onChange={(html) => updateTeamCard({ description: html })}
+                  onUploadImage={uploadInline}
+                />
+
+                <div className="space-y-2 rounded-lg border border-border/70 bg-background/60 p-3">
+                  <div className="flex items-center justify-between">
+                    <Label>Highlight section</Label>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() =>
+                        updateTeamCard({ highlights: [...highlights, ""] })
+                      }
+                    >
+                      <Plus className="mr-1 size-3.5" /> Add highlight
+                    </Button>
+                  </div>
+                  <div className="space-y-2">
+                    {highlights.map((highlight, hIdx) => (
+                      <div key={hIdx} className="flex items-center gap-2">
+                        <Input
+                          placeholder="Highlight Tag Line"
+                          value={highlight}
+                          onChange={(e) => {
+                            const nextHighlights = [...highlights];
+                            nextHighlights[hIdx] = e.target.value;
+                            updateTeamCard({ highlights: nextHighlights });
+                          }}
+                        />
+                        {highlights.length > 1 && (
+                          <Button
+                            type="button"
+                            size="icon"
+                            variant="outline"
+                            className="shrink-0 border-rose-200 text-rose-600"
+                            onClick={() =>
+                              updateTeamCard({
+                                highlights: highlights.filter((_, i) => i !== hIdx),
+                              })
+                            }
+                          >
+                            <Trash2 className="size-3.5" />
+                          </Button>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <RichHtmlField
+                  label="Block quote section"
+                  value={card.blockquote}
+                  onChange={(html) => updateTeamCard({ blockquote: html })}
+                  onUploadImage={uploadInline}
+                />
+
+                <div className="space-y-2 rounded-lg border border-border/70 bg-background/60 p-3">
+                  <Label>Client reviews section</Label>
+                  <div className="grid gap-4 md:grid-cols-2">
+                    <div className="space-y-1.5">
+                      <Label>Google reviews (number only)</Label>
+                      <Input
+                        type="text"
+                        inputMode="numeric"
+                        pattern="[0-9]*"
+                        placeholder="e.g. 3000"
+                        value={card.googleReviews}
+                        onChange={(e) =>
+                          updateTeamCard({
+                            googleReviews: e.target.value.replace(/\D/g, ""),
+                          })
+                        }
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label>Trustpilot reviews (number only)</Label>
+                      <Input
+                        type="text"
+                        inputMode="numeric"
+                        pattern="[0-9]*"
+                        placeholder="e.g. 2000"
+                        value={card.trustpilotReviews}
+                        onChange={(e) =>
+                          updateTeamCard({
+                            trustpilotReviews: e.target.value.replace(/\D/g, ""),
+                          })
+                        }
+                      />
+                    </div>
+                  </div>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
           <Button
             type="button"
             size="sm"
