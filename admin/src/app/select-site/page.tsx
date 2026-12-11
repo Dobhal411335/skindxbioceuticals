@@ -1,11 +1,14 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { Loader2, TrendingUp } from "lucide-react";
 import { useState } from "react";
 
 import { RequireAuth } from "@/components/auth/require-auth";
 import { SiteSelectorCards } from "@/components/site/site-selector-cards";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuth } from "@/lib/auth-context";
 import { showSuccess } from "@/lib/toast";
 
@@ -13,6 +16,7 @@ function SelectSiteContent() {
   const { sites, user, logout } = useAuth();
   const router = useRouter();
   const [isSigningOut, setIsSigningOut] = useState(false);
+  const [openingSales, setOpeningSales] = useState(false);
 
   async function handleSignOut() {
     if (isSigningOut) return;
@@ -50,6 +54,46 @@ function SelectSiteContent() {
         </div>
 
         <SiteSelectorCards sites={sites} />
+
+        {sites.length > 0 ? (
+          <Card className="border-0 shadow-(--shadow-card) ring-1 ring-border/60">
+            <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2">
+                  <TrendingUp className="size-5 text-primary" />
+                  <CardTitle className="text-lg">Sales &amp; Analytics Hub</CardTitle>
+                  <Badge variant="secondary">IN + COM</Badge>
+                </div>
+                <CardDescription>
+                  View unified orders, payment status, users, vendor orders, and enquiries across both IN and COM websites.
+                </CardDescription>
+              </div>
+              <CardContent className="p-0">
+                <Button
+                  size="lg"
+                  className="w-full px-6 py-5 text-base sm:w-auto"
+                  disabled={openingSales}
+                  onClick={() => {
+                    setOpeningSales(true);
+                    router.push("/sales/dashboard");
+                  }}
+                >
+                  {openingSales ? (
+                    <>
+                      <Loader2 className="animate-spin" />
+                      Opening Sales…
+                    </>
+                  ) : (
+                    <>
+                      <TrendingUp className="size-4" />
+                      Sales
+                    </>
+                  )}
+                </Button>
+              </CardContent>
+            </CardHeader>
+          </Card>
+        ) : null}
       </div>
     </div>
   );

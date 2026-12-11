@@ -61,10 +61,72 @@ import { toApiError } from "@/services/api/errors";
 const GUEST_TOKEN_KEY = "skindx_guest_checkout_token";
 const GUEST_EMAIL_KEY = "skindx_guest_checkout_email";
 const GUEST_VERIFIED_KEY = "skindx_guest_checkout_verified";
+const CHECKOUT_FORM_STORAGE_KEY = "skindx_checkout_form_draft";
 const CONFIRMATION_TOKEN_KEY = "skindx_order_confirmation_token";
 const INDIA_DIAL_CODE = "+91";
 
 type GuestStep = "email" | "otp" | "verified";
+
+type CheckoutFieldKey =
+  | "email"
+  | "firstName"
+  | "lastName"
+  | "line1"
+  | "city"
+  | "state"
+  | "postalCode"
+  | "phone";
+
+const FIELD_ORDER: CheckoutFieldKey[] = [
+  "email",
+  "firstName",
+  "lastName",
+  "line1",
+  "city",
+  "state",
+  "postalCode",
+  "phone",
+];
+
+const FIELD_ELEMENT_IDS: Record<CheckoutFieldKey, string> = {
+  email: "checkout-email",
+  firstName: "checkout-first-name",
+  lastName: "checkout-last-name",
+  line1: "checkout-address-line1",
+  city: "checkout-city",
+  state: "checkout-state",
+  postalCode: "checkout-postal-code",
+  phone: "checkout-phone",
+};
+
+type CheckoutFormDraft = {
+  email?: string;
+  firstName?: string;
+  lastName?: string;
+  line1?: string;
+  line2?: string;
+  city?: string;
+  state?: string;
+  postalCode?: string;
+  phone?: string;
+};
+
+function readCheckoutFormDraft(): CheckoutFormDraft | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = sessionStorage.getItem(CHECKOUT_FORM_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as CheckoutFormDraft;
+    return parsed && typeof parsed === "object" ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function clearCheckoutFormDraft() {
+  if (typeof window === "undefined") return;
+  sessionStorage.removeItem(CHECKOUT_FORM_STORAGE_KEY);
+}
 
 function clearGuestCheckoutStorage() {
   sessionStorage.removeItem(GUEST_TOKEN_KEY);
@@ -152,6 +214,17 @@ export function CheckoutPageView() {
   const [state, setState] = useState("");
   const [postalCode, setPostalCode] = useState("");
   const [phone, setPhone] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<CheckoutFieldKey, string>>>({});
+  const formDraftHydratedRef = useRef(false);
+
+  function clearFieldError(key: CheckoutFieldKey) {
+    setFieldErrors((prev) => {
+      if (!prev[key]) return prev;
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
+  }
 
   const [savedAddresses, setSavedAddresses] = useState<Address[]>([]);
   const [addressesLoading, setAddressesLoading] = useState(false);
@@ -212,10 +285,54 @@ export function CheckoutPageView() {
   }
 
   useEffect(() => {
+    void loadRazorpayCheckout().catch(() => {
+      // Retry on Pay now click if preloading fails
+    });
+  }, []);
+
+  useEffect(() => {
+    const draft = readCheckoutFormDraft();
+    if (draft) {
+      if (draft.email) setEmail((prev) => prev || draft.email!);
+      if (draft.firstName) setFirstName((prev) => prev || draft.firstName!);
+      if (draft.lastName) setLastName((prev) => prev || draft.lastName!);
+      if (draft.line1) setLine1((prev) => prev || draft.line1!);
+      if (draft.line2) setLine2((prev) => prev || draft.line2!);
+      if (draft.city) setCity((prev) => prev || draft.city!);
+      if (draft.state && isIndiaState(draft.state)) {
+        setState((prev) => prev || draft.state!);
+      }
+      if (draft.postalCode) setPostalCode((prev) => prev || draft.postalCode!);
+      if (draft.phone) setPhone((prev) => prev || draft.phone!);
+    }
+    formDraftHydratedRef.current = true;
+  }, []);
+
+  useEffect(() => {
+    if (!formDraftHydratedRef.current || typeof window === "undefined") return;
+    try {
+      const draft: CheckoutFormDraft = {
+        email,
+        firstName,
+        lastName,
+        line1,
+        line2,
+        city,
+        state,
+        postalCode,
+        phone,
+      };
+      sessionStorage.setItem(CHECKOUT_FORM_STORAGE_KEY, JSON.stringify(draft));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [email, firstName, lastName, line1, line2, city, state, postalCode, phone]);
+
+  useEffect(() => {
     if (isAuthenticated && user?.email) {
-      setEmail(user.email);
-      if (user.firstName) setFirstName(user.firstName);
-      if (user.lastName) setLastName(user.lastName);
+      setEmail((prev) => prev || user.email);
+      if (user.firstName) setFirstName((prev) => prev || user.firstName!);
+      if (user.lastName) setLastName((prev) => prev || user.lastName!);
     }
   }, [isAuthenticated, user]);
 
@@ -239,7 +356,13 @@ export function CheckoutPageView() {
         setSavedAddresses(addresses);
         const preferred = addresses.find((address) => address.isDefault) ?? addresses[0] ?? null;
         if (preferred) {
-          applySavedAddress(preferred);
+          const draft = readCheckoutFormDraft();
+          const hasDraftAddress = Boolean(
+            draft?.line1 || draft?.city || draft?.state || draft?.postalCode,
+          );
+          if (!hasDraftAddress) {
+            applySavedAddress(preferred);
+          }
         }
       })
       .catch(() => {
@@ -286,29 +409,29 @@ export function CheckoutPageView() {
 
   if (items.length === 0) {
     return (
-      <div className="container-page section-space text-center">
-        <h1 className="text-2xl font-semibold">Checkout</h1>
-        <p className="mt-3 text-muted-foreground">Your cart is empty.</p>
-        <Button asChild className="mt-6">
-          <Link href="/category">Browse products</Link>
-        </Button>
+      <div className="container-page section-space flex min-h-[55vh] items-center justify-center">
+        <div className="mx-auto flex max-w-md flex-col items-center rounded-2xl border border-border/80 bg-card px-6 py-12 text-center shadow-sm sm:px-10">
+          <div className="flex size-16 items-center justify-center rounded-full bg-primary/10 text-primary ring-8 ring-primary/5">
+            <ShoppingCart className="size-7" aria-hidden="true" />
+          </div>
+          <h1 className="mt-6 text-2xl font-semibold tracking-tight text-foreground">
+            Your cart is empty
+          </h1>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            Add skincare or wellness products to your cart before proceeding to checkout.
+          </p>
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+            <Button asChild size="lg" className="px-6">
+              <Link href="/category">Browse products</Link>
+            </Button>
+            <Button asChild variant="outline" size="lg">
+              <Link href="/">Back to home</Link>
+            </Button>
+          </div>
+        </div>
       </div>
     );
   }
-
-  const phoneDigitsForPay = normalizeIndianMobileDigits(phone);
-  const canPay =
-    !payBusy &&
-    !authLoading &&
-    !addressesLoading &&
-    firstName.trim().length > 0 &&
-    lastName.trim().length > 0 &&
-    line1.trim().length > 0 &&
-    city.trim().length > 0 &&
-    state.trim().length > 0 &&
-    postalCode.trim().length > 0 &&
-    phoneDigitsForPay.length === 10 &&
-    (isAuthenticated || guestStep === "verified");
 
   const hasSavedAddresses = isAuthenticated && savedAddresses.length > 0;
 
@@ -385,38 +508,51 @@ export function CheckoutPageView() {
   }
 
   async function payNow() {
+    if (payBusy || authLoading || addressesLoading) return;
+
+    const nextErrors: Partial<Record<CheckoutFieldKey, string>> = {};
+    if (!isAuthenticated && guestStep !== "verified") {
+      nextErrors.email = !email.trim().includes("@")
+        ? "Please enter a valid email address."
+        : "Please verify your email to continue.";
+    }
     if (!firstName.trim()) {
-      showError("Please enter your first name.");
-      return;
+      nextErrors.firstName = "Please enter your first name.";
     }
     if (!lastName.trim()) {
-      showError("Please enter your last name.");
-      return;
+      nextErrors.lastName = "Please enter your last name.";
     }
     if (!line1.trim()) {
-      showError("Please enter your delivery address.");
-      return;
+      nextErrors.line1 = "Please enter your delivery address.";
     }
     if (!city.trim()) {
-      showError("Please enter your city.");
-      return;
+      nextErrors.city = "Please enter your city.";
     }
     if (!state.trim()) {
-      showError("Please select your state.");
-      return;
+      nextErrors.state = "Please select your state.";
     }
     if (!postalCode.trim()) {
-      showError("Please enter your PIN code.");
-      return;
+      nextErrors.postalCode = "Please enter your PIN code.";
     }
     const phoneDigits = normalizeIndianMobileDigits(phone);
     if (phoneDigits.length !== 10) {
-      showError("Please enter a valid 10-digit mobile number.");
+      nextErrors.phone = "Please enter a valid 10-digit mobile number.";
+    }
+
+    if (Object.keys(nextErrors).length > 0) {
+      setFieldErrors(nextErrors);
+      const firstInvalidKey = FIELD_ORDER.find((key) => Boolean(nextErrors[key]));
+      if (firstInvalidKey) {
+        const el = document.getElementById(FIELD_ELEMENT_IDS[firstInvalidKey]);
+        el?.scrollIntoView({ behavior: "smooth", block: "center" });
+        el?.focus({ preventScroll: true });
+      }
+      showError("Please fill out all required fields.");
       return;
     }
-    const formattedPhone = formatIndiaPhoneForCheckout(phoneDigits);
 
-    if (!canPay) return;
+    setFieldErrors({});
+    const formattedPhone = formatIndiaPhoneForCheckout(phoneDigits);
 
     const missingVariant = items.some((item) => !item.variantId);
     if (missingVariant) {
@@ -502,7 +638,7 @@ export function CheckoutPageView() {
         key: created.keyId,
         amount: created.amountInPaise,
         currency: created.currency,
-        name: "SkinDx Bioc",
+        name: "SkinDx Bioceuticals",
         description: `Order ${created.orderNumber}`,
         order_id: created.razorpayOrderId,
         prefill: {
@@ -527,6 +663,7 @@ export function CheckoutPageView() {
             if (verified.paymentStatus === "CAPTURED" || verified.orderStatus === "CONFIRMED") {
               void clearCartAction();
               clearGuestCheckoutStorage();
+              clearCheckoutFormDraft();
               idempotencyKeyRef.current = null;
               showSuccess("Payment successful.");
               const params = new URLSearchParams({ orderId: verified.orderId });
@@ -629,11 +766,14 @@ export function CheckoutPageView() {
                   <Label htmlFor="checkout-email">Email</Label>
                   <Input
                     id="checkout-email"
+                    name="email"
                     type="email"
                     value={email}
                     className={"mt-2"}
+                    aria-invalid={Boolean(fieldErrors.email)}
                     onChange={(e) => {
                       setEmail(e.target.value);
+                      clearFieldError("email");
                       if (guestStep !== "email") {
                         resetGuestEmailVerification();
                       }
@@ -642,10 +782,13 @@ export function CheckoutPageView() {
                     autoComplete="email"
                     disabled={guestStep === "verified" || otpBusy}
                   />
+                  {fieldErrors.email ? (
+                    <p className="mt-1 text-xs font-medium text-destructive">{fieldErrors.email}</p>
+                  ) : null}
                 </div>
 
                 {guestStep === "email" ? (
-                  <Button type="button" onClick={() => void sendGuestOtp()} disabled={otpBusy}>
+                  <Button size="lg" variant="default" type="button" onClick={() => void sendGuestOtp()} disabled={otpBusy}>
                     {otpBusy ? (
                       <Loader2 className="size-4 animate-spin" />
                     ) : (
@@ -920,7 +1063,7 @@ export function CheckoutPageView() {
                   <SelectTrigger className="w-full bg-muted/40 font-medium">
                     <SelectValue placeholder="Country/Region" />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent className="">
                     <SelectItem value={DEFAULT_COUNTRY_CODE}>India (IN)</SelectItem>
                   </SelectContent>
                 </Select>
@@ -933,12 +1076,20 @@ export function CheckoutPageView() {
                   </Label>
                   <Input
                     id="checkout-first-name"
+                    name="given-name"
                     placeholder="e.g. John"
                     autoComplete="given-name"
                     required
+                    aria-invalid={Boolean(fieldErrors.firstName)}
                     value={firstName}
-                    onChange={(e) => setFirstName(e.target.value)}
+                    onChange={(e) => {
+                      setFirstName(e.target.value);
+                      clearFieldError("firstName");
+                    }}
                   />
+                  {fieldErrors.firstName ? (
+                    <p className="mt-1 text-xs font-medium text-destructive">{fieldErrors.firstName}</p>
+                  ) : null}
                 </div>
                 <div>
                   <Label htmlFor="checkout-last-name" className="mb-1.5 block text-xs font-medium">
@@ -946,12 +1097,20 @@ export function CheckoutPageView() {
                   </Label>
                   <Input
                     id="checkout-last-name"
+                    name="family-name"
                     placeholder="e.g. Doe"
                     autoComplete="family-name"
                     required
+                    aria-invalid={Boolean(fieldErrors.lastName)}
                     value={lastName}
-                    onChange={(e) => setLastName(e.target.value)}
+                    onChange={(e) => {
+                      setLastName(e.target.value);
+                      clearFieldError("lastName");
+                    }}
                   />
+                  {fieldErrors.lastName ? (
+                    <p className="mt-1 text-xs font-medium text-destructive">{fieldErrors.lastName}</p>
+                  ) : null}
                 </div>
               </div>
 
@@ -964,15 +1123,21 @@ export function CheckoutPageView() {
                 </Label>
                 <Input
                   id="checkout-address-line1"
+                  name="street-address"
                   placeholder="Street address, house number, area"
                   autoComplete="street-address"
                   required
+                  aria-invalid={Boolean(fieldErrors.line1)}
                   value={line1}
                   onChange={(e) => {
                     setLine1(e.target.value);
+                    clearFieldError("line1");
                     setSelectedSavedAddressId(null);
                   }}
                 />
+                {fieldErrors.line1 ? (
+                  <p className="mt-1 text-xs font-medium text-destructive">{fieldErrors.line1}</p>
+                ) : null}
               </div>
 
               <div>
@@ -984,6 +1149,7 @@ export function CheckoutPageView() {
                 </Label>
                 <Input
                   id="checkout-address-line2"
+                  name="address-line2"
                   placeholder="Apartment, suite, unit, floor, etc."
                   autoComplete="address-line2"
                   value={line2}
@@ -1001,28 +1167,39 @@ export function CheckoutPageView() {
                   </Label>
                   <Input
                     id="checkout-city"
+                    name="address-level2"
                     placeholder="e.g. Mumbai"
                     autoComplete="address-level2"
                     required
+                    aria-invalid={Boolean(fieldErrors.city)}
                     value={city}
                     onChange={(e) => {
                       setCity(e.target.value);
+                      clearFieldError("city");
                       setSelectedSavedAddressId(null);
                     }}
                   />
+                  {fieldErrors.city ? (
+                    <p className="mt-1 text-xs font-medium text-destructive">{fieldErrors.city}</p>
+                  ) : null}
                 </div>
                 <div>
-                  <Label className="mb-1.5 block text-xs font-medium">
+                  <Label htmlFor="checkout-state" className="mb-1.5 block text-xs font-medium">
                     State <span className="text-destructive">*</span>
                   </Label>
                   <Select
                     value={state || undefined}
                     onValueChange={(value) => {
                       setState(value);
+                      clearFieldError("state");
                       setSelectedSavedAddressId(null);
                     }}
                   >
-                    <SelectTrigger className="w-full">
+                    <SelectTrigger
+                      id="checkout-state"
+                      className="w-full"
+                      aria-invalid={Boolean(fieldErrors.state)}
+                    >
                       <SelectValue placeholder="Select state" />
                     </SelectTrigger>
                     <SelectContent>
@@ -1033,6 +1210,9 @@ export function CheckoutPageView() {
                       ))}
                     </SelectContent>
                   </Select>
+                  {fieldErrors.state ? (
+                    <p className="mt-1 text-xs font-medium text-destructive">{fieldErrors.state}</p>
+                  ) : null}
                 </div>
               </div>
 
@@ -1046,16 +1226,22 @@ export function CheckoutPageView() {
                   </Label>
                   <Input
                     id="checkout-postal-code"
+                    name="postal-code"
                     placeholder="6-digit PIN code"
                     autoComplete="postal-code"
                     inputMode="numeric"
                     required
+                    aria-invalid={Boolean(fieldErrors.postalCode)}
                     value={postalCode}
                     onChange={(e) => {
                       setPostalCode(e.target.value);
+                      clearFieldError("postalCode");
                       setSelectedSavedAddressId(null);
                     }}
                   />
+                  {fieldErrors.postalCode ? (
+                    <p className="mt-1 text-xs font-medium text-destructive">{fieldErrors.postalCode}</p>
+                  ) : null}
                 </div>
                 <div>
                   <Label htmlFor="checkout-phone" className="mb-1.5 block text-xs font-medium">
@@ -1070,17 +1256,25 @@ export function CheckoutPageView() {
                     </span>
                     <Input
                       id="checkout-phone"
+                      name="tel-national"
                       className="rounded-l-none"
                       placeholder="9857465658"
                       autoComplete="tel-national"
                       inputMode="numeric"
                       maxLength={10}
                       required
+                      aria-invalid={Boolean(fieldErrors.phone)}
                       value={phone}
-                      onChange={(e) => setPhone(normalizeIndianMobileDigits(e.target.value))}
+                      onChange={(e) => {
+                        setPhone(normalizeIndianMobileDigits(e.target.value));
+                        clearFieldError("phone");
+                      }}
                       aria-describedby="checkout-phone-hint"
                     />
                   </div>
+                  {fieldErrors.phone ? (
+                    <p className="mt-1 text-xs font-medium text-destructive">{fieldErrors.phone}</p>
+                  ) : null}
                   <p id="checkout-phone-hint" className="mt-1 text-[11px] text-muted-foreground">
                     Saved as {INDIA_DIAL_CODE} followed by your 10-digit number
                   </p>
@@ -1377,7 +1571,7 @@ export function CheckoutPageView() {
               type="button"
               className="w-full h-12 py-3.5 text-base font-semibold shadow-md shadow-primary/10 hover:shadow-lg transition-all"
               size="lg"
-              disabled={!canPay}
+              disabled={payBusy || authLoading || addressesLoading}
               onClick={() => void payNow()}
             >
               {payBusy ? (

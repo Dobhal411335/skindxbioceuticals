@@ -21,6 +21,13 @@ export class GuestCheckoutRepository {
     return this.db.guestCheckoutSession.findUnique({ where: { id } });
   }
 
+  findLinkedOrderStatus(orderId: string): Promise<{ id: string; status: string } | null> {
+    return this.db.order.findUnique({
+      where: { id: orderId },
+      select: { id: true, status: true },
+    });
+  }
+
   findByConfirmationTokenHash(
     confirmationTokenHash: string,
   ): Promise<GuestCheckoutSession | null> {

@@ -21,7 +21,7 @@ export type AdminOrderLogRow = Prisma.OrderGetPayload<{
   include: typeof orderListInclude;
 }>;
 
-const adminOrderDetailInclude = {
+export const adminOrderDetailInclude = {
   user: { select: { id: true, firstName: true, lastName: true, email: true, phone: true } },
   payments: {
     orderBy: { createdAt: 'desc' as const },

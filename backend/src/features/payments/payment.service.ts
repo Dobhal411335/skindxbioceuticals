@@ -208,34 +208,41 @@ export class PaymentService {
         },
       });
 
-      for (const line of lines) {
-        const inv = await tx.inventoryItem.findUnique({ where: { variantId: line.variantId } });
-        if (!inv) {
-          throw new ConflictError(`Inventory missing for ${line.productName}`);
-        }
-        const available = inv.quantityOnHand - inv.quantityReserved;
-        if (line.quantity > available) {
-          throw new ConflictError(
-            available > 0
-              ? `Only ${available} unit${available === 1 ? '' : 's'} of ${line.productName} are available.`
-              : `No units of ${line.productName} are currently available. Stock may be reserved by another pending order.`,
-          );
-        }
-        await tx.inventoryItem.update({
-          where: { id: inv.id },
-          data: { quantityReserved: inv.quantityReserved + line.quantity },
-        });
-        await tx.inventoryMovement.create({
-          data: {
-            inventoryItemId: inv.id,
-            type: 'RESERVATION',
-            quantity: line.quantity,
-            note: 'Checkout reservation',
-            referenceType: 'order',
-            referenceId: order.id,
-          },
-        });
-      }
+      const inventoryByVariantId = new Map(
+        variants.map((v) => [v.id, v.inventory] as const),
+      );
+      await Promise.all(
+        lines.map(async (line) => {
+          const inv = inventoryByVariantId.get(line.variantId);
+          if (!inv) {
+            throw new ConflictError(`Inventory missing for ${line.productName}`);
+          }
+          const available = inv.quantityOnHand - inv.quantityReserved;
+          if (line.quantity > available) {
+            throw new ConflictError(
+              available > 0
+                ? `Only ${available} unit${available === 1 ? '' : 's'} of ${line.productName} are available.`
+                : `No units of ${line.productName} are currently available. Stock may be reserved by another pending order.`,
+            );
+          }
+          await Promise.all([
+            tx.inventoryItem.update({
+              where: { id: inv.id },
+              data: { quantityReserved: inv.quantityReserved + line.quantity },
+            }),
+            tx.inventoryMovement.create({
+              data: {
+                inventoryItemId: inv.id,
+                type: 'RESERVATION',
+                quantity: line.quantity,
+                note: 'Checkout reservation',
+                referenceType: 'order',
+                referenceId: order.id,
+              },
+            }),
+          ]);
+        }),
+      );
 
       const payment = await tx.payment.create({
         data: {
@@ -256,7 +263,11 @@ export class PaymentService {
     });
 
     if (actor.kind === 'guest') {
+      const previousOrderId = actor.session.orderId;
       await this.guests.attachOrder(actor.session.id, created.order.id);
+      if (previousOrderId && previousOrderId !== created.order.id) {
+        await this.releaseReservations(previousOrderId);
+      }
     }
 
     let razorpayOrder;
@@ -276,19 +287,19 @@ export class PaymentService {
       throw new AppError('Unable to start payment. Please try again.', 502);
     }
 
-    await this.repository.updatePayment(created.payment.id, {
-      providerOrderId: razorpayOrder.id,
-      rawResponse: {
-        razorpayOrderId: razorpayOrder.id,
-        amount: razorpayOrder.amount,
-        currency: razorpayOrder.currency,
-      },
-    });
-
-    let confirmationToken: string | undefined;
-    if (actor.kind === 'guest') {
-      confirmationToken = await this.guests.issueConfirmationToken(actor.session.id);
-    }
+    const [, confirmationToken] = await Promise.all([
+      this.repository.updatePayment(created.payment.id, {
+        providerOrderId: razorpayOrder.id,
+        rawResponse: {
+          razorpayOrderId: razorpayOrder.id,
+          amount: razorpayOrder.amount,
+          currency: razorpayOrder.currency,
+        },
+      }),
+      actor.kind === 'guest'
+        ? this.guests.issueConfirmationToken(actor.session.id)
+        : Promise.resolve(undefined),
+    ]);
 
     logger.info(
       {

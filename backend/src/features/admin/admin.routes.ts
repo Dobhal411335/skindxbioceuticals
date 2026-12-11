@@ -37,6 +37,7 @@ import { inventoryAdminRoutes } from '@/features/inventory/inventory.admin.route
 import { productPricesAdminRoutes } from '@/features/product-prices/product-prices.admin.routes';
 import { vendorsAdminRoutes } from '@/features/vendors/vendors.routes';
 import { newsletterAdminRoutes } from '@/features/newsletter/newsletter.admin.routes';
+import { adminSalesRoutes } from '@/features/admin-sales/admin-sales.routes';
 import { dashboardQuerySchema, siteCodeParamSchema } from './admin.validation';
 
 /**
@@ -50,6 +51,8 @@ router.get('/status', asyncHandler(adminController.status));
 router.use(authenticate, authorize('ADMIN', 'SUPER_ADMIN'));
 
 router.get('/sites', asyncHandler(adminController.listSites));
+
+router.use('/sales', adminSalesRoutes);
 
 router.get(
   '/sites/:siteCode/dashboard',

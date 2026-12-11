@@ -263,7 +263,12 @@ export class GuestCheckoutService {
       throw new ConflictError('Guest session not found');
     }
     if (session.orderId && session.orderId !== orderId) {
-      throw new ConflictError('Guest session already linked to another order');
+      const linkedOrder = await this.repository.findLinkedOrderStatus(session.orderId);
+      const isPaidOrActive =
+        linkedOrder && !['PENDING', 'CANCELLED', 'FAILED'].includes(linkedOrder.status);
+      if (isPaidOrActive) {
+        throw new ConflictError('Guest session already linked to another order');
+      }
     }
     await this.repository.update(sessionId, {
       order: { connect: { id: orderId } },

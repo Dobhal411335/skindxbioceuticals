@@ -240,7 +240,7 @@ export function OrderDetailModal({
                     Uploaded
                   </Badge>
                 ) : (
-                  <Badge variant="secondary" className="text-xs text-muted-foreground">
+                  <Badge variant="secondary" className="text-xs text-white">
                     Not Uploaded
                   </Badge>
                 )}

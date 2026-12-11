@@ -61,7 +61,7 @@ export default async function CategoryIndexPage() {
 
         <section
           aria-label="Product categories"
-          className="min-h-0 lg:max-h-[calc(100vh-8.5rem)] lg:overflow-y-auto lg:pr-2 lg:[-ms-overflow-style:none] lg:[scrollbar-width:thin]"
+          className="min-h-0 lg:overflow-y-auto lg:pr-2 lg:[-ms-overflow-style:none]"
         >
           <CategoryGrid categories={gridItems} />
         </section>
