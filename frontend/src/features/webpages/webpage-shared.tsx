@@ -247,7 +247,13 @@ const ContentImageFrame = ({
   </div>
 );
 
-const ImageDotsCarousel = ({ images = [], alt = "" }) => {
+const ImageDotsCarousel = ({
+  images = [],
+  alt = "",
+}: {
+  images?: WebpageImageAsset[];
+  alt?: string;
+}) => {
   const [api, setApi] = useState(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const slides = images.filter((img) => img?.url);
