@@ -2,8 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
-import { useState } from "react";
+import { ArrowUpRight } from "lucide-react";
 import { HtmlBlock, isFilledText } from "@/features/webpages/webpage-shared";
 import type { StorefrontWebpage } from "@/features/webpages/webpage.types";
 
@@ -37,8 +36,6 @@ export function Design10Page({ data }: { data: StorefrontWebpage }) {
   const journeyTimeline = data.design10JourneyTimeline.filter(
     (item) => item.year || item.heading || item.description,
   );
-  const [leaderIndex, setLeaderIndex] = useState(0);
-  const maxLeaderIndex = Math.max(0, leaders.length - 4);
 
   return (
     <div className="min-h-screen bg-[#f8f5ee] text-[#172d35]">
@@ -180,70 +177,47 @@ export function Design10Page({ data }: { data: StorefrontWebpage }) {
 
       <section className="px-6 py-24 text-white sm:px-10 md:px-16 lg:px-[10%]">
         <div className="mx-auto max-w-7xl">
-          <div className="flex items-end justify-between gap-6">
+          <div className="flex flex-wrap items-end justify-between gap-6">
             <div>
               <Mini light>{data.design10LeadershipMiniHeading}</Mini>
               <h2 className="mt-5 max-w-3xl text-5xl font-semibold leading-[.94] tracking-[-.045em] text-black sm:text-6xl">
                 {data.design10LeadershipMainHeading}
               </h2>
             </div>
-            {leaders.length > 4 && (
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  aria-label="Previous leaders"
-                  onClick={() => setLeaderIndex((i) => Math.max(0, i - 1))}
-                  disabled={leaderIndex === 0}
-                  className="flex size-11 items-center justify-center rounded-full border border-white/25 transition hover:bg-white hover:text-[#142d35] disabled:opacity-30"
-                >
-                  <ArrowLeft className="size-4" />
-                </button>
-                <button
-                  type="button"
-                  aria-label="Next leaders"
-                  onClick={() => setLeaderIndex((i) => Math.min(maxLeaderIndex, i + 1))}
-                  disabled={leaderIndex === maxLeaderIndex}
-                  className="flex size-11 items-center justify-center rounded-full border border-white/25 transition hover:bg-white hover:text-[#142d35] disabled:opacity-30"
-                >
-                  <ArrowRight className="size-4" />
-                </button>
-              </div>
-            )}
-          </div>
-          <div className="mt-14 overflow-hidden">
-            <div
-              className="flex gap-5 transition-transform duration-500"
-              style={{ transform: `translateX(-${leaderIndex * (100 / 4 + 1.25)}%)` }}
+            <Link
+              href="https://www.skindxbioceuticals.com/skindx-bioceuticals-business-operations-management"
+              className="inline-flex items-center gap-2 rounded-full border border-[#142d35] bg-[#142d35] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#c96e42] hover:border-[#c96e42]"
             >
-              {leaders.map((leader, i) => (
-                <article
-                  key={i}
-                  className="group w-[calc(50%-10px)] shrink-0 sm:w-[calc(33.333%-14px)] lg:w-[calc(25%-15px)]"
-                >
-                  <div className="rounded-[24px] border border-white/35 p-1.5">
-                    <div className="relative aspect-[3/4] overflow-hidden rounded-[19px] bg-[#28424a]">
-                      {leader.image?.url && (
-                        <Image
-                          fill
-                          sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                          src={leader.image.url}
-                          alt={leader.name || "Leader"}
-                          className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                        />
-                      )}
-                      <span
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-3 z-10 rounded-[14px] border border-white/55"
+              <span>View All Leaders</span>
+              <ArrowUpRight className="size-4" />
+            </Link>
+          </div>
+          <div className="mt-14 grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+            {leaders.map((leader, i) => (
+              <article key={i} className="group">
+                <div className="rounded-[24px] border border-white/35 p-1.5">
+                  <div className="relative aspect-[3/4] overflow-hidden rounded-[19px] bg-[#28424a]">
+                    {leader.image?.url && (
+                      <Image
+                        fill
+                        sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                        src={leader.image.url}
+                        alt={leader.name || "Leader"}
+                        className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                       />
-                      <div className="absolute inset-x-0 bottom-0 z-20 translate-y-3 bg-gradient-to-t from-[#0d252d]/95 via-[#0d252d]/55 to-transparent px-6 pb-6 pt-16 opacity-100 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100">
-                        <h3 className="text-xl font-semibold text-white">{leader.name}</h3>
-                        <p className="mt-1 text-sm text-white/70">{leader.designation}</p>
-                      </div>
+                    )}
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-3 z-10 rounded-[14px] border border-white/55"
+                    />
+                    <div className="absolute inset-x-0 bottom-0 z-20 translate-y-3 bg-gradient-to-t from-[#0d252d]/95 via-[#0d252d]/55 to-transparent px-6 pb-6 pt-16 opacity-100 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+                      <h3 className="text-xl font-semibold text-white">{leader.name}</h3>
+                      <p className="mt-1 text-sm text-white/70">{leader.designation}</p>
                     </div>
                   </div>
-                </article>
-              ))}
-            </div>
+                </div>
+              </article>
+            ))}
           </div>
         </div>
       </section>

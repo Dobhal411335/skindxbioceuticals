@@ -1,4 +1,3 @@
-// @ts-nocheck — ported from Hotel WebPage.jsx; keep visual parity.
 "use client";
 
 import {
