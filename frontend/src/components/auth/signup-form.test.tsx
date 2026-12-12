@@ -52,7 +52,6 @@ describe("SignupForm toasts", () => {
     await user.type(screen.getByLabelText(/email address/i), "new@example.com");
     await user.type(document.getElementById("signup-password")!, "StrongPass1!xx");
     await user.type(document.getElementById("signup-confirm-password")!, "StrongPass1!xx");
-    await user.click(screen.getByRole("checkbox"));
     await user.click(screen.getByRole("button", { name: /^sign up$/i }));
 
     await waitFor(() => {
@@ -85,7 +84,6 @@ describe("SignupForm toasts", () => {
     await user.type(screen.getByLabelText(/email address/i), "new@example.com");
     await user.type(document.getElementById("signup-password")!, "StrongPass1!xx");
     await user.type(document.getElementById("signup-confirm-password")!, "StrongPass1!xx");
-    await user.click(screen.getByRole("checkbox"));
     await user.click(screen.getByRole("button", { name: /^sign up$/i }));
 
     await waitFor(() => {

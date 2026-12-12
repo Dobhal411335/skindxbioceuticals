@@ -60,15 +60,21 @@ describe("mapNavbarSectionsToNavLinks", () => {
         id: "1",
         label: "Shop",
         href: "/shop",
+        description: "",
+        menuHeading: "Shop",
+        menuDescription: "",
         children: [
-          { id: "s1", label: "Serums", href: "/shop/serums" },
-          { id: "s2", label: "Oils", href: "/shop/oils" },
+          { id: "s1", label: "Serums", href: "/shop/serums", description: "" },
+          { id: "s2", label: "Oils", href: "/shop/oils", description: "" },
         ],
       },
       {
         id: "2",
         label: "About",
         href: "/about",
+        description: "",
+        menuHeading: "About",
+        menuDescription: "",
         children: [],
       },
     ]);

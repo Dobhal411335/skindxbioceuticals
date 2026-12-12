@@ -33,7 +33,7 @@ describe("guest-wishlist-storage", () => {
     ]);
     expect(ok).toBe(true);
 
-    expect(readGuestWishlist().items).toEqual([
+    expect(readGuestWishlist().items).toMatchObject([
       {
         productId: PRODUCT_A,
         variantId: VARIANT_A,

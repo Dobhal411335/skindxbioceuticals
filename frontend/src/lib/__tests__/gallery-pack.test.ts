@@ -5,7 +5,7 @@ import {
 } from "@/lib/gallery-pack";
 
 describe("packGalleryColumns", () => {
-  it("packs at most two items per column on a three-column desktop layout", () => {
+  it("packs at most two items per column on a four-column desktop layout", () => {
     const items = [1, 2, 3, 4, 5, 6, 7, 8, 9];
     const columns = packGalleryColumns(
       items,
@@ -13,9 +13,9 @@ describe("packGalleryColumns", () => {
       GALLERY_MAX_ITEMS_PER_COLUMN,
     );
 
-    expect(columns).toHaveLength(3);
+    expect(columns).toHaveLength(4);
     expect(columns.every((column) => column.length <= 2)).toBe(true);
-    expect(columns.flat()).toEqual([1, 4, 2, 5, 3, 6]);
+    expect(columns.flat()).toEqual([1, 5, 2, 6, 3, 7, 4, 8]);
   });
 
   it("uses round-robin distribution across columns", () => {
