@@ -4,6 +4,7 @@ export { renderEmailVerificationEmail } from './email-verification.template';
 export { renderPasswordResetEmail } from './password-reset.template';
 export { renderPasswordChangedEmail } from './password-changed.template';
 export { renderOrderConfirmationEmail } from './order-confirmation.template';
+export { renderOrderAdminAlertEmail } from './order-admin-alert.template';
 export { renderPaymentSuccessEmail } from './payment-success.template';
 export { renderPaymentFailedEmail } from './payment-failed.template';
 export { renderOrderStatusEmail } from './order-status.template';

@@ -28,8 +28,15 @@ jest.mock('@/lib/integrations/razorpay.client', () => ({
 
 jest.mock('@/lib/email', () => ({
   emailService: {
-    sendOtpEmail: jest.fn(async () => ({ messageId: 'otp-1' })),
-    sendOrderConfirmationEmail: jest.fn(async () => ({ messageId: 'conf-1' })),
+    sendOtpEmail: jest.fn(async () => ({ submitted: true, providerMessageId: 'otp-1' })),
+    sendOrderConfirmationEmail: jest.fn(async () => ({
+      submitted: true,
+      providerMessageId: 'conf-1',
+    })),
+    sendOrderAdminAlertEmail: jest.fn(async () => ({
+      submitted: true,
+      providerMessageId: 'admin-1',
+    })),
   },
 }));
 
@@ -182,5 +189,28 @@ describe('checkout payments integration', () => {
         razorpaySignature: 'invalid',
       });
     expect(badVerify.status).toBe(422);
+
+    const goodVerify = await request(app)
+      .post('/api/v1/payments/verify')
+      .set('Authorization', `Bearer ${tokens.accessToken}`)
+      .send({
+        orderId: create.body.data.orderId,
+        razorpayOrderId: create.body.data.razorpayOrderId,
+        razorpayPaymentId: 'pay_valid_123',
+        razorpaySignature: 'valid-sig',
+      });
+    expect(goodVerify.status).toBe(200);
+    expect(goodVerify.body.data.paymentStatus).toBe('CAPTURED');
+
+    const { emailService } = await import('@/lib/email');
+    expect(emailService.sendOrderConfirmationEmail).toHaveBeenCalledTimes(1);
+    expect(emailService.sendOrderAdminAlertEmail).toHaveBeenCalledTimes(1);
+    expect(emailService.sendOrderAdminAlertEmail).toHaveBeenCalledWith(
+      expect.objectContaining({
+        orderReference: create.body.data.orderNumber,
+        customerEmail: user.email,
+        paymentReference: 'pay_valid_123',
+      }),
+    );
   });
 });

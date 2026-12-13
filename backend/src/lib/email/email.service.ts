@@ -5,6 +5,7 @@ import { validateRecipient, validateSiteCode } from './email.validation';
 import type {
   EmailSendResult,
   EnquiryConfirmationEmailInput,
+  OrderAdminAlertEmailInput,
   OrderCancelledEmailInput,
   OrderConfirmationEmailInput,
   OrderDeliveredEmailInput,
@@ -36,6 +37,7 @@ import {
   renderDoctorRegistrationAdminAlertEmail,
   renderEmailVerificationEmail,
   renderEnquiryConfirmationEmail,
+  renderOrderAdminAlertEmail,
   renderOrderCancelledEmail,
   renderOrderConfirmationEmail,
   renderOrderDeliveredEmail,
@@ -105,6 +107,15 @@ export class EmailService {
     const siteCode = validateSiteCode(input.siteCode);
     const rendered = renderOrderConfirmationEmail({ ...input, siteCode });
     return this.submit(to, rendered, EMAIL_TAGS.ORDER_CONFIRMATION);
+  }
+
+  async sendOrderAdminAlertEmail(
+    input: OrderAdminAlertEmailInput,
+  ): Promise<EmailSendResult> {
+    const to = validateRecipient(input.to);
+    const siteCode = validateSiteCode(input.siteCode);
+    const rendered = renderOrderAdminAlertEmail({ ...input, siteCode });
+    return this.submit(to, rendered, EMAIL_TAGS.ORDER_ADMIN_ALERT);
   }
 
   async sendPaymentSuccessEmail(input: PaymentSuccessEmailInput): Promise<EmailSendResult> {

@@ -75,7 +75,7 @@ export function renderOrderConfirmationEmail(
   };
 }
 
-function renderItemsTableHtml(items: OrderLineItemEmailData[]): string {
+export function renderItemsTableHtml(items: OrderLineItemEmailData[]): string {
   const rows = items
     .map((item) => {
       const name = escapeHtml(requireNonEmptyString(item.name, 'item.name', 300));
@@ -105,7 +105,7 @@ function renderItemsTableHtml(items: OrderLineItemEmailData[]): string {
   </table>`;
 }
 
-function renderBreakdownHtml(
+export function renderBreakdownHtml(
   breakdown: OrderConfirmationEmailInput['breakdown'],
   currency: string,
   total: string,
@@ -139,7 +139,7 @@ function row(label: string, value: string): string {
   </tr>`;
 }
 
-function renderBreakdownText(
+export function renderBreakdownText(
   breakdown: OrderConfirmationEmailInput['breakdown'],
   currency: string,
   total: string,
@@ -160,13 +160,16 @@ function renderBreakdownText(
   return lines;
 }
 
-function renderAddressHtml(address: ShippingAddressEmailData): string {
-  return `<p style="${emailStyles.paragraph}"><strong>Shipping address</strong><br />${formatAddressLines(address)
+export function renderAddressHtml(
+  address: ShippingAddressEmailData,
+  heading = 'Shipping address',
+): string {
+  return `<p style="${emailStyles.paragraph}"><strong>${escapeHtml(heading)}</strong><br />${formatAddressLines(address)
     .map((line) => escapeHtml(line))
     .join('<br />')}</p>`;
 }
 
-function formatAddressLines(address: ShippingAddressEmailData): string[] {
+export function formatAddressLines(address: ShippingAddressEmailData): string[] {
   return [
     address.name,
     requireNonEmptyString(address.line1, 'shippingAddress.line1', 200),

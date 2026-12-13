@@ -11,6 +11,7 @@ export const EMAIL_TAGS = {
   PASSWORD_RESET: 'password-reset',
   PASSWORD_CHANGED: 'password-changed',
   ORDER_CONFIRMATION: 'order-confirmation',
+  ORDER_ADMIN_ALERT: 'order-admin-alert',
   PAYMENT_SUCCESS: 'payment-success',
   PAYMENT_FAILED: 'payment-failed',
   ORDER_STATUS: 'order-status',

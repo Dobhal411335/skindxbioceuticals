@@ -125,6 +125,74 @@ describe('EmailService', () => {
     expect(payload.tags).toEqual(['enquiry-confirmation']);
     expect(payload.subject).toContain('ENQ-1');
   });
+
+  it('submits order admin alert email with complete order and address details', async () => {
+    const client = mockClient({ submitted: true, providerMessageId: 'msg-admin-1' });
+    const service = new EmailService(client);
+
+    const result = await service.sendOrderAdminAlertEmail({
+      to: { email: 'admin@example.com' },
+      siteCode: 'IN',
+      orderReference: 'SK-TEST-100',
+      placedAt: '2026-12-13T12:00:00.000Z',
+      paymentReference: 'pay_test_123',
+      customerEmail: 'buyer@example.com',
+      customerName: 'Ada Lovelace',
+      customerPhone: '+919999999999',
+      items: [
+        {
+          name: 'Serum (30ml)',
+          quantity: 2,
+          unitPrice: '500.00',
+          lineTotal: '1000.00',
+        },
+      ],
+      breakdown: {
+        subtotal: '1000.00',
+        discount: '0.00',
+        shipping: '50.00',
+        cgst: '90.00',
+        sgst: '90.00',
+        total: '1050.00',
+        currency: 'INR',
+      },
+      shippingAddress: {
+        name: 'Ada Lovelace',
+        line1: '12 MG Road',
+        city: 'Bengaluru',
+        state: 'KA',
+        postalCode: '560001',
+        country: 'IN',
+      },
+      billingAddress: {
+        name: 'Ada Lovelace',
+        line1: '99 Residency Road',
+        city: 'Bengaluru',
+        state: 'KA',
+        postalCode: '560025',
+        country: 'IN',
+      },
+      prescriptionImageUrl: 'https://res.cloudinary.com/demo/image/upload/rx.jpg',
+      notes: 'Leave at reception',
+    });
+
+    expect(result.submitted).toBe(true);
+    const payload = (client.sendTransactionalEmail as jest.Mock).mock
+      .calls[0][0] as BrevoSendPayload;
+    expect(payload.to).toEqual([{ email: 'admin@example.com' }]);
+    expect(payload.tags).toEqual(['order-admin-alert']);
+    expect(payload.subject).toContain('New order placed — SK-TEST-100');
+    expect(payload.htmlContent).toContain('buyer@example.com');
+    expect(payload.htmlContent).toContain('Ada Lovelace');
+    expect(payload.htmlContent).toContain('+919999999999');
+    expect(payload.htmlContent).toContain('Serum (30ml)');
+    expect(payload.htmlContent).toContain('12 MG Road');
+    expect(payload.htmlContent).toContain('99 Residency Road');
+    expect(payload.htmlContent).toContain('Leave at reception');
+    expect(payload.htmlContent).toContain('https://res.cloudinary.com/demo/image/upload/rx.jpg');
+    expect(payload.textContent).toContain('pay_test_123');
+    expect(payload.textContent).toContain('1050.00');
+  });
 });
 
 describe('BrevoEmailClient', () => {

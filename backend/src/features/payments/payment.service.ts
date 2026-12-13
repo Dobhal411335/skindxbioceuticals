@@ -6,6 +6,7 @@ import { guestCheckoutService } from '@/features/checkout/guest-checkout.service
 import { env } from '@/config/env';
 import { sha256 } from '@/lib/crypto';
 import { emailService } from '@/lib/email';
+import type { ShippingAddressEmailData } from '@/lib/email/email.types';
 import {
   createRazorpayOrder,
   getRazorpayPublicKeyId,
@@ -48,6 +49,33 @@ function nextOrderNumber(): string {
   const stamp = Date.now().toString(36).toUpperCase();
   const rand = randomBytes(2).toString('hex').toUpperCase();
   return `SK-${stamp}${rand}`.slice(0, 24);
+}
+
+type StoredOrderAddress = {
+  name?: string;
+  firstName?: string;
+  lastName?: string;
+  line1: string;
+  line2?: string;
+  city: string;
+  state?: string;
+  postalCode?: string;
+  country: string;
+  phone?: string;
+};
+
+function toEmailAddressData(addr: StoredOrderAddress): ShippingAddressEmailData {
+  const fullName =
+    [addr.firstName, addr.lastName].filter(Boolean).join(' ').trim() || addr.name;
+  return {
+    name: fullName || undefined,
+    line1: addr.line1,
+    line2: addr.line2,
+    city: addr.city,
+    state: addr.state,
+    postalCode: addr.postalCode,
+    country: addr.country,
+  };
 }
 
 export class PaymentService {
@@ -697,7 +725,14 @@ export class PaymentService {
   private async sendConfirmationOnce(orderId: string) {
     const order = await prisma.order.findUnique({
       where: { id: orderId },
-      include: { items: true },
+      include: {
+        items: true,
+        payments: {
+          where: { status: 'CAPTURED' },
+          orderBy: { createdAt: 'desc' },
+          take: 1,
+        },
+      },
     });
     if (!order || order.confirmationEmailSentAt) return;
 
@@ -715,36 +750,36 @@ export class PaymentService {
     );
     const detailsUrl = `${siteBaseUrl}/checkout/thank-you?orderId=${order.id}`;
 
+    const emailItems = order.items.map((item) => ({
+      name: `${item.productName} (${item.variantName})`,
+      quantity: item.quantity,
+      unitPrice: decimalToString(item.unitPrice),
+      lineTotal: decimalToString(item.lineTotal),
+    }));
+    const breakdown = {
+      subtotal: decimalToString(order.subtotal),
+      discount: decimalToString(order.discountTotal),
+      shipping: decimalToString(order.shippingTotal),
+      tax: decimalToString(order.taxTotal),
+      cgst: decimalToString(order.cgstTotal),
+      sgst: decimalToString(order.sgstTotal),
+      total: decimalToString(order.grandTotal),
+      currency: order.currency,
+    };
+
+    const rawShipping = order.shippingAddress as StoredOrderAddress;
+    const rawBilling = order.billingAddress as StoredOrderAddress | null;
+    const shippingAddress = toEmailAddressData(rawShipping);
+    const billingAddress = rawBilling ? toEmailAddressData(rawBilling) : undefined;
+
     try {
       await this.mail.sendOrderConfirmationEmail({
         to: { email: order.contactEmail },
         siteCode,
         orderReference: order.orderNumber,
-        items: order.items.map((item) => ({
-          name: `${item.productName} (${item.variantName})`,
-          quantity: item.quantity,
-          unitPrice: decimalToString(item.unitPrice),
-          lineTotal: decimalToString(item.lineTotal),
-        })),
-        breakdown: {
-          subtotal: decimalToString(order.subtotal),
-          discount: decimalToString(order.discountTotal),
-          shipping: decimalToString(order.shippingTotal),
-          tax: decimalToString(order.taxTotal),
-          cgst: decimalToString(order.cgstTotal),
-          sgst: decimalToString(order.sgstTotal),
-          total: decimalToString(order.grandTotal),
-          currency: order.currency,
-        },
-        shippingAddress: order.shippingAddress as {
-          name?: string;
-          line1: string;
-          line2?: string;
-          city: string;
-          state?: string;
-          postalCode?: string;
-          country: string;
-        },
+        items: emailItems,
+        breakdown,
+        shippingAddress,
         orderDetailsUrl: detailsUrl,
       });
     } catch (error) {
@@ -762,6 +797,36 @@ export class PaymentService {
         where: { id: orderId },
         data: { confirmationEmailSentAt: null },
       });
+      return;
+    }
+
+    try {
+      await this.mail.sendOrderAdminAlertEmail({
+        to: { email: env.BREVO_SENDER_EMAIL },
+        siteCode,
+        orderReference: order.orderNumber,
+        placedAt: (order.placedAt ?? order.createdAt).toISOString(),
+        paymentReference: order.payments[0]?.providerPaymentId ?? undefined,
+        customerEmail: order.contactEmail,
+        customerName: shippingAddress.name,
+        customerPhone: rawShipping.phone,
+        items: emailItems,
+        breakdown,
+        shippingAddress,
+        billingAddress,
+        prescriptionImageUrl: order.prescriptionImageUrl ?? undefined,
+        notes: order.notes ?? undefined,
+      });
+    } catch (error) {
+      logger.warn(
+        {
+          event: 'payment.admin_order_email.failed',
+          context: 'PAYMENT',
+          orderId,
+          err: error instanceof Error ? error.message : 'unknown',
+        },
+        'Admin order notification email failed',
+      );
     }
   }
 }

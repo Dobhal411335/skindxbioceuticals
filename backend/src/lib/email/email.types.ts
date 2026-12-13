@@ -142,6 +142,23 @@ export interface OrderConfirmationEmailInput {
   orderDetailsUrl: string;
 }
 
+export interface OrderAdminAlertEmailInput {
+  to: EmailRecipient;
+  siteCode: SiteCode;
+  orderReference: string;
+  placedAt?: string;
+  paymentReference?: string;
+  customerEmail: string;
+  customerName?: string;
+  customerPhone?: string;
+  items: OrderLineItemEmailData[];
+  breakdown: MoneyBreakdownEmailData;
+  shippingAddress?: ShippingAddressEmailData;
+  billingAddress?: ShippingAddressEmailData;
+  prescriptionImageUrl?: string;
+  notes?: string;
+}
+
 export interface PaymentSuccessEmailInput {
   to: EmailRecipient;
   siteCode: SiteCode;
