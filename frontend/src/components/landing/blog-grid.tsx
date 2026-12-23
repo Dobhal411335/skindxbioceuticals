@@ -55,7 +55,7 @@ function FeaturedBlogCard({ post }: { post: LandingPost }) {
   return (
     <article className="flex h-full flex-col">
       <div className="mb-5 flex items-center gap-3">
-        <span className="h-px w-10 bg-[#c4b5a5] sm:w-14" aria-hidden />
+        <span className="hidden md:flex h-px w-10 bg-[#c4b5a5] sm:w-14" aria-hidden />
         <p className="text-[11px] font-semibold tracking-[0.2em] text-[#b08968] uppercase">
           {miniHeading}
         </p>
@@ -71,12 +71,12 @@ function FeaturedBlogCard({ post }: { post: LandingPost }) {
       </h3>
 
       {post.excerpt ? (
-        <p className="mt-5 max-w-xl line-clamp-2 border-l-2 border-[#14272e] pl-4 text-sm leading-relaxed text-[#4b5560] sm:text-[0.95rem]">
+        <p className="mt-5 max-w-2xl line-clamp-5 border-l-2 border-[#14272e] pl-4 text-sm leading-relaxed text-[#4b5560] sm:text-[0.95rem]">
           {post.excerpt}
         </p>
       ) : null}
 
-      <p className="mt-6 text-[11px] font-bold tracking-[0.12em] text-[#14272e] uppercase">
+      <p className="my-4 text-[11px] font-bold tracking-[0.12em] text-[#14272e] uppercase">
         {post.date} · By {post.author}
       </p>
 
@@ -126,7 +126,7 @@ function SideBlogCard({ post }: { post: LandingPost }) {
           src={post.image}
           alt={post.alt}
           fill
-          className="object-cover transition-transform duration-500 group-hover:scale-105"
+          className="object-cover object-left transition-transform duration-500 group-hover:scale-105"
           sizes="160px"
         />
       </div>

@@ -13,7 +13,7 @@ export function ClinicalConfidenceSection({ config }: { config: StorefrontClinic
     >
       <div className="container-page grid gap-6 lg:grid-cols-[minmax(0,0.72fr)_minmax(0,1.45fr)_minmax(0,0.72fr)] lg:items-stretch">
         {cards[0] ? <ConfidenceCard card={cards[0]} showDoctorStat /> : <div />}
-        <div className="relative flex min-h-[26rem] flex-col justify-center overflow-hidden rounded-[8px] bg-[#172c34] px-8 py-12 text-white sm:px-10 lg:px-12 lg:py-14">
+        <div className="relative flex min-h-[26rem] flex-col justify-center overflow-hidden rounded-[8px] bg-[#172c34] px-5 py-12 text-white sm:px-10 lg:px-12 lg:py-14">
           {config.backgroundImageUrl ? (
             <Image
               src={config.backgroundImageUrl}
@@ -25,14 +25,14 @@ export function ClinicalConfidenceSection({ config }: { config: StorefrontClinic
           ) : null}
           <div className="relative z-10">
             {config.badgeText ? (
-              <span className="inline-flex items-center gap-2 rounded-full bg-[#0e6d77] px-3 py-1 text-[10px] font-semibold tracking-[0.1em] text-[#b6f1e8] uppercase">
+              <span className="inline-flex items-center gap-2 rounded-full bg-[#0e6d77] px-3 py-2 text-[10px] font-semibold tracking-[0.1em] text-[#b6f1e8] uppercase">
                 <span className="size-2 rounded-full bg-[#6dd8c8]" />
                 {config.badgeText}
               </span>
             ) : null}
             <h2
               id="clinical-confidence-heading"
-              className="mt-7 max-w-2xl text-5xl leading-[0.95] line-clamp-3 font-semibold tracking-[-0.06em]"
+              className="mt-7 max-w-2xl text-3xl md:text-5xl leading-[0.95] line-clamp-4 font-semibold tracking-[-0.06em]"
             >
               {config.heading}
             </h2>
@@ -93,10 +93,15 @@ function ConfidenceCard({
         ) : null}
       </div>
       <div className="mt-4 flex flex-1 flex-col">
-        <h3 className="flex items-center gap-2 text-sm font-semibold tracking-[0.04em] text-[#176e73] uppercase">
-          <CheckCircle2 className="size-4" />
-          {card.heading}
-        </h3>
+        {card.buttonLabel ? (
+          <Link
+            href={card.buttonUrl || "#"}
+            className="flex hover:underline items-center gap-2 text-sm font-semibold tracking-[0.04em] text-[#176e73] uppercase"
+          >
+            <CheckCircle2 className="size-4" />
+            {card.heading}
+          </Link>
+        ) : null}
         <p className="mt-2 text-sm leading-relaxed text-[#647178]">{card.description}</p>
         {showDoctorStat ? (
           <p className="mt-4 text-xs font-medium text-[#176e73]">
@@ -106,7 +111,7 @@ function ConfidenceCard({
         {card.buttonLabel ? (
           <Link
             href={card.buttonUrl || "#"}
-            className="mt-auto pt-5 text-xs font-semibold text-[#176e73] hover:underline"
+            className="mt-auto pt-5 text-sm font-semibold text-[#176e73] hover:underline"
           >
             {card.buttonLabel} <span aria-hidden>→</span>
           </Link>

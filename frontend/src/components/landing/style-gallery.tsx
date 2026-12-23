@@ -5,6 +5,13 @@ import { Camera } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "@/components/ui/carousel";
+import {
   Dialog,
   DialogContent,
   DialogHeader,
@@ -253,10 +260,47 @@ function FullscreenGallery({ items }: { items: GalleryItem[] }) {
   );
 }
 
+function GalleryRemainderCarousel({
+  items,
+  startIndex,
+  className,
+}: {
+  items: GalleryItem[];
+  startIndex: number;
+  className?: string;
+}) {
+  if (items.length === 0) return null;
+
+  return (
+    <div className={cn("mt-4", className)}>
+      <Carousel
+        opts={{ align: "start", loop: items.length > 2 }}
+        className="w-full"
+      >
+        <CarouselContent className="-ml-4">
+          {items.map((item, idx) => (
+            <CarouselItem
+              key={item.id}
+              className="basis-1/2 pl-4 sm:basis-1/3 lg:basis-1/4"
+            >
+              <GalleryTile item={item} index={startIndex + idx} />
+            </CarouselItem>
+          ))}
+        </CarouselContent>
+        <CarouselPrevious className="-left-3 hidden size-10 sm:flex" />
+        <CarouselNext className="-right-3 hidden size-10 sm:flex" />
+      </Carousel>
+    </div>
+  );
+}
+
 export function StyleGallery({ items }: { items: GalleryItem[] }) {
   if (!items.length) {
     return null;
   }
+
+  const mobileRest = items.slice(4);
+  const desktopRest = items.slice(8);
 
   return (
     <section
@@ -275,14 +319,25 @@ export function StyleGallery({ items }: { items: GalleryItem[] }) {
 
       <div className="mt-10">
         <PackedMasonry
-          items={items}
+          items={items.slice(0, 4)}
           columnCount={GALLERY_MOBILE_COLUMNS}
           className="lg:hidden"
         />
+        <GalleryRemainderCarousel
+          items={mobileRest}
+          startIndex={4}
+          className="lg:hidden"
+        />
+
         <PackedMasonry
-          items={items}
+          items={items.slice(0, 8)}
           columnCount={GALLERY_DESKTOP_COLUMNS}
           className="hidden lg:flex"
+        />
+        <GalleryRemainderCarousel
+          items={desktopRest}
+          startIndex={8}
+          className="hidden lg:block"
         />
       </div>
 

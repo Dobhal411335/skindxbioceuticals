@@ -21,7 +21,7 @@ type HeroSectionProps = {
 };
 
 /** Shared frame so every layout matches in the carousel (avoids white gaps). */
-const HERO_FRAME = "h-[32rem] w-full overflow-hidden sm:h-[36rem] lg:h-[40rem]";
+const HERO_FRAME = "h-[40rem] w-full overflow-hidden sm:h-[48rem] lg:h-[40rem]";
 
 function useIsMobileViewport() {
   const [isMobile, setIsMobile] = useState(false);
@@ -94,7 +94,7 @@ function FullWidthSlide({ slide, priority }: { slide: StorefrontHeroSlide; prior
         src={src}
         alt=""
         fill
-        className="object-cover transition-transform duration-300 ease-out hover:scale-[1.03]"
+        className="object-fit md:object-cover transition-transform duration-300 ease-out hover:scale-[1.03]"
         sizes="100vw"
         priority={priority}
       />
@@ -251,31 +251,31 @@ function MultiImageSlide({ slide }: { slide: StorefrontHeroSlide }) {
     <div
       className={`relative flex ${HERO_FRAME} items-center justify-center border-b border-[#263b43] bg-[#14272e] text-white`}
     >
-      <div className="container-page flex h-full w-full flex-col items-center justify-center gap-10 py-10 lg:flex-row lg:justify-center lg:gap-[18%] lg:py-12">
-        <div className="max-w-xl text-center lg:text-left">
+      <div className="container-page flex h-full w-full flex-col items-center justify-center gap-4 py-4 sm:gap-6 sm:py-8 lg:flex-row lg:justify-center lg:gap-[18%] lg:py-12">
+        <div className="order-2 max-w-xl text-center lg:order-1 lg:text-left">
           {slide.miniHeading ? (
             <div className="flex items-center justify-center gap-3 text-[11px] font-semibold tracking-[0.18em] text-[#e7aa87] uppercase lg:justify-start">
               <span className="h-px w-8 bg-[#d9794c]" aria-hidden />
               <span>{slide.miniHeading}</span>
             </div>
           ) : null}
-          <h2 className="mt-7 text-5xl leading-[0.94] font-semibold tracking-[-0.05em] sm:text-6xl">
+          <h2 className="mt-2 text-3xl leading-[0.98] font-semibold tracking-[-0.04em] sm:mt-5 sm:text-5xl lg:mt-7 lg:text-6xl">
             {accentLastWord(slide.mainHeading)}
           </h2>
           {slide.description ? (
-            <p className="mt-7 max-w-lg text-base leading-relaxed text-[#b5c2c6] sm:text-lg">
+            <p className="mt-2.5 line-clamp-3 max-w-lg text-sm leading-relaxed text-[#b5c2c6] sm:mt-5 sm:line-clamp-none sm:text-base lg:mt-7 lg:text-lg">
               {slide.description}
             </p>
           ) : null}
-          <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:justify-center lg:justify-start">
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5 sm:mt-7 sm:gap-3 lg:mt-9 lg:justify-start">
             {slide.buttonLabel ? (
               <Button
                 asChild
                 size="lg"
-                className="rounded-full border border-[#d9794c] bg-[#d9794c] px-7 py-6 text-white hover:bg-[#bd613c]"
+                className="rounded-full border border-[#d9794c] bg-[#d9794c] px-5 py-4 text-xs text-white hover:bg-[#bd613c] sm:px-7 sm:py-6 sm:text-sm"
               >
                 <Link href={slide.buttonUrl}>
-                  {slide.buttonLabel} <ArrowUpRight className="ml-2 size-4" />
+                  {slide.buttonLabel} <ArrowUpRight className="ml-1.5 size-4 sm:ml-2" />
                 </Link>
               </Button>
             ) : null}
@@ -284,22 +284,22 @@ function MultiImageSlide({ slide }: { slide: StorefrontHeroSlide }) {
                 asChild
                 size="lg"
                 variant="outline"
-                className="rounded-full border-white/35 bg-transparent px-7 py-6 text-white hover:bg-white/10 hover:text-white"
+                className="rounded-full border-white/35 bg-transparent px-5 py-4 text-xs text-white hover:bg-white/10 hover:text-white sm:px-7 sm:py-6 sm:text-sm"
               >
                 <Link href={slide.button2Url}>
-                  {slide.button2Label} <ArrowUpRight className="ml-2 size-4" />
+                  {slide.button2Label} <ArrowUpRight className="ml-1.5 size-4 sm:ml-2" />
                 </Link>
               </Button>
             ) : null}
           </div>
 
-          <div className="mt-7 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start">
-            <div className="flex -space-x-3" aria-label="Leadership team testimonials">
+          <div className="mt-4 flex flex-col items-center gap-2 sm:mt-6 sm:flex-row sm:justify-center sm:gap-3 lg:mt-7 lg:justify-start">
+            <div className="flex -space-x-2.5 sm:-space-x-3" aria-label="Leadership team testimonials">
               {["person1.jpg", "person2.jpg", "person3.jpg", "person4.jpg"].map(
                 (person, index) => (
                   <div
                     key={person}
-                    className="relative size-11 overflow-hidden rounded-full border-2 border-[#14272e] bg-[#203640] shadow-sm"
+                    className="relative size-8 overflow-hidden rounded-full border-2 border-[#14272e] bg-[#203640] shadow-sm sm:size-10 lg:size-11"
                   >
                     <Image
                       src={`/person/${person}`}
@@ -313,10 +313,10 @@ function MultiImageSlide({ slide }: { slide: StorefrontHeroSlide }) {
               )}
             </div>
             <div className="text-center sm:text-left">
-              <div className="text-base leading-none tracking-[0.18em] text-[#f0a15f]" aria-label="5 out of 5 stars">
+              <div className="text-sm leading-none tracking-[0.18em] text-[#f0a15f] sm:text-base" aria-label="5 out of 5 stars">
                 ★★★★★
               </div>
-              <p className="mt-2 text-xs font-medium text-[#b5c2c6] sm:text-base">
+              <p className="mt-1 text-xs font-medium text-[#b5c2c6] sm:mt-2 sm:text-base">
                 Trusted by 180+ leadership teams worldwide
               </p>
             </div>
@@ -324,7 +324,7 @@ function MultiImageSlide({ slide }: { slide: StorefrontHeroSlide }) {
         </div>
 
         <div
-          className="grid shrink-0 grid-cols-3 overflow-hidden rounded-[3px] border border-white/40"
+          className="order-1 grid shrink-0 grid-cols-3 overflow-hidden rounded-[3px] border border-white/40 lg:order-2"
           role="list"
           aria-label="Associate brands"
         >
@@ -337,7 +337,7 @@ function MultiImageSlide({ slide }: { slide: StorefrontHeroSlide }) {
                 key={image.id}
                 role="listitem"
                 className={[
-                  "relative h-[150px] w-[150px] overflow-hidden sm:h-[190px] sm:w-[190px] lg:h-[220px] lg:w-[220px]",
+                  "relative h-[110px] w-[120px] overflow-hidden sm:h-[140px] sm:w-[155px] lg:h-[220px] lg:w-[220px]",
                   isNotRightCol ? "border-r border-white/40" : "",
                   isNotLastRow ? "border-b border-white/40" : "",
                 ]
@@ -354,8 +354,8 @@ function MultiImageSlide({ slide }: { slide: StorefrontHeroSlide }) {
                       src={image.src}
                       alt={image.alt}
                       fill
-                      className="object-contain p-5 transition-transform duration-300 ease-out hover:scale-[1.04]"
-                      sizes="250px"
+                      className="object-contain p-2 transition-transform duration-300 ease-out hover:scale-[1.04] sm:p-4 lg:p-5"
+                      sizes="(max-width: 640px) 108px, (max-width: 1024px) 155px, 220px"
                     />
                   ) : (
                     <span
@@ -441,7 +441,7 @@ function HeroCarousel({ slides }: { slides: StorefrontHeroSlide[] }) {
         type="button"
         size="icon"
         variant="outline"
-        className="absolute top-1/2 left-2 z-20 size-12 -translate-y-1/2 rounded-full border-white/60 bg-black/35 text-white shadow-lg hover:bg-black/55 hover:text-white active:not-aria-[haspopup]:translate-y-0 sm:left-4 sm:size-14"
+        className="absolute top-1/2 left-2 z-20 size-16 -translate-y-1/2 rounded-full border-white/60 bg-black/35 text-white shadow-lg hover:bg-black/55 hover:text-white active:not-aria-[haspopup]:translate-y-0 sm:left-4 sm:size-14"
         onClick={() => api?.scrollPrev()}
         aria-label="Previous hero slide"
       >
@@ -451,7 +451,7 @@ function HeroCarousel({ slides }: { slides: StorefrontHeroSlide[] }) {
         type="button"
         size="icon"
         variant="outline"
-        className="absolute top-1/2 right-2 z-20 size-12 -translate-y-1/2 rounded-full border-white/60 bg-black/35 text-white shadow-lg hover:bg-black/55 hover:text-white active:not-aria-[haspopup]:translate-y-0 sm:right-4 sm:size-14"
+        className="absolute top-1/2 right-2 z-20 size-16 -translate-y-1/2 rounded-full border-white/60 bg-black/35 text-white shadow-lg hover:bg-black/55 hover:text-white active:not-aria-[haspopup]:translate-y-0 sm:right-4 sm:size-14"
         onClick={() => api?.scrollNext()}
         aria-label="Next hero slide"
       >

@@ -75,7 +75,7 @@ export function CartDrawer() {
 
   return (
     <Sheet open={isOpen} onOpenChange={(open) => (!open ? closeCart() : undefined)}>
-      <SheetContent side="right" className="flex w-full flex-col gap-0 p-0 sm:max-w-md">
+      <SheetContent side="right" className="flex h-dvh max-h-dvh w-full flex-col gap-0 p-0 sm:max-w-md">
         <SheetHeader className="border-b border-border px-4 py-4">
           <div className="flex items-center justify-between gap-3 pr-8">
             <SheetTitle className="text-left text-lg font-semibold">
@@ -228,7 +228,7 @@ export function CartDrawer() {
           )}
         </div>
 
-        <div className="mt-auto space-y-3 border-t border-border px-4 py-4">
+        <div className="mt-auto space-y-3 border-t border-border px-4 pt-4 pb-[max(2rem,env(safe-area-inset-bottom))]">
           <CartOrderSummaryRows
             className="space-y-2 text-sm"
             originalSubtotalInPaise={originalSubtotalInPaise}

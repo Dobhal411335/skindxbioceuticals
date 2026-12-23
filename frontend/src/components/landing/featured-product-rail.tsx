@@ -59,7 +59,7 @@ export function FeaturedProductRail({ products }: FeaturedProductRailProps) {
             </p>
             <h2
               id="product-rail-heading"
-              className="mt-5 max-w-2xl text-4xl leading-[0.98] font-semibold tracking-[-0.045em] text-foreground sm:text-5xl"
+              className="mt-5 max-w-2xl text-3xl md:text-6xl leading-[0.98] font-semibold tracking-[-0.045em] text-foreground sm:text-5xl"
             >
               {productRail.title}
             </h2>
@@ -91,6 +91,17 @@ export function FeaturedProductRail({ products }: FeaturedProductRailProps) {
             <CarouselPrevious className="-left-3 hidden size-12 md:flex" />
             <CarouselNext className="-right-3 hidden size-12 md:flex" />
           </Carousel>
+        </div>
+        <div className="mt-8 flex justify-center md:hidden">
+          <Button
+            asChild
+            variant="default"
+            className="items-center justify-center rounded-full border border-primary px-7 py-5 text-base font-semibold text-white hover:bg-primary hover:text-white"
+          >
+            <Link href={productRail.cta.href}>
+              {productRail.cta.label} <ArrowUpRight className="ml-2 size-4" />
+            </Link>
+          </Button>
         </div>
       </div>
     </section>

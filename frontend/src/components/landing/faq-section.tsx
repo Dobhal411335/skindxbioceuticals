@@ -25,7 +25,7 @@ export function FaqSection({ items }: FaqSectionProps) {
           </p>
           <h2
             id="faq-heading"
-            className="mt-4 max-w-2xl text-4xl leading-[0.98] font-semibold tracking-[-0.045em] text-foreground sm:text-5xl"
+            className="mt-4 max-w-2xl text-3xl mdLtext-5xl leading-[0.98] font-semibold tracking-[-0.045em] text-foreground sm:text-5xl"
           >
             Frequently asked questions
           </h2>

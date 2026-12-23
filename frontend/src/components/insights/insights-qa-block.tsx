@@ -67,11 +67,11 @@ export function InsightsQaBlock({
   }
 
   const list = (
-    <div className="max-w-7xl space-y-10">
+    <div className="max-w-8xl space-y-10">
       {items.map((item) => (
         <div key={item.id} className="space-y-3">
-          <h3 className="font-body text-2xl font-semibold tracking-tight text-foreground underline decoration-primary decoration-1 underline-offset-4">
-            {item.question}
+          <h3 className="font-body text-xl md:text-3xl font-semibold tracking-tight text-foreground underline decoration-primary decoration-1 underline-offset-4">
+         # {item.question}
           </h3>
           <div
             className="rich-html text-justify text-sm leading-relaxed text-muted-foreground sm:text-[0.95rem]"

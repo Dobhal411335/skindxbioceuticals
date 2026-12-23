@@ -5,10 +5,6 @@ import { useCallback, useEffect, useState } from "react";
 import { Boxes, Eye, Filter, Package, Pencil } from "lucide-react";
 
 import { AdminAppShell } from "@/components/layout/admin-app-shell";
-import {
-  StockQtyBadge,
-  variantQtyLabel,
-} from "@/components/stock-management/stock-qty-badge";
 import { UpdateStockQtyModal } from "@/components/stock-management/update-stock-qty-modal";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -428,26 +424,11 @@ export function StockManagementPage({ siteCode }: { siteCode: SiteCode }) {
                               )}
                             </div>
                           </TableCell>
-                          <TableCell>
-                            {product.variants.length === 0 ? (
-                              <StockQtyBadge qty={0} />
-                            ) : product.isSimpleOffer ? (
-                              <StockQtyBadge qty={product.quantity} />
-                            ) : (
-                              <div className="flex max-w-[220px] flex-col gap-1">
-                                {product.variants.map((variant) => (
-                                  <StockQtyBadge
-                                    key={variant.id}
-                                    qty={variant.quantity}
-                                    label={variantQtyLabel(
-                                      variant.sizeLabel,
-                                      variant.colorLabel,
-                                      variant.name,
-                                    )}
-                                  />
-                                ))}
-                              </div>
-                            )}
+
+                          <TableCell className="whitespace-nowrap text-sm font-medium tabular-nums">
+                            {product.variants.length === 0
+                              ? "0 items"
+                              : `${product.quantity} items`}
                           </TableCell>
                           <TableCell>
                             <Badge variant={statusBadgeVariant(product.status)}>
@@ -478,7 +459,7 @@ export function StockManagementPage({ siteCode }: { siteCode: SiteCode }) {
                                 }}
                               >
                                 <Pencil className="size-3.5" />
-                                Update qty
+                                Update qtys
                               </Button>
                             </div>
                           </TableCell>

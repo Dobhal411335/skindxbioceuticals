@@ -2,17 +2,11 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Handshake, LayoutDashboard, LogOut, User } from "lucide-react";
 
 import { UserAvatar } from "@/components/account/user-avatar";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -46,17 +40,7 @@ export function HeaderAccountMenu() {
   const { user, isLoading, isAuthenticated } = useAuth();
   const dispatch = useAppDispatch();
   const router = useRouter();
-  const [mobileOpen, setMobileOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
-  const [isNarrow, setIsNarrow] = useState(false);
-
-  useEffect(() => {
-    const media = window.matchMedia("(max-width: 639px)");
-    const sync = () => setIsNarrow(media.matches);
-    sync();
-    media.addEventListener("change", sync);
-    return () => media.removeEventListener("change", sync);
-  }, []);
 
   const prefetchGuestAuthRoutes = () => {
     if (typeof router.prefetch !== "function") return;
@@ -75,7 +59,6 @@ export function HeaderAccountMenu() {
       clearGuestCart();
       clearAccountCartCache();
       clearGuestWishlist();
-      setMobileOpen(false);
       showSuccess("Logged out successfully.", { id: "auth.logout.success" });
       if (!result.serverRevoked) {
         router.push("/?logout=partial");
@@ -92,71 +75,6 @@ export function HeaderAccountMenu() {
   }
 
   if (!isAuthenticated || !user) {
-    if (isNarrow) {
-      return (
-        <>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="gap-1.5 px-2"
-            aria-label="Sign in"
-            onClick={() => {
-              prefetchGuestAuthRoutes();
-              setMobileOpen(true);
-            }}
-          >
-            <User className="size-5" />
-            <span className="text-sm font-medium">Sign in</span>
-          </Button>
-          <Dialog
-            open={mobileOpen}
-            onOpenChange={(open) => {
-              if (open) prefetchGuestAuthRoutes();
-              setMobileOpen(open);
-            }}
-          >
-            <DialogContent className="sm:max-w-sm">
-              <DialogHeader>
-                <DialogTitle>Sign in</DialogTitle>
-              </DialogHeader>
-              <div className="mt-2 flex flex-col gap-1">
-                <Button variant="ghost" className="justify-start gap-2" asChild>
-                  <Link
-                    href="/account/login"
-                    prefetch
-                    onClick={() => setMobileOpen(false)}
-                  >
-                    <User className="size-4" />
-                    Sign in
-                  </Link>
-                </Button>
-                <Button variant="ghost" className="justify-start gap-2" asChild>
-                  <Link
-                    href="/account/register"
-                    prefetch
-                    onClick={() => setMobileOpen(false)}
-                  >
-                    <User className="size-4" />
-                    Create account
-                  </Link>
-                </Button>
-                <Button variant="ghost" className="justify-start gap-2" asChild>
-                  <Link
-                    href="/distributor/login"
-                    prefetch
-                    onClick={() => setMobileOpen(false)}
-                  >
-                    <Handshake className="size-4" />
-                    Distributor login
-                  </Link>
-                </Button>
-              </div>
-            </DialogContent>
-          </Dialog>
-        </>
-      );
-    }
-
     return (
       <DropdownMenu
         onOpenChange={(open) => {
@@ -230,47 +148,6 @@ export function HeaderAccountMenu() {
       </div>
     </div>
   );
-
-  if (isNarrow) {
-    return (
-      <>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="rounded-full"
-          aria-label={isVendor ? "Open vendor menu" : "Open account menu"}
-          onClick={() => setMobileOpen(true)}
-        >
-          <UserAvatar user={user} />
-        </Button>
-        <Dialog open={mobileOpen} onOpenChange={setMobileOpen}>
-          <DialogContent className="sm:max-w-sm">
-            <DialogHeader>
-              <DialogTitle>{isVendor ? "Vendor account" : "Account"}</DialogTitle>
-            </DialogHeader>
-            {profileSummary}
-            <div className="mt-2 flex flex-col gap-1">
-              <Button variant="ghost" className="justify-start gap-2" asChild>
-                <Link href={dashboardHref} onClick={() => setMobileOpen(false)}>
-                  <LayoutDashboard className="size-4" />
-                  {dashboardLabel}
-                </Link>
-              </Button>
-              <Button
-                variant="ghost"
-                className="justify-start gap-2"
-                disabled={loggingOut}
-                onClick={() => void handleLogout()}
-              >
-                <LogOut className="size-4" />
-                {loggingOut ? "Signing out…" : "Log out"}
-              </Button>
-            </div>
-          </DialogContent>
-        </Dialog>
-      </>
-    );
-  }
 
   return (
     <DropdownMenu>

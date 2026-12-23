@@ -22,7 +22,7 @@ export function InsightsQaSection({ items = [] }: InsightsQaSectionProps) {
         <div>
           <h2
             id="insights-qa-heading"
-            className="font-body text-4xl font-semibold tracking-tight text-secondary"
+            className="font-body text-3xl md:text-4xl font-semibold tracking-tight text-secondary"
           >
             #{insightsQaIntro.title}
           </h2>

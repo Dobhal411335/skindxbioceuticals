@@ -13,7 +13,10 @@ import {
 import { ToastHost } from "@/lib/toast";
 import { adminLogin, fetchMe, logout as apiLogout } from "@/services/api/auth";
 import { ApiError } from "@/services/api/errors";
-import { tokenStore } from "@/services/api/token-store";
+import {
+  ADMIN_REFRESH_STORAGE_KEY,
+  tokenStore,
+} from "@/services/api/token-store";
 import type { AuthSite, AuthUser } from "@/types/auth";
 
 interface AuthContextValue {
@@ -84,8 +87,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     void bootstrap();
+
+    function handleStorage(event: StorageEvent) {
+      if (event.key === ADMIN_REFRESH_STORAGE_KEY && !event.newValue) {
+        tokenStore.setAccessToken(null);
+        setUser(null);
+        setSites([]);
+      }
+    }
+
+    window.addEventListener("storage", handleStorage);
     return () => {
       cancelled = true;
+      window.removeEventListener("storage", handleStorage);
     };
   }, []);
 

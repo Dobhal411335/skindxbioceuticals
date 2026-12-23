@@ -46,7 +46,10 @@ export function SiteHeader() {
   const navLinks = useNavbarSections();
 
   const brandName = company.companyName?.trim() || "SkinDx";
-  const logoUrl = company.mainLogo?.url?.trim() || company.mobileUiLogo?.url?.trim() || "";
+  const desktopLogoUrl =
+    company.mainLogo?.url?.trim() || company.mobileUiLogo?.url?.trim() || "";
+  const mobileLogoUrl =
+    company.mobileUiLogo?.url?.trim() || company.mainLogo?.url?.trim() || "";
   const email = company.emails?.[0]?.trim() || "";
   const address = company.officeAddresses?.[0]?.trim() || "";
   const mapHref =
@@ -96,7 +99,7 @@ export function SiteHeader() {
   return (
     <>
       {showUtilityBar && (
-        <div className="border-b border-white/50 bg-[#14272E]">
+        <div className="hidden md:block border-b border-white/50 bg-[#14272E]">
           <div className="md:px-10 px-5 flex w-full items-center justify-between gap-4 py-2 text-xs text-white">
             {address ? (
               mapHref ? (
@@ -146,25 +149,45 @@ export function SiteHeader() {
       )}
 
       <header className="sticky top-0 z-40 bg-[#14272E] backdrop-blur supports-backdrop-filter:bg-[#14272E] border-b border-white/50">
-        <div className="mx-10 flex items-center gap-3 py-3 lg:py-4">
+        <div className="mx-auto flex w-full items-center gap-2 px-4 py-3 sm:px-6 lg:gap-3 lg:px-10 lg:py-4">
           <MobileNav />
 
           <Link
             href="/"
-            className="flex items-center gap-2 font-display text-2xl font-semibold tracking-tight text-white transition-opacity duration-200 hover:opacity-90 sm:text-3xl"
+            className="flex shrink-0 items-center gap-2 font-display text-xl font-semibold tracking-tight text-white transition-opacity duration-200 hover:opacity-90 sm:text-3xl"
             aria-label={brandName}
           >
-            {logoUrl ? (
-              <span className="relative block h-10 w-[140px] sm:h-11 sm:w-[160px]">
-                <Image
-                  src={logoUrl}
-                  alt={brandName}
-                  fill
-                  className="object-contain object-left"
-                  sizes="160px"
-                  priority
-                />
-              </span>
+            {mobileLogoUrl || desktopLogoUrl ? (
+              <>
+                {mobileLogoUrl ? (
+                  <span className="relative block h-9 w-[124px] lg:hidden">
+                    <Image
+                      src={mobileLogoUrl}
+                      alt={brandName}
+                      fill
+                      className="object-contain object-left"
+                      sizes="124px"
+                      priority
+                    />
+                  </span>
+                ) : (
+                  <span className="lg:hidden">{brandName}</span>
+                )}
+                {desktopLogoUrl ? (
+                  <span className="relative hidden h-11 w-[160px] lg:block">
+                    <Image
+                      src={desktopLogoUrl}
+                      alt={brandName}
+                      fill
+                      className="object-contain object-left"
+                      sizes="160px"
+                      priority
+                    />
+                  </span>
+                ) : (
+                  <span className="hidden lg:inline">{brandName}</span>
+                )}
+              </>
             ) : (
               brandName
             )}
@@ -317,7 +340,7 @@ export function SiteHeader() {
             </DropdownMenuContent>
           </DropdownMenu>
 
-          <div className="ml-1 flex items-center gap-1 text-white/90 [&_button:hover]:bg-white/10 [&_button:hover]:text-white [&_button]:text-white/90">
+          <div className="ml-auto flex shrink-0 items-center gap-0.5 text-white/90 sm:gap-1 lg:ml-1 [&_button:hover]:bg-white/10 [&_button:hover]:text-white [&_button]:text-white/90">
             <HeaderSearchButton />
             <HeaderAccountMenu />
             <HeaderWishlistButton />

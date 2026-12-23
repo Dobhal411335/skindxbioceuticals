@@ -15,7 +15,7 @@ export function SpecialsHeader({ promo = FALLBACK_ABOUT_US_BANNER.promo }: Speci
           </div>
           <h2
             id="specials-heading"
-            className="mt-8 max-w-md text-6xl leading-[0.96] font-semibold tracking-[-0.05em] text-[#17252b]"
+            className="mt-8 max-w-md text-3xl md:text-6xl leading-[0.96] font-semibold tracking-[-0.05em] text-[#17252b]"
           >
             {promo.title}
           </h2>

@@ -15,7 +15,7 @@ type OurServicesProps = Pick<
 
 function ServiceImage({ service }: { service: StorefrontService }) {
   return service.image.src ? (
-    <div className="relative min-h-72 overflow-hidden rounded-2xl bg-muted sm:min-h-96 lg:min-h-[28rem]">
+    <div className="relative min-h-90 overflow-hidden rounded-2xl bg-muted sm:min-h-96 lg:min-h-[28rem]">
       <Image
         src={service.image.src}
         alt={service.image.alt}
@@ -48,7 +48,7 @@ export function OurServices({ servicesHeading, servicesViewAll, services }: OurS
             </p>
             <h2
               id="our-services-heading"
-              className="mt-2 max-w-xl text-4xl font-semibold tracking-tight text-[#1d2b3f] sm:text-5xl"
+              className="mt-2 max-w-md text-3xl md:text-5xl font-semibold tracking-tight text-[#1d2b3f] sm:text-5xl"
             >
               {servicesHeading}
             </h2>
@@ -70,14 +70,14 @@ export function OurServices({ servicesHeading, servicesViewAll, services }: OurS
             </div>
             <Link
               href={servicesViewAll.href}
-              className="mt-7 inline-flex items-center gap-2 text-md font-medium text-primary hover:underline"
+              className="inline-flex items-center gap-2 mt-5 px-3 text-md font-medium text-primary hover:underline"
             >
               {servicesViewAll.label}
               <ArrowUpRight className="size-4" />
             </Link>
           </div>
 
-          <article className="rounded-3xl bg-white p-5 shadow-sm sm:p-7">
+          <article className="rounded-3xl bg-white p-4 shadow-sm sm:p-7">
             <div className="grid gap-6 sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)] sm:items-center">
               <ServiceImage service={service} />
               <div className="flex flex-col justify-between gap-5">

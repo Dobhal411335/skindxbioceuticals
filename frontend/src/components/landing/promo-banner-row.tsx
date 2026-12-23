@@ -74,14 +74,14 @@ function PromoTile({ item, index }: { item: StorefrontPromoBanner; index: number
         aria-hidden
         className={`absolute right-0 bottom-0 h-24 w-24 origin-bottom-right rounded-tl-[20px] ${tone.accent} transition-transform duration-300 ease-out group-hover:scale-110 sm:h-28 sm:w-28`}
       />
-      <div className="relative z-10 flex max-w-[88%] flex-col justify-center gap-2.5 p-6 sm:max-w-[82%] sm:p-7">
+      <div className="relative z-10 flex max-w-[95%] flex-col justify-center gap-2.5 p-6 sm:max-w-[82%] sm:p-7">
         {item.miniHeading ? (
-          <p className={`text-[12px] font-bold tracking-[0.12em] uppercase ${tone.eyebrow}`}>
+          <p className={`text-[13px] font-bold tracking-[0.12em] uppercase ${tone.eyebrow}`}>
             {item.miniHeading}
           </p>
         ) : null}
         {item.heading ? (
-          <h3 className="text-xl leading-snug font-semibold text-[#07151d] sm:text-[1.65rem]">
+          <h3 className="text-2xl leading-snug font-semibold text-[#07151d] sm:text-[1.65rem]">
             {item.heading}
           </h3>
         ) : null}
@@ -109,15 +109,15 @@ export function PromoBannerRow({ items = FALLBACK_PROMO_BANNERS }: PromoBannerRo
     return null;
   }
 
-  const showControls = items.length > 3;
+  const showControls = items.length > 2;
 
   return (
     <section className="container-page py-12 lg:py-16" aria-label="Promotional banners">
       <Carousel opts={{ align: "start", loop: showControls }} className="w-full">
         {showControls ? (
           <div className="mb-4 flex justify-end gap-2">
-            <CarouselPrevious className="static inset-auto size-8 translate-y-0 border-border bg-background/90 text-foreground shadow-sm" />
-            <CarouselNext className="static inset-auto size-8 translate-y-0 border-border bg-background/90 text-foreground shadow-sm" />
+            <CarouselPrevious className="static inset-auto size-12 translate-y-0 border-2 border-border bg-background/90 text-foreground shadow-sm" />
+            <CarouselNext className="static inset-auto size-12 translate-y-0 border-2 border-border bg-background/90 text-foreground shadow-sm" />
           </div>
         ) : null}
 

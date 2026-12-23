@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowUpRight, Clock3, Droplets, Eye, ShoppingCart, Star } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Clock3, Droplets, Eye, ShoppingCart, Star } from "lucide-react";
 
 import {
   ProductDiscountBadge,
@@ -62,7 +62,7 @@ function ProductListItem({
               alt={product.name}
               fill
               className="object-cover transition-transform duration-300 group-hover:scale-105"
-              sizes="64px"
+              sizes="74px"
             />
           </Link>
           {discountPercent != null ? (
@@ -93,7 +93,7 @@ function ProductListItem({
           </p>
           <Link
             href={`/products/${product.slug}`}
-            className="mt-1 truncate text-md line-clamp-2 font-semibold transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="mt-1 line-clamp-2 text-md font-semibold transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {product.name}
           </Link>
@@ -294,7 +294,7 @@ export function ProductHighlightColumns({ highlights }: ProductHighlightColumnsP
           Product FAQ
         </h2>
         <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-12">
-          <div className="flex min-h-[33.25rem] flex-col rounded-xl bg-card p-5 shadow-sm lg:col-span-4">
+          <div className="flex min-h-[33.25rem] flex-col rounded-xl bg-card p-4 shadow-sm lg:col-span-4">
             <div className="flex items-center justify-between gap-4">
               <h3 className="text-xl font-semibold">Recently added</h3>
               <Clock3 className="size-5 text-primary" aria-hidden />
@@ -308,14 +308,14 @@ export function ProductHighlightColumns({ highlights }: ProductHighlightColumnsP
               href="/category"
               className="mt-auto inline-flex items-center gap-1 pt-6 text-md font-semibold text-primary hover:underline"
             >
-              See new arrivals <span aria-hidden>›</span>
-            </Link>
+              See new arrivals &nbsp;<span aria-hidden><ArrowRight className="size-3"/></span>
+            </Link> 
           </div>
 
           <Card className="group relative min-h-[33.25rem] rounded-xl border-0 bg-card shadow-sm lg:col-span-4">
             <CardContent className="flex h-full flex-col p-4">
               <div className="mb-4 flex items-center justify-between gap-3">
-                <span className="rounded-full bg-[#b7ebdf] px-3 py-1 text-[10px] font-semibold tracking-[0.08em] text-black uppercase">
+                <span className="rounded-full bg-[#b7ebdf] px-4 py-1 text-[10px] font-semibold tracking-[0.08em] text-black uppercase">
                   Product of the month
                 </span>
                 <div

@@ -160,10 +160,10 @@ export function SiteFooter() {
     <footer className="mt-auto border-t border-border bg-surface">
       <div className="container-page grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-5 lg:gap-8">
         <div>
-          <h2 className="mb-4 text-base font-semibold text-foreground">
+          <h2 className="mb-4 text-xl md:text-base font-bold text-foreground">
             Contact Us
           </h2>
-          <ul className="space-y-3 text-sm text-muted-foreground">
+          <ul className="space-y-3 text-sm text-foreground">
             {addresses.map((text) => (
               <li key={text} className="flex items-start gap-2.5">
                 <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden />
@@ -203,7 +203,7 @@ export function SiteFooter() {
 
         {columns.map((column) => (
           <div key={column.title}>
-            <h2 className="mb-4 text-base font-semibold text-foreground">
+            <h2 className="mb-4 text-base font-bold text-foreground">
               {column.title}
             </h2>
             <ul className="space-y-2.5 text-sm">
@@ -211,7 +211,7 @@ export function SiteFooter() {
                 <li key={link.label}>
                   <Link
                     href={link.href}
-                    className="text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="text-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     {link.label}
                   </Link>
@@ -227,7 +227,7 @@ export function SiteFooter() {
       <div className="container-page grid gap-10 py-12 lg:grid-cols-[1.1fr_1.4fr_1fr] lg:items-start lg:gap-12">
         <div>
           {footerLogoSrc ? (
-            <div className="relative mb-4 h-12 w-[180px]">
+            <div className="relative mb-4 h-15 w-[180px]">
               <Image
                 src={footerLogoSrc}
                 alt={brandName}

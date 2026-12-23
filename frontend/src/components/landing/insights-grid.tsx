@@ -64,7 +64,7 @@ function InsightCardItem({ card }: { card: StorefrontInsightCard }) {
         </h3>
         {hasDescription ? (
           <div
-            className="rich-html text-sm leading-relaxed text-muted-foreground"
+            className="rich-html text-justify text-sm leading-relaxed text-muted-foreground"
             dangerouslySetInnerHTML={{ __html: fullDescription }}
           />
         ) : null}
@@ -105,7 +105,7 @@ export function InsightsGrid({ insights }: InsightsGridProps) {
   const showControls = cards.length > 3;
 
   return (
-    <section className="w-full bg-white py-14 sm:py-16" aria-labelledby="insights-heading">
+    <section className="w-full bg-white py-10 sm:py-16" aria-labelledby="insights-heading">
       <div className="container-page">
         <div className="mb-8 flex items-end justify-between gap-4">
           <div>
@@ -114,7 +114,7 @@ export function InsightsGrid({ insights }: InsightsGridProps) {
             </p>
             <h2
               id="insights-heading"
-              className="mt-5 max-w-2xl text-4xl leading-[0.98] font-semibold tracking-[-0.045em] text-foreground sm:text-5xl"
+              className="mt-5 max-w-2xl text-3xl md:text-5xl leading-[0.98] font-semibold tracking-[-0.045em] text-foreground sm:text-5xl"
             >
               Continue exploring.
             </h2>
