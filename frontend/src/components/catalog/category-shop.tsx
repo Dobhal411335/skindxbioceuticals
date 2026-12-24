@@ -334,11 +334,14 @@ export function CategoryShop({
                   Filters
                 </Button>
               </SheetTrigger>
-              <SheetContent side="left" className="w-[min(100%,320px)] overflow-y-auto">
+              <SheetContent
+                side="left"
+                className="w-[min(92vw,380px)] overflow-y-auto sm:max-w-md"
+              >
                 <SheetHeader>
                   <SheetTitle>Filters</SheetTitle>
                 </SheetHeader>
-                <div className="mt-4">{filters}</div>
+                <div className="mt-4 px-5 pb-6">{filters}</div>
               </SheetContent>
             </Sheet>
           </div>

@@ -45,6 +45,7 @@ export function UserAvatar({
           <AvatarImage
             src={imageUrl}
             alt={`${name} profile photo`}
+            referrerPolicy="no-referrer"
             data-testid="user-avatar-image"
           />
         ) : null}

@@ -189,7 +189,7 @@ const WebpageHero = ({
   const hasHeroImage = Boolean(bannerImageDesktop || bannerImageMobile);
 
   return (
-    <section className="relative flex min-h-screen items-end overflow-hidden bg-[#102a33] px-6 py-20 text-white sm:px-10 md:px-16 lg:px-[10%] lg:py-28">
+    <section className="relative flex md:min-h-screen items-end overflow-hidden bg-[#102a33] px-6 py-20 text-white sm:px-10 md:px-16 lg:px-[10%] lg:py-28">
       {hasHeroImage ? (
         <>
           {bannerImageMobile ? (
@@ -281,7 +281,7 @@ const ImageDotsCarousel = ({
             alt={alt}
             fill
             sizes="(max-width: 768px) 100vw, 50vw"
-            className="object-cover"
+            className="object-fit"
           />
         </div>
       </ContentImageFrame>
@@ -580,9 +580,20 @@ const ShareCard = ({ slug }) => {
   );
 };
 
+const Mini = ({ children, light = false }: { children?: string; light?: boolean }) =>
+  children ? (
+    <p
+      className={`inline-flex items-center gap-3 border-b pb-2 font-ui text-xs md:text-[12px] font-bold uppercase tracking-normal md:tracking-[.2em] ${light ? "border-[#e6a276] text-[#e6a276]" : "border-[#c96e42] text-[#c96e42]"}`}
+    >
+      <span className="hidden md:block h-px w-9 bg-current" aria-hidden="true" />
+      {children}
+    </p>
+  ) : null;
+
 
 
 export {
+  Mini,
   isFilledText,
   cleanTextArray,
   cleanObjectArray,

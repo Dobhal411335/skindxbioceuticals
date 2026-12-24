@@ -3,18 +3,9 @@
 import Link from "next/link";
 import { ArrowUpRight, Plus } from "lucide-react";
 import { useState } from "react";
-import { HtmlBlock, isFilledText } from "@/features/webpages/webpage-shared";
+import { HtmlBlock, isFilledText,Mini } from "@/features/webpages/webpage-shared";
 import type { StorefrontWebpage } from "@/features/webpages/webpage.types";
 
-const Mini = ({ children, light = false }: { children?: string; light?: boolean }) =>
-  children ? (
-    <p
-      className={`inline-flex items-center gap-3 border-b pb-2 font-ui text-[10px] font-bold uppercase tracking-[.2em] ${light ? "border-[#d68b64] text-[#d68b64]" : "border-[#bd6d4b] text-[#bd6d4b]"}`}
-    >
-      <span className="h-px w-8 bg-current" />
-      {children}
-    </p>
-  ) : null;
 const Copy = ({
   html,
   light = false,
@@ -49,7 +40,7 @@ export function Design15Page({ data }: { data: StorefrontWebpage }) {
           <Copy html={data.design15HeroDescription} light className="mt-10 max-w-2xl text-base" />
         </div>
       </section>
-      <section className="px-6 py-24 sm:px-10 md:px-16 lg:px-[9.5%] lg:py-28">
+      <section className="px-6 py-10 md:py-24 sm:px-10 md:px-16 lg:px-[9.5%] lg:py-28">
         <div className="mx-auto flex max-w-7xl flex-col gap-14 md:flex-row md:items-start md:gap-20">
           <div className="w-full md:sticky md:top-28 md:w-[42%] md:shrink-0 md:self-start">
             <Mini>{data.design15NoticeMiniHeading}</Mini>
@@ -88,25 +79,30 @@ export function Design15Page({ data }: { data: StorefrontWebpage }) {
           </div>
         </div>
       </section>
-      <section className="px-6 py-24 sm:px-10 md:px-16 lg:px-[9.5%] lg:py-28">
+      <section className="px-6 py-10 md:py-24 sm:px-10 md:px-16 lg:px-[10%]">
         <div className="mx-auto max-w-7xl">
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {cards.map((card, i) => (
-              <Link
-                href={card.url || "#"}
-                key={i}
-                className="group flex min-h-[125px] items-center gap-4 rounded-2xl border border-white/90 bg-[#fcfaf6] p-5 shadow-[0_12px_26px_rgba(74,54,34,.07)] transition duration-300 hover:-translate-y-2 hover:bg-white hover:shadow-[0_20px_34px_rgba(74,54,34,.14)]"
-              >
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#f6e9dc] text-[13px] font-bold text-[#bd6d4b] transition group-hover:bg-[#cf754d] group-hover:text-white">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <span className="min-w-0 flex-1">
-                  <h3 className="text-xl font-semibold">{card.heading}</h3>
-                  <Copy html={card.description} className="mt-1 text-sm" />
-                </span>
-                <ArrowUpRight className="size-6 text-[#bd6d4b] transition duration-300 group-hover:translate-x-1 group-hover:-translate-y-1" />
-              </Link>
-            ))}
+                <Link
+                  href={card.url || "#"}
+                  key={i}
+                  className="group grid min-h-[125px] grid-cols-[auto_minmax(0,1fr)_auto] content-start items-center gap-x-3 gap-y-3 rounded-xl border border-[#e8e4df] bg-[#fdfcfa] p-5 text-[#071c2b] shadow-[0_15px_30px_rgba(67,53,37,.05)] transition duration-300 hover:-translate-y-2 hover:border-[#cf7b52] hover:bg-[#cf7b52] hover:text-white hover:shadow-[0_22px_40px_rgba(67,53,37,.14)] sm:gap-x-4"
+                >
+                  <span className="col-start-1 row-start-1 flex size-11 shrink-0 items-center justify-center rounded-lg border border-[#f1d8c8] bg-[#f8ede7] font-label text-xs font-bold text-[#b45d3e] transition-colors duration-300 group-hover:border-white/30 group-hover:bg-white/15 group-hover:text-white">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <h3 className="col-start-2 row-start-1 min-w-0 font-title text-lg font-semibold leading-snug text-[#071c2b] transition-colors duration-300 group-hover:text-white">
+                    {card.heading}
+                  </h3>
+                  <ArrowUpRight className="col-start-3 row-start-1 size-5 shrink-0 text-[#b45d3e] transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white" />
+                  <div className="col-span-3 row-start-2 min-w-0">
+                    <Copy
+                      html={card.description}
+                      className="text-sm transition-colors duration-300 group-hover:[&_p]:!text-white"
+                    />
+                  </div>
+                </Link>
+              ))}
           </div>
         </div>
       </section>

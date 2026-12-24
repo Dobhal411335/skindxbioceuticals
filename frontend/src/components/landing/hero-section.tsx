@@ -249,13 +249,13 @@ function MultiImageSlide({ slide }: { slide: StorefrontHeroSlide }) {
 
   return (
     <div
-      className={`relative flex ${HERO_FRAME} items-center justify-center border-b border-[#263b43] bg-[#14272e] text-white`}
+      className={`relative flex ${HERO_FRAME} items-center justify-center border-b border-border bg-primary text-primary-foreground`}
     >
       <div className="container-page flex h-full w-full flex-col items-center justify-center gap-4 py-4 sm:gap-6 sm:py-8 lg:flex-row lg:justify-center lg:gap-[18%] lg:py-12">
         <div className="order-2 max-w-xl text-center lg:order-1 lg:text-left">
           {slide.miniHeading ? (
-            <div className="flex items-center justify-center gap-3 text-[11px] font-semibold tracking-[0.18em] text-[#e7aa87] uppercase lg:justify-start">
-              <span className="h-px w-8 bg-[#d9794c]" aria-hidden />
+            <div className="flex items-center justify-center gap-3 text-[11px] font-semibold tracking-[0.18em] text-soft-mint uppercase lg:justify-start">
+              <span className="h-px w-8 bg-secondary" aria-hidden />
               <span>{slide.miniHeading}</span>
             </div>
           ) : null}
@@ -263,7 +263,7 @@ function MultiImageSlide({ slide }: { slide: StorefrontHeroSlide }) {
             {accentLastWord(slide.mainHeading)}
           </h2>
           {slide.description ? (
-            <p className="mt-2.5 line-clamp-3 max-w-lg text-sm leading-relaxed text-[#b5c2c6] sm:mt-5 sm:line-clamp-none sm:text-base lg:mt-7 lg:text-lg">
+            <p className="mt-2.5 line-clamp-3 max-w-lg text-sm leading-relaxed text-primary-foreground/80 sm:mt-5 sm:line-clamp-none sm:text-base lg:mt-7 lg:text-lg">
               {slide.description}
             </p>
           ) : null}
@@ -272,7 +272,7 @@ function MultiImageSlide({ slide }: { slide: StorefrontHeroSlide }) {
               <Button
                 asChild
                 size="lg"
-                className="rounded-full border border-[#d9794c] bg-[#d9794c] px-5 py-4 text-xs text-white hover:bg-[#bd613c] sm:px-7 sm:py-6 sm:text-sm"
+                className="rounded-full border border-secondary bg-secondary px-5 py-4 text-xs text-secondary-foreground hover:bg-secondary/90 sm:px-7 sm:py-6 sm:text-sm"
               >
                 <Link href={slide.buttonUrl}>
                   {slide.buttonLabel} <ArrowUpRight className="ml-1.5 size-4 sm:ml-2" />
@@ -284,7 +284,7 @@ function MultiImageSlide({ slide }: { slide: StorefrontHeroSlide }) {
                 asChild
                 size="lg"
                 variant="outline"
-                className="rounded-full border-white/35 bg-transparent px-5 py-4 text-xs text-white hover:bg-white/10 hover:text-white sm:px-7 sm:py-6 sm:text-sm"
+                className="rounded-full border-primary-foreground/35 bg-transparent px-5 py-4 text-xs text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground sm:px-7 sm:py-6 sm:text-sm"
               >
                 <Link href={slide.button2Url}>
                   {slide.button2Label} <ArrowUpRight className="ml-1.5 size-4 sm:ml-2" />
@@ -316,7 +316,7 @@ function MultiImageSlide({ slide }: { slide: StorefrontHeroSlide }) {
               <div className="text-sm leading-none tracking-[0.18em] text-[#f0a15f] sm:text-base" aria-label="5 out of 5 stars">
                 ★★★★★
               </div>
-              <p className="mt-1 text-xs font-medium text-[#b5c2c6] sm:mt-2 sm:text-base">
+              <p className="mt-1 text-xs font-medium text-primary-foreground/80 sm:mt-2 sm:text-base">
                 Trusted by 180+ leadership teams worldwide
               </p>
             </div>

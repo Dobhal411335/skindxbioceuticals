@@ -59,7 +59,7 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
               href={href}
               className="group grid overflow-hidden rounded-2xl border border-border bg-card duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:grid-cols-[minmax(10rem,38%)_minmax(0,1fr)]"
             >
-              <div className="relative aspect-[16/10] overflow-hidden bg-surface sm:aspect-auto sm:min-h-[11.5rem]">
+              <div className="relative aspect-[16/12] overflow-hidden bg-surface sm:aspect-auto sm:min-h-[11.5rem]">
                 {category.imageUrl ? (
                   <Image
                     src={category.imageUrl}
@@ -78,12 +78,12 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
               </div>
 
               <div className="flex flex-col gap-2.5 px-5 py-5 sm:px-6 sm:py-6">
-                <h2 className="text-xl leading-snug font-semibold tracking-[-0.02em] text-foreground transition-colors group-hover:text-[#ef6a24] sm:text-2xl">
+                <h2 className="text-xl leading-snug font-semibold tracking-[-0.02em] text-foreground transition-colors group-hover:text-primary sm:text-2xl">
                   {category.name}
                 </h2>
 
                 {meta ? (
-                  <p className="text-xs font-semibold tracking-[0.14em] text-[#ef6a24] uppercase">
+                  <p className="text-xs font-semibold tracking-[0.14em] text-black uppercase">
                     {meta.count} {meta.label}
                   </p>
                 ) : null}
@@ -97,7 +97,7 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
                   />
                 ) : null}
 
-                <span className="mt-auto inline-flex items-center gap-1.5 pt-2 text-sm font-semibold text-[#ef6a24] transition-colors group-hover:text-[#d95e1e]">
+                <span className="mt-auto inline-flex items-center gap-1.5 pt-2 text-sm font-semibold text-black transition-colors group-hover:text-primary">
                   Explore category
                   <ArrowRight
                     className="size-4 transition-transform duration-300 group-hover:translate-x-0.5"

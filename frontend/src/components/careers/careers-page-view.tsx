@@ -36,7 +36,7 @@ export function CareersPageView() {
   return (
     <>
       <section
-        className="relative flex min-h-[600px] items-end overflow-hidden bg-[#102832] px-6 py-20 text-white sm:px-10 md:px-16 lg:px-[10%] lg:py-28"
+        className="relative flex md:min-h-[600px] items-end overflow-hidden bg-[#102832] px-6 py-20 text-white sm:px-10 md:px-16 lg:px-[10%] lg:py-28"
         aria-label="Careers banner"
       >
         <div className="absolute inset-0 overflow-hidden">
@@ -58,10 +58,10 @@ export function CareersPageView() {
             <span className="h-px w-8 bg-current" />
             Careers
           </p>
-          <h1 className="mt-6 max-w-3xl text-5xl font-medium leading-[.93] tracking-[-.055em] sm:text-7xl lg:text-[clamp(4rem,7vw,4.6rem)]">
+          <h1 className="mt-6 max-w-3xl text-3xl font-medium leading-[.93] tracking-[-.055em] sm:text-7xl lg:text-[clamp(4rem,7vw,4.6rem)]">
             {careersPage.bannerLine}
           </h1>
-          <p className="mt-8 max-w-xl text-xl leading-7 text-white/90">
+          <p className="mt-8 max-w-xl md:text-xl leading-7 text-white/90">
             {careersPage.title}
           </p>
         </div>

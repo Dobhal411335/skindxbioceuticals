@@ -42,6 +42,8 @@ export const endpoints = {
       `/admin/sites/${siteCode}/hero-banners`,
     clinicalConfidence: (siteCode: string) =>
       `/admin/sites/${siteCode}/clinical-confidence`,
+    colorPalette: (siteCode: string) =>
+      `/admin/sites/${siteCode}/color-palette`,
     categories: (siteCode: string) =>
       `/admin/sites/${siteCode}/category`,
     category: (siteCode: string, categoryId: string) =>

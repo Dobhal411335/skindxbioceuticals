@@ -175,12 +175,12 @@ export function FrequentlyBought({ products }: FrequentlyBoughtProps) {
   return (
     <section className="w-full section-space bg-[#f7f3eb]">
       <div className="container-page mx-auto px-4 sm:px-6">
-        <h2 id="frequently-bought-together-heading" className="max-w-xl font-serif text-5xl leading-[0.98] tracking-[-0.04em] text-[#1c2a2e] mb-5"
-          >Frequently bought together</h2>
-          <div className="mt-5 h-1 w-20 rounded-full bg-gradient-to-r from-[#ef6a24] to-[#f0d8c9]" />
+        <h2 id="frequently-bought-together-heading" className="max-w-xl font-serif text-3xl md:text-5xl leading-[0.98] tracking-[-0.04em] text-[#1c2a2e] mb-5"
+        >Frequently bought together</h2>
+        <div className="mt-5 h-1 w-20 rounded-full bg-gradient-to-r from-[#ef6a24] to-[#f0d8c9]" />
         <div className="flex flex-col xl:flex-row gap-8 items-start w-full mt-5">
           <div className="relative min-w-0 flex-1 px-1 sm:px-4">
-            <Carousel opts={{ align: "start", loop: bundle.length > 3 }}>
+            <Carousel opts={{ align: "start", loop: bundle.length > 3 }} className="w-full">
               <CarouselContent className="-ml-4">
                 {bundle.map((item) => {
                   const priced = priceProductForRole({
@@ -199,7 +199,7 @@ export function FrequentlyBought({ products }: FrequentlyBoughtProps) {
                   return (
                     <CarouselItem
                       key={item.id}
-                      className="basis-full pl-4 sm:basis-1/2 lg:basis-1/3"
+                      className="basis-1/4 pl-4 sm:basis-1/2 lg:basis-1/3"
                     >
                       <article
                         className={cn(
@@ -350,7 +350,7 @@ export function FrequentlyBought({ products }: FrequentlyBoughtProps) {
             </Carousel>
           </div>
 
-          <div className="w-full max-w-sm flex-shrink-0 xl:sticky xl:top-24">
+                  <div className="mx-auto w-full max-w-sm flex-shrink-0 xl:mx-0 xl:sticky xl:top-24">
             <div className="bg-card rounded-xl border border-border px-8 py-6 flex flex-col gap-5 shadow-sm justify-center">
               <div className="flex flex-col items-center justify-center">
                 <p className="text-xl font-semibold text-black">Total for selected</p>

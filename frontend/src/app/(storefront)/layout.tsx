@@ -2,6 +2,10 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
 import { StorefrontShell } from "@/components/layout/storefront-shell";
+import {
+  buildColorPaletteCss,
+  getColorPalette,
+} from "@/features/color-palette/color-palette.service";
 import { getCompanyBasicInfo } from "@/features/company-basic-info/company-basic-info.service";
 import { getFooterConfig } from "@/features/footer/footer.service";
 import { getNavbarSections } from "@/features/navbar-sections/navbar-sections.service";
@@ -40,16 +44,20 @@ export default async function StorefrontLayout({
 }: {
   children: ReactNode;
 }) {
-  const [companyBasicInfo, navbarSections, footer, topAdvertisement] =
+  const [companyBasicInfo, navbarSections, footer, topAdvertisement, colorPalette] =
     await Promise.all([
       getCompanyBasicInfo(),
       getNavbarSections(),
       getFooterConfig(),
       getTopAdvertisement(),
+      getColorPalette(),
     ]);
+
+  const themeCss = buildColorPaletteCss(colorPalette);
 
   return (
     <CompanyBasicInfoProvider value={companyBasicInfo}>
+      <style id="storefront-color-palette">{themeCss}</style>
       <NavbarSectionsProvider value={navbarSections}>
         <FooterProvider value={footer}>
           <TopAdvertisementProvider value={topAdvertisement}>

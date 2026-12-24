@@ -9,6 +9,7 @@
   --color-foreground: var(--foreground);
   --color-surface: var(--surface);
   --color-surface-warm: var(--surface-warm);
+  --color-soft-mint: var(--soft-mint);
   --font-sans: var(--font-body);
   --font-mono: var(--font-mono-body);
   --font-heading: var(--font-display);
@@ -58,6 +59,7 @@
   --foreground: #17191c;
   --surface: #f6f7f8;
   --surface-warm: #f5eee5;
+  --soft-mint: #e7f2ed;
   --card: #ffffff;
   --card-foreground: #17191c;
   --popover: #ffffff;
@@ -270,6 +272,18 @@
   color: var(--primary);
   text-decoration: underline;
   text-underline-offset: 2px;
+}
+
+.rich-html.text-white a,
+.rich-html.\!text-white a,
+.text-white .rich-html a,
+.text-primary-foreground .rich-html a {
+  color: #ffffff;
+}
+
+.rich-html a:hover,
+.rich-html a.tiptap-link:hover {
+  opacity: 0.85;
 }
 
 .rich-html blockquote {

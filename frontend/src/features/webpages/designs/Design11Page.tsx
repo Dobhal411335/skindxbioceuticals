@@ -2,18 +2,10 @@
 import Link from "next/link";
 import { ArrowUpRight, Plus } from "lucide-react";
 import { useState } from "react";
-import { HtmlBlock, isFilledText } from "@/features/webpages/webpage-shared";
+import { HtmlBlock, isFilledText ,Mini} from "@/features/webpages/webpage-shared";
 import type { StorefrontWebpage } from "@/features/webpages/webpage.types";
 
-const Mini = ({ children, light = false }: { children?: string; light?: boolean }) =>
-  children ? (
-    <p
-      className={`inline-flex items-center gap-3 border-b pb-2 font-ui text-[11px] font-bold uppercase tracking-[.2em] ${light ? "border-[#d68b64] text-[#d68b64]" : "border-[#bd6d4b] text-[#bd6d4b]"}`}
-    >
-      <span className="h-px w-8 bg-current" />
-      {children}
-    </p>
-  ) : null;
+
   const Copy = ({
     html,
     light = false,

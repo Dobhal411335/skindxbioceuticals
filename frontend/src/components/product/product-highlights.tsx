@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, Plus } from "lucide-react";
+import { ChevronDown, ChevronUp, Plus } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
 
@@ -18,7 +18,7 @@ export function ProductHighlights({ highlights }: ProductHighlightsProps) {
 
   return (
     <section
-      className="w-full bg-[#f7f3eb] py-16 sm:py-20 lg:py-24"
+      className="w-full bg-[#f7f3eb] py-10 sm:py-20 lg:py-24"
       aria-labelledby="product-highlights-heading"
     >
       <div className="container-page grid gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-20">
@@ -49,7 +49,7 @@ export function ProductHighlights({ highlights }: ProductHighlightsProps) {
                 <div key={item.id} className="border-b border-[#d9cbbd]">
                   <button
                     type="button"
-                    className="flex w-full items-center justify-between gap-6 py-7 text-left text-lg font-semibold text-[#1c2a2e] transition-colors hover:text-[#a8735d] sm:text-xl"
+                    className="flex w-full items-center justify-between gap-6 py-7 text-left text-lg font-semibold text-[#1c2a2e] transition-colors hover:text-primary sm:text-xl"
                     aria-expanded={isOpen}
                     onClick={() => setOpenId(isOpen ? null : item.id)}
                   >
@@ -60,7 +60,7 @@ export function ProductHighlights({ highlights }: ProductHighlightsProps) {
                       transition={{ duration: 0.25, ease: "easeOut" }}
                       aria-hidden
                     >
-                      {isOpen ? <ChevronDown className="size-5" /> : <Plus className="size-5" />}
+                      {isOpen ? <ChevronUp className="size-5" /> : <ChevronUp className="size-5" />}
                     </motion.span>
                   </button>
                   <AnimatePresence initial={false}>

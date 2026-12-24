@@ -194,6 +194,7 @@ model Site {
   popupBannerConfig        PopupBannerConfig?
   aboutUsBannerConfig      AboutUsBannerConfig?
   clinicalConfidenceConfig ClinicalConfidenceConfig?
+  colorPaletteConfig       ColorPaletteConfig?
   promoBannerConfig        PromoBannerConfig?
   collectionBannerConfig   CollectionBannerConfig?
   faqSections              FaqSection[]
@@ -2180,4 +2181,27 @@ model NewsletterSubscriber {
   @@index([siteId, isActive])
   @@index([unsubscribeToken])
   @@map("newsletter_subscribers")
+}
+
+model ColorPaletteConfig {
+  id                  String   @id @default(uuid()) @db.Uuid
+  siteId              String   @unique @map("site_id") @db.Uuid
+  primary             String   @default("#287f79")
+  primaryHover        String   @default("#206a65") @map("primary_hover")
+  primaryForeground   String   @default("#ffffff") @map("primary_foreground")
+  secondary           String   @default("#1d3b68")
+  secondaryForeground String   @default("#ffffff") @map("secondary_foreground")
+  background          String   @default("#ffffff")
+  surface             String   @default("#f6f7f8")
+  warmCream           String   @default("#f5eee5") @map("warm_cream")
+  softMint            String   @default("#e7f2ed") @map("soft_mint")
+  foreground          String   @default("#17191c")
+  onSurfaceMuted      String   @default("#626a73") @map("on_surface_muted")
+  border              String   @default("#e4e7eb")
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+
+  site Site @relation(fields: [siteId], references: [id], onDelete: Cascade)
+
+  @@map("color_palette_configs")
 }

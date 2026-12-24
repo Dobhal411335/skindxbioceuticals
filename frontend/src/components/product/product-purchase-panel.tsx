@@ -277,14 +277,14 @@ export function ProductPurchasePanel({
             </span>
           ) : null}
         </div>
-        <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-md">
           <span className="text-muted-foreground">Availability:</span>
           <span className="font-medium">
             {unavailable ? "Out of stock" : "In stock"}
           </span>
           <span
             className={cn(
-              "rounded-md px-2 py-0.5 text-xs font-semibold tabular-nums",
+              "rounded px-3 py-2 text-sm font-semibold tabular-nums",
               stockQtyBadgeClass(availableQty),
             )}
           >
@@ -495,8 +495,8 @@ export function ProductPurchasePanel({
           min={1}
           max={Math.max(1, availableQty)}
         />
-        <p className="text-lg font-semibold">
-          Subtotal: <span className="font-semibold">{formatInr(subtotal)}</span>
+        <p className="text-md font-semibold">
+          Subtotal: <span className="font-semibold text-xl">{formatInr(subtotal)}</span>
         </p>
       </div>
 
@@ -613,7 +613,7 @@ function DescriptionPreview({ html }: { html: string }) {
       {needsToggle || expanded ? (
         <button
           type="button"
-          className="mt-1.5 text-xs font-medium text-black underline underline-offset-2 cursor-pointer"
+          className="mt-1.5 text-sm font-medium text-black underline underline-offset-2 cursor-pointer"
           onClick={() => setExpanded((current) => !current)}
         >
           {expanded ? "Read less" : "Read more"}

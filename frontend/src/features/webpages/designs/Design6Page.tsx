@@ -260,7 +260,7 @@ export function Design6Page({ data }: { data: StorefrontWebpage }) {
                           {highlights.map((tag, hIdx) => (
                             <span
                               key={hIdx}
-                              className="inline-flex items-center justify-center rounded-md border border-[#d6b36a] bg-white/85 px-5 py-2 text-center text-xs font-medium text-[#172d35] shadow-2xs"
+                              className="inline-flex items-center justify-center rounded-md border border-[#d6b36a] bg-white/85 px-5 py-2 text-center text-xs font-medium text-[#172d35] shadow-2xs transition-colors duration-300 hover:border-[#cf7b52] hover:bg-[#cf7b52] hover:text-white"
                             >
                               {tag}
                             </span>
@@ -310,27 +310,27 @@ export function Design6Page({ data }: { data: StorefrontWebpage }) {
                                 CLIENTS REVIEWS
                               </p>
                               {googleCount && (
-                                <div className="rounded-xl border border-[#e5cfa0] bg-[#fdfaf3] px-4 py-2.5 text-center shadow-2xs">
+                                <div className="group rounded-xl border border-[#e5cfa0] bg-[#fdfaf3] px-4 py-2.5 text-center shadow-2xs transition duration-300 hover:-translate-y-1 hover:border-[#cf7b52] hover:bg-[#cf7b52] hover:text-white">
                                   <div className="flex items-center justify-center gap-2">
                                     <GoogleGIcon className="size-5" />
-                                    <span className="text-xl font-bold text-[#172d35]">
+                                    <span className="text-xl font-bold text-[#172d35] transition-colors duration-300 group-hover:text-white">
                                       {googleCount}
                                     </span>
                                   </div>
-                                  <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#4b5563]">
+                                  <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#4b5563] transition-colors duration-300 group-hover:text-white">
                                     GOOGLE REVIEWS
                                   </p>
                                 </div>
                               )}
                               {trustpilotCount && (
-                                <div className="rounded-xl border border-[#e5cfa0] bg-[#fdfaf3] px-4 py-2.5 text-center shadow-2xs">
+                                <div className="group rounded-xl border border-[#e5cfa0] bg-[#fdfaf3] px-4 py-2.5 text-center shadow-2xs transition duration-300 hover:-translate-y-1 hover:border-[#cf7b52] hover:bg-[#cf7b52] hover:text-white">
                                   <div className="flex items-center justify-center gap-2">
                                     <TrustpilotStarIcon className="size-5" />
-                                    <span className="text-xl font-bold text-[#172d35]">
+                                    <span className="text-xl font-bold text-[#172d35] transition-colors duration-300 group-hover:text-white">
                                       {trustpilotCount}
                                     </span>
                                   </div>
-                                  <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#4b5563]">
+                                  <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#4b5563] transition-colors duration-300 group-hover:text-white">
                                     TRUSTPILOT REVIEWS
                                   </p>
                                 </div>
@@ -413,7 +413,7 @@ export function Design6Page({ data }: { data: StorefrontWebpage }) {
                 return (
                   <article
                     key={idx}
-                    className="group relative overflow-hidden rounded-2xl border border-[#c7923e]/70 bg-[#0a363c] shadow-md transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl"
+                    className="group relative overflow-hidden rounded-2xl border border-[#c7923e]/70 bg-[#0a363c] shadow-md transition-all duration-300 hover:-translate-y-1.5 hover:border-[#cf7b52] hover:shadow-xl"
                   >
                     <div className="relative aspect-[3/3.8] overflow-hidden">
                       {card.image?.url ? (
@@ -451,10 +451,10 @@ export function Design6Page({ data }: { data: StorefrontWebpage }) {
                         <button
                           type="button"
                           onClick={() => setSelectedTeamMember(card)}
-                          className="mt-4 inline-flex items-center justify-center rounded-full border border-[#d6b36a] bg-[#0d2f36]/90 px-5 py-2 text-xs font-semibold tracking-wide text-white uppercase shadow-sm transition-all duration-200 hover:bg-[#c7923e] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c7923e]"
+                          className="mt-4 inline-flex items-center justify-center gap-1.5 rounded-full border border-[#d6b36a] bg-[#0d2f36]/90 px-5 py-2 text-xs font-semibold tracking-wide text-white uppercase shadow-sm transition-all duration-200 hover:border-[#cf7b52] hover:bg-[#cf7b52] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#cf7b52]"
                         >
                           View Profile
-                          <ArrowUpRight/>
+                          <ArrowUpRight className="size-4" />
                         </button>
                       </div>
                     </div>
@@ -560,7 +560,7 @@ export function Design6Page({ data }: { data: StorefrontWebpage }) {
                           {profileHighlights.map((tag, hIdx) => (
                             <span
                               key={hIdx}
-                              className="inline-flex items-center justify-center rounded-md border border-[#d6b36a] bg-white/85 px-4 py-2 text-center text-xs font-medium text-[#172d35] shadow-2xs"
+                              className="inline-flex items-center justify-center rounded-md border border-[#d6b36a] bg-white/85 px-4 py-2 text-center text-xs font-medium text-[#172d35] shadow-2xs transition-colors duration-300 hover:border-[#cf7b52] hover:bg-[#cf7b52] hover:text-white"
                             >
                               {tag}
                             </span>
@@ -613,27 +613,27 @@ export function Design6Page({ data }: { data: StorefrontWebpage }) {
                                 CLIENTS REVIEWS
                               </p>
                               {googleCount && (
-                                <div className="rounded-xl border border-[#e5cfa0] bg-[#fdfaf3] px-4 py-2.5 text-center shadow-2xs">
+                                <div className="group rounded-xl border border-[#e5cfa0] bg-[#fdfaf3] px-4 py-2.5 text-center shadow-2xs transition duration-300 hover:-translate-y-1 hover:border-[#cf7b52] hover:bg-[#cf7b52] hover:text-white">
                                   <div className="flex items-center justify-center gap-2">
                                     <GoogleGIcon className="size-5" />
-                                    <span className="text-xl font-bold text-[#172d35]">
+                                    <span className="text-xl font-bold text-[#172d35] transition-colors duration-300 group-hover:text-white">
                                       {googleCount}
                                     </span>
                                   </div>
-                                  <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#4b5563]">
+                                  <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#4b5563] transition-colors duration-300 group-hover:text-white">
                                     GOOGLE REVIEWS
                                   </p>
                                 </div>
                               )}
                               {trustpilotCount && (
-                                <div className="rounded-xl border border-[#e5cfa0] bg-[#fdfaf3] px-4 py-2.5 text-center shadow-2xs">
+                                <div className="group rounded-xl border border-[#e5cfa0] bg-[#fdfaf3] px-4 py-2.5 text-center shadow-2xs transition duration-300 hover:-translate-y-1 hover:border-[#cf7b52] hover:bg-[#cf7b52] hover:text-white">
                                   <div className="flex items-center justify-center gap-2">
                                     <TrustpilotStarIcon className="size-5" />
-                                    <span className="text-xl font-bold text-[#172d35]">
+                                    <span className="text-xl font-bold text-[#172d35] transition-colors duration-300 group-hover:text-white">
                                       {trustpilotCount}
                                     </span>
                                   </div>
-                                  <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#4b5563]">
+                                  <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#4b5563] transition-colors duration-300 group-hover:text-white">
                                     TRUSTPILOT REVIEWS
                                   </p>
                                 </div>

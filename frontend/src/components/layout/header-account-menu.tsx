@@ -71,50 +71,56 @@ export function HeaderAccountMenu() {
   };
 
   if (isLoading) {
-    return <Skeleton className="size-9 rounded-full" aria-label="Loading account" />;
+    return (
+      <div className="flex h-9 w-[84px] shrink-0 items-center justify-center">
+        <Skeleton className="h-8 w-[76px] rounded-full bg-white/15" aria-label="Loading account" />
+      </div>
+    );
   }
 
   if (!isAuthenticated || !user) {
     return (
-      <DropdownMenu
-        onOpenChange={(open) => {
-          if (open) prefetchGuestAuthRoutes();
-        }}
-      >
-        <DropdownMenuTrigger asChild>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="gap-1.5 px-2"
-            aria-label="Sign in"
-            onPointerEnter={prefetchGuestAuthRoutes}
-            onFocus={prefetchGuestAuthRoutes}
-          >
-            <User className="size-5" />
-            <span className="text-sm font-medium">Sign in</span>
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-56">
-          <DropdownMenuItem asChild>
-            <Link href="/account/login" prefetch>
-              <User className="size-4" />
-              Sign in
-            </Link>
-          </DropdownMenuItem>
-          <DropdownMenuItem asChild>
-            <Link href="/account/register" prefetch>
-              <User className="size-4" />
-              Create account
-            </Link>
-          </DropdownMenuItem>
-          <DropdownMenuItem asChild>
-            <Link href="/distributor/login" prefetch>
-              <Handshake className="size-4" />
-              Distributor login
-            </Link>
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <div className="flex h-9 w-[84px] shrink-0 items-center justify-center">
+        <DropdownMenu
+          onOpenChange={(open) => {
+            if (open) prefetchGuestAuthRoutes();
+          }}
+        >
+          <DropdownMenuTrigger asChild>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="w-full gap-1.5 px-2"
+              aria-label="Sign in"
+              onPointerEnter={prefetchGuestAuthRoutes}
+              onFocus={prefetchGuestAuthRoutes}
+            >
+              <User className="size-5 shrink-0" />
+              <span className="text-sm font-medium whitespace-nowrap">Sign in</span>
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-56">
+            <DropdownMenuItem asChild>
+              <Link href="/account/login" prefetch>
+                <User className="size-4" />
+                Sign in
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link href="/account/register" prefetch>
+                <User className="size-4" />
+                Create account
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link href="/distributor/login" prefetch>
+                <Handshake className="size-4" />
+                Distributor login
+              </Link>
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
     );
   }
 
@@ -150,37 +156,39 @@ export function HeaderAccountMenu() {
   );
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="rounded-full"
-          aria-label={isVendor ? "Open vendor menu" : "Open account menu"}
-        >
-          <UserAvatar user={user} />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-72">
-        <DropdownMenuLabel className="font-normal">{profileSummary}</DropdownMenuLabel>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem asChild>
-          <Link href={dashboardHref}>
-            <LayoutDashboard className="size-4" />
-            {dashboardLabel}
-          </Link>
-        </DropdownMenuItem>
-        <DropdownMenuItem
-          disabled={loggingOut}
-          onSelect={(event) => {
-            event.preventDefault();
-            void handleLogout();
-          }}
-        >
-          <LogOut className="size-4" />
-          {loggingOut ? "Signing out…" : "Log out"}
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <div className="flex h-9 w-[84px] shrink-0 items-center justify-center">
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="rounded-full"
+            aria-label={isVendor ? "Open vendor menu" : "Open account menu"}
+          >
+            <UserAvatar user={user} />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-72">
+          <DropdownMenuLabel className="font-normal">{profileSummary}</DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem asChild>
+            <Link href={dashboardHref}>
+              <LayoutDashboard className="size-4" />
+              {dashboardLabel}
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            disabled={loggingOut}
+            onSelect={(event) => {
+              event.preventDefault();
+              void handleLogout();
+            }}
+          >
+            <LogOut className="size-4" />
+            {loggingOut ? "Signing out…" : "Log out"}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
   );
 }

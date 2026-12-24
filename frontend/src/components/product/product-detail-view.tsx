@@ -74,7 +74,7 @@ export function ProductDetailView({ product: initialProduct }: ProductDetailView
   return (
     <div className="">
       <div className="container-page section-space">
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_minmax(0,0.7fr)]">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_minmax(0,0.7fr)]">
           <ProductGallery images={product.gallery} productName={product.name} />
           <ProductPurchasePanel
             product={product}

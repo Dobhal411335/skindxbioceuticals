@@ -411,7 +411,17 @@ export class PaymentService {
     });
 
     if (newlyCaptured) {
-      await this.sendConfirmationOnce(order.id);
+      void this.sendConfirmationOnce(order.id).catch((err) => {
+        logger.error(
+          {
+            event: 'payment.confirmation_dispatch.failed',
+            context: 'PAYMENT',
+            orderId: order.id,
+            err: err instanceof Error ? err.message : 'unknown',
+          },
+          'Background order confirmation email dispatch failed',
+        );
+      });
     }
 
     const confirmationToken = await this.maybeGuestConfirmation(
@@ -772,62 +782,66 @@ export class PaymentService {
     const shippingAddress = toEmailAddressData(rawShipping);
     const billingAddress = rawBilling ? toEmailAddressData(rawBilling) : undefined;
 
-    try {
-      await this.mail.sendOrderConfirmationEmail({
-        to: { email: order.contactEmail },
-        siteCode,
-        orderReference: order.orderNumber,
-        items: emailItems,
-        breakdown,
-        shippingAddress,
-        orderDetailsUrl: detailsUrl,
-      });
-    } catch (error) {
-      logger.error(
-        {
-          event: 'payment.confirmation_email.failed',
-          context: 'PAYMENT',
-          orderId,
-          err: error instanceof Error ? error.message : 'unknown',
-        },
-        'Order confirmation email failed (payment not rolled back)',
-      );
-      // Clear flag so a later retry/webhook can try again
-      await prisma.order.update({
-        where: { id: orderId },
-        data: { confirmationEmailSentAt: null },
-      });
-      return;
-    }
-
-    try {
-      await this.mail.sendOrderAdminAlertEmail({
-        to: { email: env.BREVO_SENDER_EMAIL },
-        siteCode,
-        orderReference: order.orderNumber,
-        placedAt: (order.placedAt ?? order.createdAt).toISOString(),
-        paymentReference: order.payments[0]?.providerPaymentId ?? undefined,
-        customerEmail: order.contactEmail,
-        customerName: shippingAddress.name,
-        customerPhone: rawShipping.phone,
-        items: emailItems,
-        breakdown,
-        shippingAddress,
-        billingAddress,
-        prescriptionImageUrl: order.prescriptionImageUrl ?? undefined,
-        notes: order.notes ?? undefined,
-      });
-    } catch (error) {
-      logger.warn(
-        {
-          event: 'payment.admin_order_email.failed',
-          context: 'PAYMENT',
-          orderId,
-          err: error instanceof Error ? error.message : 'unknown',
-        },
-        'Admin order notification email failed',
-      );
-    }
+    await Promise.all([
+      (async () => {
+        try {
+          await this.mail.sendOrderConfirmationEmail({
+            to: { email: order.contactEmail },
+            siteCode,
+            orderReference: order.orderNumber,
+            items: emailItems,
+            breakdown,
+            shippingAddress,
+            orderDetailsUrl: detailsUrl,
+          });
+        } catch (error) {
+          logger.error(
+            {
+              event: 'payment.confirmation_email.failed',
+              context: 'PAYMENT',
+              orderId,
+              err: error instanceof Error ? error.message : 'unknown',
+            },
+            'Order confirmation email failed (payment not rolled back)',
+          );
+          // Clear flag so a later retry/webhook can try again
+          await prisma.order.update({
+            where: { id: orderId },
+            data: { confirmationEmailSentAt: null },
+          });
+        }
+      })(),
+      (async () => {
+        try {
+          await this.mail.sendOrderAdminAlertEmail({
+            to: { email: env.BREVO_SENDER_EMAIL },
+            siteCode,
+            orderReference: order.orderNumber,
+            placedAt: (order.placedAt ?? order.createdAt).toISOString(),
+            paymentReference: order.payments[0]?.providerPaymentId ?? undefined,
+            customerEmail: order.contactEmail,
+            customerName: shippingAddress.name,
+            customerPhone: rawShipping.phone,
+            items: emailItems,
+            breakdown,
+            shippingAddress,
+            billingAddress,
+            prescriptionImageUrl: order.prescriptionImageUrl ?? undefined,
+            notes: order.notes ?? undefined,
+          });
+        } catch (error) {
+          logger.warn(
+            {
+              event: 'payment.admin_order_email.failed',
+              context: 'PAYMENT',
+              orderId,
+              err: error instanceof Error ? error.message : 'unknown',
+            },
+            'Admin order notification email failed',
+          );
+        }
+      })(),
+    ]);
   }
 }
 

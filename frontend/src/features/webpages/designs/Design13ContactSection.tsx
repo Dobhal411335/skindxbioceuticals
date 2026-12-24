@@ -138,8 +138,6 @@ export function Design13ContactSection() {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
-
-  const logoUrl = company.mainLogo.url || company.footerLogo.url;
   const phones = useMemo(
     () =>
       [
@@ -235,7 +233,7 @@ export function Design13ContactSection() {
   };
 
   return (
-    <section className="bg-[#f8f5ee] px-6 py-24 border-t border-[#f7debb] sm:px-10 md:px-16 lg:px-[9%] lg:py-28">
+    <section className="bg-[#f8f5ee] px-6 py-10 md:py-24 border-t border-[#f7debb] sm:px-10 md:px-16 lg:px-[9%] lg:py-28">
       <div className="mx-auto grid max-w-7xl gap-10 md:grid-cols-2 md:items-start md:gap-12 lg:gap-16">
         <aside className="order-2 space-y-8 md:order-1">
           <div>

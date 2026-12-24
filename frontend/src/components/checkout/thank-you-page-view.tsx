@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { checkoutService } from "@/features/checkout/checkout.service";
 import type { OrderConfirmationResult } from "@/features/checkout/checkout.types";
 import { useAuth } from "@/hooks/useAuth";
@@ -43,6 +44,52 @@ function parseShippingAddress(raw: unknown): {
 
   if (!line1 && !fullName) return null;
   return { fullName, line1, line2, cityStatePin, phone };
+}
+
+function ThankYouSkeleton() {
+  return (
+    <div
+      className="container-page section-space max-w-3xl space-y-8"
+      aria-busy="true"
+      aria-label="Loading order confirmation"
+    >
+      <div className="flex flex-col items-center text-center">
+        <Skeleton className="mb-6 size-24 rounded-full" />
+        <Skeleton className="h-8 w-64 rounded-lg" />
+        <Skeleton className="mt-3 h-4 w-56 rounded-md" />
+      </div>
+
+      <div className="rounded-2xl border border-border/80 bg-white p-5 shadow-sm sm:p-6">
+        <div className="grid grid-cols-1 gap-4 sm:flex sm:items-center sm:justify-between">
+          <div className="space-y-2">
+            <Skeleton className="h-3 w-24" />
+            <Skeleton className="h-5 w-28" />
+          </div>
+          <div className="space-y-2">
+            <Skeleton className="h-3 w-32" />
+            <Skeleton className="h-5 w-48" />
+          </div>
+        </div>
+      </div>
+
+      <div className="space-y-4 rounded-2xl border border-border/80 bg-white p-5 shadow-sm sm:p-6">
+        <div className="flex items-center justify-between border-b border-border/60 pb-3">
+          <Skeleton className="h-5 w-36" />
+          <Skeleton className="h-5 w-14 rounded-full" />
+        </div>
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <Skeleton className="size-14 rounded-xl" />
+            <div className="space-y-2">
+              <Skeleton className="h-4 w-40" />
+              <Skeleton className="h-3 w-28" />
+            </div>
+          </div>
+          <Skeleton className="h-4 w-16" />
+        </div>
+      </div>
+    </div>
+  );
 }
 
 function ThankYouContent() {
@@ -125,12 +172,7 @@ function ThankYouContent() {
   }, [orderId, tokenFromQuery]);
 
   if (loading) {
-    return (
-      <div className="container-page section-space flex flex-col items-center justify-center gap-3 text-center">
-        <Loader2 className="size-8 animate-spin text-muted-foreground" />
-        <p className="text-sm text-muted-foreground">Loading your order…</p>
-      </div>
-    );
+    return <ThankYouSkeleton />;
   }
 
   if (error || !order) {
@@ -209,8 +251,8 @@ function ThankYouContent() {
 
       {/* Card 1: Order Metadata & Status Card */}
       <div className="rounded-2xl border border-border/80 bg-white p-5 shadow-sm sm:p-6">
-        <div className="flex items-center justify-between">
-          <div className="space-y-1">
+        <div className="grid grid-cols-1 gap-4 sm:flex sm:items-center sm:justify-between">
+          <div className="min-w-0 space-y-1">
             <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Order status
             </span>
@@ -233,7 +275,7 @@ function ThankYouContent() {
             </p>
           </div> */}
 
-          <div className="space-y-1">
+          <div className="min-w-0 space-y-1">
             <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Confirmation sent to
             </span>
@@ -567,13 +609,7 @@ function ThankYouContent() {
 
 export function ThankYouPageView() {
   return (
-    <Suspense
-      fallback={
-        <div className="container-page section-space flex justify-center">
-          <Loader2 className="size-8 animate-spin text-muted-foreground" />
-        </div>
-      }
-    >
+    <Suspense fallback={<ThankYouSkeleton />}>
       <ThankYouContent />
     </Suspense>
   );

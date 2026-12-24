@@ -88,7 +88,7 @@ export function ScrollToTopButton() {
       onClick={handleClick}
       aria-label="Scroll to top"
       className={cn(
-        "fixed right-5 bottom-6 z-40 flex size-14 cursor-pointer items-center justify-center rounded-full bg-white text-[#14272E] shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d9794c] sm:right-8 sm:bottom-8",
+        "fixed right-5 bottom-6 z-40 flex size-14 cursor-pointer items-center justify-center rounded-full bg-card text-foreground shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:right-8 sm:bottom-8",
         visible
           ? "translate-y-0 scale-100 opacity-100"
           : "pointer-events-none translate-y-2 scale-90 opacity-0",
@@ -115,7 +115,7 @@ export function ScrollToTopButton() {
           cy={RING_SIZE / 2}
           r={RADIUS}
           fill="none"
-          stroke="#d9794c"
+          stroke="var(--primary)"
           strokeWidth={STROKE_WIDTH}
           strokeLinecap="round"
           strokeDasharray={CIRCUMFERENCE}

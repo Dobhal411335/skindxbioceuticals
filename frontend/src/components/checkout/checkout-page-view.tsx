@@ -380,6 +380,10 @@ export function CheckoutPageView() {
   }, [isAuthenticated, user?.id]);
 
   useEffect(() => {
+    router.prefetch("/checkout/thank-you");
+  }, [router]);
+
+  useEffect(() => {
     if (typeof window === "undefined" || isAuthenticated) return;
     const storedToken = sessionStorage.getItem(GUEST_TOKEN_KEY);
     const storedEmail = sessionStorage.getItem(GUEST_EMAIL_KEY);
@@ -1391,7 +1395,7 @@ export function CheckoutPageView() {
                       </Button>
                     </div>
 
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between pl-[4.75rem]">
+                    <div className="w-fit pl-[4.75rem]">
                       <QuantityStepper
                         size="sm"
                         value={item.quantity}

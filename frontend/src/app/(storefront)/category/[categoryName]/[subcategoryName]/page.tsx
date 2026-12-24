@@ -64,8 +64,8 @@ export default async function SubcategoryProductsPage({
   return (
     <div className="container-page section-space">
       <nav className="mb-4 text-sm text-muted-foreground" aria-label="Breadcrumb">
-        <Link href="/" className="hover:text-foreground">
-          Home
+        <Link href="/" className="hover:text-[#ef6a24]">
+          Home  
         </Link>
         <span className="mx-2">/</span>
         <Link href="/category" className="hover:text-foreground">

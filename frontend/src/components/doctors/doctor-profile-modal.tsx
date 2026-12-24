@@ -128,12 +128,12 @@ export function DoctorProfileModal({
       >
         {doctor ? (
           <div className="flex h-full min-h-0 flex-col md:grid md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
-            <div className="relative h-56 shrink-0 overflow-hidden bg-muted md:h-full">
+            <div className="relative h-80 md:h-full shrink-0 overflow-hidden bg-muted">
               {/* eslint-disable-next-line @next/next/no-img-element -- CMS Cloudinary URL */}
               <img
                 src={doctor.photoUrl}
                 alt=""
-                className="absolute inset-0 size-full object-cover"
+                className="absolute inset-0 size-full object-contain md:object-cover"
               />
             </div>
 

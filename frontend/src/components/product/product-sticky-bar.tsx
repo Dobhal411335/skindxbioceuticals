@@ -136,8 +136,8 @@ export function ProductStickyBar({
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-40 border-t border-gray-500 bg-background backdrop-blur supports-backdrop-filter:bg-background/80">
-      <div className="container-page flex w-full items-center gap-3 py-3">
-        <div className="flex min-w-0 flex-1 items-center gap-3">
+      <div className="container-page flex w-full flex-col gap-2 py-5 md:flex-row md:items-center md:gap-3 md:py-3">
+        <div className="flex min-w-0 w-full items-center justify-between gap-2 md:flex-1 md:justify-start md:gap-3">
           {imageUrl ? (
             <div className="relative hidden size-16 shrink-0 overflow-hidden rounded bg-surface sm:block">
               <Image
@@ -150,8 +150,8 @@ export function ProductStickyBar({
             </div>
           ) : null}
           <div className="min-w-0 flex-1">
-            <p className="truncate text-md font-semibold">{product.name}</p>
-            <p className="text-md font-medium">
+            <p className="truncate text-sm font-semibold md:text-md">{product.name}</p>
+            <p className="text-sm font-medium md:text-md">
               {formatInr(unitPrice)}
               {priced.hasDiscount ? (
                 <span className="ml-2 text-xs text-muted-foreground line-through">
@@ -160,7 +160,7 @@ export function ProductStickyBar({
               ) : null}
             </p>
             {selectedColor || selectedSize ? (
-              <p className="truncate text-xs text-muted-foreground">
+              <p className="hidden truncate text-xs text-muted-foreground md:block">
                 {[selectedColor?.name, selectedSize?.label]
                   .filter(Boolean)
                   .join(" / ")}
@@ -172,44 +172,66 @@ export function ProductStickyBar({
               </p>
             ) : null}
           </div>
+
+          {options.length > 0 ? (
+            <select
+              aria-label="Colour and size"
+              value={selectedValue}
+              onChange={(event) => handleOptionChange(event.target.value)}
+              className="h-9 max-w-[10.5rem] shrink-0 cursor-pointer truncate rounded-lg border border-input bg-background px-2 text-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:hidden"
+            >
+              {options.map((option) => (
+                <option
+                  key={option.value}
+                  value={option.value}
+                  disabled={option.quantity <= 0}
+                >
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          ) : null}
         </div>
 
-        {options.length > 0 ? (
-          <select
-            aria-label="Colour and size"
-            value={selectedValue}
-            onChange={(event) => handleOptionChange(event.target.value)}
-            className="h-10 max-w-[16rem] shrink-0 cursor-pointer rounded-lg border border-input bg-background px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-          >
-            {options.map((option) => (
-              <option
-                key={option.value}
-                value={option.value}
-                disabled={option.quantity <= 0}
-              >
-                {option.label}
-              </option>
-            ))}
-          </select>
-        ) : null}
+        <div className="flex w-full items-center gap-2 md:w-auto md:gap-3">
+          {options.length > 0 ? (
+            <select
+              aria-label="Colour and size"
+              value={selectedValue}
+              onChange={(event) => handleOptionChange(event.target.value)}
+              className="hidden h-10 max-w-[16rem] shrink-0 cursor-pointer rounded-lg border border-input bg-background px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:block"
+            >
+              {options.map((option) => (
+                <option
+                  key={option.value}
+                  value={option.value}
+                  disabled={option.quantity <= 0}
+                >
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          ) : null}
 
-        <QuantityStepper
-          size="sm"
-          className="shrink-0"
-          value={quantity}
-          onChange={onQuantityChange}
-          min={1}
-          max={Math.max(1, availableQty)}
-        />
-        <Button
-          type="button"
-          size="lg"
-          className="h-11 shrink-0 px-10 cursor-pointer"
-          disabled={unavailable}
-          onClick={() => void addToCart()}
-        >
-          <ShoppingCart className="size-4 mr-2" /> Add to cart
-        </Button>
+          <QuantityStepper
+            size="sm"
+            className="shrink-0"
+            value={quantity}
+            onChange={onQuantityChange}
+            min={1}
+            max={Math.max(1, availableQty)}
+          />
+          <Button
+            type="button"
+            size="lg"
+            className="h-10 min-w-0 flex-1 cursor-pointer px-4 text-sm md:h-11 md:flex-none md:px-10 md:text-base"
+            disabled={unavailable}
+            onClick={() => void addToCart()}
+          >
+            <ShoppingCart className="mr-1.5 size-4 shrink-0 md:mr-2" />
+            <span className="truncate">Add to cart</span>
+          </Button>
+        </div>
       </div>
     </div>
   );

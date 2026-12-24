@@ -17,6 +17,7 @@ import {
   MessageSquare,
   Newspaper,
   Package,
+  Palette,
   Send,
   Share2,
   ShoppingBag,
@@ -128,6 +129,9 @@ export function getSharedNav(siteCode: SiteCode): SidebarSection {
         status: "active",
         children: [
           leaf(siteCode, "company-info", "Company Basic Info", "company-basic-info", Building2, {
+            status: "active",
+          }),
+          leaf(siteCode, "color-palette", "Colour Palette", "color-palette", Palette, {
             status: "active",
           }),
           leaf(siteCode, "gallery", "Gallery Section", "gallery", GalleryHorizontal, {

@@ -148,7 +148,7 @@ export function ProductCard({ product, className }: ProductCardProps) {
               variant="secondary"
               className={cn(
                 "size-9 rounded-full border-2 bg-card shadow-sm transition-all duration-200",
-                "translate-x-1 opacity-0 group-hover:translate-x-0 group-hover:opacity-100 focus-visible:translate-x-0 focus-visible:opacity-100",
+                "md:translate-x-1 md:opacity-0 md:group-hover:translate-x-0 md:group-hover:opacity-100 focus-visible:translate-x-0 focus-visible:opacity-100",
                 inWishlist
                   ? "border-primary text-primary opacity-100"
                   : "border-primary/50 text-foreground hover:border-primary hover:bg-primary hover:text-primary-foreground",
@@ -165,7 +165,7 @@ export function ProductCard({ product, className }: ProductCardProps) {
               variant="secondary"
               className={cn(
                 "size-9 rounded-full border-2 border-primary/50 bg-card text-foreground shadow-sm transition-all duration-200",
-                "translate-x-1 opacity-0 group-hover:translate-x-0 group-hover:opacity-100 focus-visible:translate-x-0 focus-visible:opacity-100",
+                "md:translate-x-1 md:opacity-0 md:group-hover:translate-x-0 md:group-hover:opacity-100 focus-visible:translate-x-0 focus-visible:opacity-100",
                 "hover:border-primary hover:bg-primary hover:text-primary-foreground",
               )}
               aria-label="Quick look"
@@ -180,7 +180,7 @@ export function ProductCard({ product, className }: ProductCardProps) {
               productSlug={product.slug}
               className={cn(
                 "size-9 border-primary/50",
-                "translate-x-1 opacity-0 group-hover:translate-x-0 group-hover:opacity-100 focus-visible:translate-x-0 focus-visible:opacity-100",
+                "md:translate-x-1 md:opacity-0 md:group-hover:translate-x-0 md:group-hover:opacity-100 focus-visible:translate-x-0 focus-visible:opacity-100",
               )}
             />
           </div>
@@ -215,8 +215,8 @@ export function ProductCard({ product, className }: ProductCardProps) {
             type="button"
             className={cn(
               "mt-auto w-full rounded-full p-5 font-semibold transition-all mb-2 duration-300",
-              "translate-y-1 opacity-0 pointer-events-none",
-              "group-hover:translate-y-0 group-hover:opacity-100 group-hover:pointer-events-auto",
+              "md:translate-y-1 md:opacity-0 md:pointer-events-none",
+              "md:group-hover:translate-y-0 md:group-hover:opacity-100 md:group-hover:pointer-events-auto",
               "focus-visible:translate-y-0 focus-visible:opacity-100 focus-visible:pointer-events-auto",
               canAdd ? "bg-primary text-primary-foreground" : "",
             )}

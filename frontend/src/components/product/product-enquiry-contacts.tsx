@@ -77,7 +77,7 @@ export function ProductEnquiryContacts({
 
   return (
     <div className={cn("space-y-2", className)}>
-      <p className="text-sm text-muted-foreground">Any specific questions</p>
+      <p className="text-sm text-muted-foreground">Any specific questions ? </p>
       <div className="flex items-stretch gap-2">
         {hasWhatsApp ? (
           <button
@@ -89,7 +89,7 @@ export function ProductEnquiryContacts({
             <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#25D366] text-white transition-transform duration-200 ease-out group-hover:scale-110">
               <WhatsAppIcon className="size-4" />
             </span>
-            <span className="truncate">WhatsApp product inquiry</span>
+            <span className="truncate">WhatsApp product Inquiry</span>
           </button>
         ) : null}
 

@@ -64,14 +64,14 @@ export function ProductGallery({
 
   return (
     <div
-      className="space-y-4"
+      className="min-w-0 w-full space-y-4 overflow-hidden"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
       <Carousel
         setApi={setApi}
         opts={{ loop: images.length > 1, align: "start" }}
-        className="relative"
+        className="relative w-full min-w-0"
       >
         <CarouselContent className="-ml-0">
           {images.map((image, index) => (
@@ -97,20 +97,20 @@ export function ProductGallery({
               variant="outline"
               size="icon"
               aria-label="Previous image"
-              className="absolute top-1/2 left-3 z-10 -translate-y-1/2 rounded-full bg-background/90 shadow-sm"
+              className="absolute top-1/2 left-2 z-10 size-9 -translate-y-1/2 rounded-full bg-background/90 shadow-sm sm:left-3 sm:size-11"
               onClick={() => api?.scrollPrev()}
             >
-              <ChevronLeft className="size-5" />
+              <ChevronLeft className="size-4 sm:size-5" />
             </Button>
             <Button
               type="button"
               variant="outline"
               size="icon"
               aria-label="Next image"
-              className="absolute top-1/2 right-3 z-10 -translate-y-1/2 rounded-full bg-background/90 shadow-sm"
+              className="absolute top-1/2 right-2 z-10 size-9 -translate-y-1/2 rounded-full bg-background/90 shadow-sm sm:right-3 sm:size-11"
               onClick={() => api?.scrollNext()}
             >
-              <ChevronRight className="size-5" />
+              <ChevronRight className="size-4 sm:size-5" />
             </Button>
           </>
         ) : null}
@@ -133,7 +133,7 @@ export function ProductGallery({
                   aria-label={`View image ${index + 1}`}
                   aria-current={index === activeIndex ? true : undefined}
                   className={cn(
-                    "relative size-20 overflow-hidden rounded-md border-2 bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:size-24",
+                    "relative size-16 overflow-hidden rounded-md border-2 bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:size-24",
                     index === activeIndex
                       ? "border-foreground"
                       : "border-transparent",

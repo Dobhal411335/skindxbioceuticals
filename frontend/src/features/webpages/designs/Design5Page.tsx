@@ -1,26 +1,8 @@
-// @ts-nocheck — ported from Hotel WebPage.jsx; keep visual parity.
 "use client";
 
-import Link from "next/link";
-import { useMemo, useState } from "react";
 import {
-  AlertTriangle,
-  Check,
-  ChevronDown,
-  Quote,
-} from "lucide-react";
-import {
-  AuthorCard,
   ContentImageFrame,
-  GetInTouchCard,
-  HtmlBlock,
-  ImageDotsCarousel,
-  ShareCard,
-  StaticSidebarCard,
   WebpageHero,
-  cleanObjectArray,
-  cleanTextArray,
-  formatDate,
   isFilledText,
 } from "@/features/webpages/webpage-shared";
 import type { StorefrontWebpage } from "@/features/webpages/webpage.types";

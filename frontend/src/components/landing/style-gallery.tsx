@@ -314,7 +314,7 @@ export function StyleGallery({ items }: { items: GalleryItem[] }) {
         >
           #Lookbook Gallery
         </h2>
-        <div className="mt-5 h-1 w-20 rounded-full bg-gradient-to-r from-[#ef6a24] to-[#f0d8c9]" />
+        <div className="mt-5 h-1 w-20 rounded-full bg-gradient-to-r from-primary to-soft-mint" />
       </div>
 
       <div className="mt-10">

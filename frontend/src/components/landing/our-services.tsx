@@ -37,22 +37,22 @@ export function OurServices({ servicesHeading, servicesViewAll, services }: OurS
 
   return (
     <section
-      className="bg-[#f8f5ee] py-16 sm:py-20 lg:py-24"
+      className="bg-surface-warm py-16 sm:py-20 lg:py-24"
       aria-labelledby="our-services-heading"
     >
       <div className="container-page">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.4fr)] lg:items-center lg:gap-16">
           <div>
-          <p className="text-sm font-semibold tracking-[0.18em] text-[#ef6a24] uppercase">
+          <p className="text-sm font-semibold tracking-[0.18em] text-primary uppercase">
               Our Services
             </p>
             <h2
               id="our-services-heading"
-              className="mt-2 max-w-md text-3xl md:text-5xl font-semibold tracking-tight text-[#1d2b3f] sm:text-5xl"
+              className="mt-2 max-w-md text-3xl md:text-5xl font-semibold tracking-tight text-foreground sm:text-5xl"
             >
               {servicesHeading}
             </h2>
-            <div className="mt-5 h-1 w-20 rounded-full bg-gradient-to-r from-[#ef6a24] to-[#f0d8c9]" />
+            <div className="mt-5 h-1 w-20 rounded-full bg-gradient-to-r from-primary to-soft-mint" />
 
             <div className="mt-8 space-y-2">
               {services.map((item, index) => (
@@ -60,7 +60,7 @@ export function OurServices({ servicesHeading, servicesViewAll, services }: OurS
                   key={item.id}
                   type="button"
                   onClick={() => setSelected(index)}
-                  className={`flex w-full items-center justify-between rounded-full px-7 py-4 text-left text-base transition-colors ${index === selected ? "bg-primary text-primary-foreground" : "bg-white text-[#1d2b3f] hover:bg-white/80"}`}
+                  className={`flex w-full items-center justify-between rounded-full px-7 py-4 text-left text-base transition-colors ${index === selected ? "bg-primary text-primary-foreground" : "bg-card text-foreground hover:bg-card/80"}`}
                   aria-pressed={index === selected}
                 >
                   <span>{item.buttonLabel}</span>
@@ -77,19 +77,19 @@ export function OurServices({ servicesHeading, servicesViewAll, services }: OurS
             </Link>
           </div>
 
-          <article className="rounded-3xl bg-white p-4 shadow-sm sm:p-7">
+          <article className="rounded-3xl bg-card p-4 shadow-sm sm:p-7">
             <div className="grid gap-6 sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)] sm:items-center">
               <ServiceImage service={service} />
               <div className="flex flex-col justify-between gap-5">
                 <div className="">
-                  <h3 className="text-2xl font-semibold tracking-tight text-[#1d2b3f] sm:text-3xl">
+                  <h3 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
                     {service.heading}
                   </h3>
                   <p className="mt-4 text-xl leading-relaxed text-muted-foreground">
                     {service.description}
                   </p>
                 </div>
-                <ul className="mt-6 space-y-3 text-sm text-[#46617a]">
+                <ul className="mt-6 space-y-3 text-sm text-muted-foreground">
                   {service.highlights.map((highlight) => (
                     <li key={highlight} className="flex items-center gap-2">
                       <CheckCircle2 className="size-5 text-primary" />
@@ -109,7 +109,7 @@ export function OurServices({ servicesHeading, servicesViewAll, services }: OurS
                       />
                     ) : null}
                     <div className="min-w-0">
-                      <p className="truncate font-semibold text-[#1d2b3f]">{service.doctor.name}</p>
+                      <p className="truncate font-semibold text-foreground">{service.doctor.name}</p>
                       <p className="truncate text-xs text-primary">{service.doctor.designation}</p>
                     </div>
                   </div>

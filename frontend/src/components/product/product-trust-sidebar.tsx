@@ -19,7 +19,7 @@ export function ProductTrustSidebar({
 }: ProductTrustSidebarProps) {
   return (
     <aside className="space-y-8">
-      <div>
+      {/* <div>
         <h2 className="mb-2 text-sm font-semibold tracking-wide uppercase">
           Further info
         </h2>
@@ -64,7 +64,7 @@ export function ProductTrustSidebar({
             </AccordionContent>
           </AccordionItem>
         </Accordion>
-      </div>
+      </div> */}
       {product.tags.length > 0 ? (
         <div>
           <h2 className="mb-3 text-sm font-semibold tracking-wide uppercase">

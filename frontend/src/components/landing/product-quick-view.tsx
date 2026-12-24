@@ -498,7 +498,7 @@ export function ProductQuickView({
           </SheetDescription>
         </SheetHeader>
 
-        <div className="min-h-0 flex-1 overflow-hidden">
+        <div className="min-h-0 flex-1 pb-10 overflow-hidden">
           {loading ? (
             <div className="h-full overflow-y-auto px-4 py-5 scrollbar-thin md:px-6">
               <QuickViewSkeleton />
@@ -748,13 +748,13 @@ export function ProductQuickView({
 
                 <button
                   type="button"
-                  className="inline-flex items-center gap-2 self-start text-sm font-medium text-foreground transition-colors hover:text-primary disabled:opacity-50"
+                  className="inline-flex items-center gap-2 self-start text-lg font-medium text-foreground transition-colors hover:text-primary disabled:opacity-50"
                   disabled={wishlistPending || wishlistAuthLoading}
                   onClick={() => void onWishlist()}
                 >
                   <Heart
                     className={cn(
-                      "size-4",
+                      "size-6",
                       inWishlist && "fill-primary text-primary",
                     )}
                   />

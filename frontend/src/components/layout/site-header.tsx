@@ -36,10 +36,10 @@ import {
 import { useCompanyBasicInfo } from "@/providers/company-basic-info-provider";
 import { useNavbarSections } from "@/providers/navbar-sections-provider";
 const navTriggerClassName =
-  "relative gap-2 rounded-md px-3 py-2 text-xs font-semibold tracking-wide uppercase text-white/80 transition-[color,background-color,transform] duration-200 ease-out [&>svg]:ml-0 hover:!bg-transparent hover:text-white focus:!bg-transparent active:scale-[0.98] after:pointer-events-none after:absolute after:bottom-1 after:left-3 after:right-8 after:h-px after:origin-left after:scale-x-0 after:bg-[#f28b5b] after:transition-transform after:duration-300 after:ease-out hover:after:scale-x-100 focus-visible:after:scale-x-100 data-open:!bg-transparent data-open:text-white data-open:after:scale-x-100 data-open:hover:!bg-transparent data-popup-open:!bg-transparent data-popup-open:text-white data-popup-open:after:scale-x-100 data-popup-open:hover:!bg-transparent";
+  "relative gap-2 rounded-md px-3 py-2 text-xs font-semibold tracking-wide uppercase text-primary-foreground/80 transition-[color,background-color,transform] duration-200 ease-out [&>svg]:ml-0 hover:!bg-transparent hover:text-primary-foreground focus:!bg-transparent active:scale-[0.98] after:pointer-events-none after:absolute after:bottom-1 after:left-3 after:right-8 after:h-px after:origin-left after:scale-x-0 after:bg-secondary after:transition-transform after:duration-300 after:ease-out hover:after:scale-x-100 focus-visible:after:scale-x-100 data-open:!bg-transparent data-open:text-primary-foreground data-open:after:scale-x-100 data-open:hover:!bg-transparent data-popup-open:!bg-transparent data-popup-open:text-primary-foreground data-popup-open:after:scale-x-100 data-popup-open:hover:!bg-transparent";
 
 const navLinkClassName =
-  "relative rounded-md px-3 py-2 text-xs font-semibold tracking-wide uppercase text-white/80 transition-[color,background-color,transform] duration-200 ease-out hover:bg-transparent hover:text-white focus:bg-transparent active:scale-[0.98] after:pointer-events-none after:absolute after:inset-x-3 after:bottom-1 after:h-px after:origin-left after:scale-x-0 after:bg-[#f28b5b] after:transition-transform after:duration-300 after:ease-out hover:after:scale-x-100 focus-visible:after:scale-x-100";
+  "relative rounded-md px-3 py-2 text-xs font-semibold tracking-wide uppercase text-primary-foreground/80 transition-[color,background-color,transform] duration-200 ease-out hover:bg-transparent hover:text-primary-foreground focus:bg-transparent active:scale-[0.98] after:pointer-events-none after:absolute after:inset-x-3 after:bottom-1 after:h-px after:origin-left after:scale-x-0 after:bg-secondary after:transition-transform after:duration-300 after:ease-out hover:after:scale-x-100 focus-visible:after:scale-x-100";
 
 export function SiteHeader() {
   const company = useCompanyBasicInfo();
@@ -99,8 +99,8 @@ export function SiteHeader() {
   return (
     <>
       {showUtilityBar && (
-        <div className="hidden md:block border-b border-white/50 bg-[#14272E]">
-          <div className="md:px-10 px-5 flex w-full items-center justify-between gap-4 py-2 text-xs text-white">
+        <div className="hidden md:block border-b border-primary-foreground/25 bg-primary text-primary-foreground">
+          <div className="md:px-10 px-5 flex w-full items-center justify-between gap-4 py-2 text-xs text-primary-foreground">
             {address ? (
               mapHref ? (
                 <Link
@@ -148,7 +148,7 @@ export function SiteHeader() {
         </div>
       )}
 
-      <header className="sticky top-0 z-40 bg-[#14272E] backdrop-blur supports-backdrop-filter:bg-[#14272E] border-b border-white/50">
+      <header className="sticky top-0 z-40 bg-primary text-primary-foreground backdrop-blur supports-backdrop-filter:bg-primary border-b border-primary-foreground/25">
         <div className="mx-auto flex w-full items-center gap-2 px-4 py-3 sm:px-6 lg:gap-3 lg:px-10 lg:py-4">
           <MobileNav />
 
@@ -218,12 +218,12 @@ export function SiteHeader() {
                     <NavigationMenuTrigger className={navTriggerClassName}>
                       {link.label}
                     </NavigationMenuTrigger>
-                    <NavigationMenuContent className="relative z-50 origin-top overflow-visible! rounded-none! bg-transparent! p-0 shadow-none! ring-0! before:pointer-events-none before:absolute before:-top-2 before:left-12 before:z-0 before:size-4 before:rotate-45 before:border-l before:border-t before:border-[#e5ded4] before:bg-white data-open:slide-in-from-top-2 data-closed:slide-out-to-top-1">
+                    <NavigationMenuContent className="relative z-50 origin-top overflow-visible! rounded-none! bg-transparent! p-0 shadow-none! ring-0! before:pointer-events-none before:absolute before:-top-2 before:left-12 before:z-0 before:size-4 before:rotate-45 before:border-l before:border-t before:border-border before:bg-card data-open:slide-in-from-top-2 data-closed:slide-out-to-top-1">
                       {index === 0 ? (
-                        <div className="relative z-10 grid w-[min(700px,calc(100vw-2rem))] grid-cols-[210px_minmax(0,1fr)] gap-4 overflow-hidden rounded-[24px] border border-[#e5ded4] bg-[#fcfaf7] p-4 shadow-[0_18px_45px_rgba(31,43,55,0.18)]">
-                          <div className="flex min-h-[285px] flex-col justify-between overflow-hidden rounded-[20px] bg-[#203640] p-5 text-white">
+                        <div className="relative z-10 grid w-[min(700px,calc(100vw-2rem))] grid-cols-[210px_minmax(0,1fr)] gap-4 overflow-hidden rounded-[24px] border border-border bg-surface-warm p-4 text-foreground shadow-[0_18px_45px_rgba(31,43,55,0.18)]">
+                          <div className="flex min-h-[285px] flex-col justify-between overflow-hidden rounded-[20px] bg-primary p-5 text-primary-foreground">
                             <div className="flex flex-col gap-2">
-                              <p className="text-md font-bold uppercase text-[#f28b5b]">
+                              <p className="text-md font-bold uppercase text-soft-mint">
                                 {link.menuHeading || link.label}
                               </p>
                               <h3 className="mt-2 text-md font-semibold leading-tight tracking-tight">
@@ -231,7 +231,7 @@ export function SiteHeader() {
                                   link.menuDescription ||
                                   "Explore our collection."}
                               </h3>
-                            <p className="text-sm  leading-5 text-white/65">
+                            <p className="text-sm leading-5 text-primary-foreground/75">
                               {link.menuDescription ||
                                 "Choose the direction that best fits your needs."}
                             </p>
@@ -243,22 +243,22 @@ export function SiteHeader() {
                                 <NavigationMenuLink asChild>
                                   <Link
                                     href={child.href}
-                                    className="group flex w-full items-center gap-4 rounded-2xl px-3 py-3 hover:ml-2 hover:bg-[#f28b5b] hover:border hover:border-border focus:bg-[#f28b5b]"
+                                    className="group/menu-item flex w-full items-center gap-4 rounded-2xl px-3 py-3 hover:ml-2 hover:bg-primary hover:text-primary-foreground hover:border hover:border-border focus:bg-primary focus:text-primary-foreground"
                                   >
-                                    <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-[#edd9c9] bg-[#fbf1e9] text-xs font-semibold text-[#b85f35]">
+                                    <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-border bg-soft-mint text-xs font-semibold text-primary">
                                       {String(childIndex + 1).padStart(2, "0")}
                                     </span>
                                     <span className="min-w-0 flex-1">
-                                      <span className="block text-base font-semibold text-[#20303a] transition-colors group-hover:text-[#dd632a]">
+                                      <span className="block text-base font-semibold text-foreground transition-colors group-hover/menu-item:text-primary-foreground">
                                         {child.label}
                                       </span>
                                       {child.description ? (
-                                        <span className="mt-0.5 line-clamp-2 text-sm text-[#71808a]">
+                                        <span className="mt-0.5 line-clamp-2 text-sm text-muted-foreground group-hover/menu-item:text-primary-foreground/85">
                                           {child.description}
                                         </span>
                                       ) : null}
                                     </span>
-                                    <ArrowUpRight className="size-4 shrink-0 text-[#d9784c] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                                    <ArrowUpRight className="size-4 shrink-0 text-primary transition-transform group-hover/menu-item:translate-x-0.5 group-hover/menu-item:-translate-y-0.5 group-hover/menu-item:text-primary-foreground" />
                                   </Link>
                                 </NavigationMenuLink>
                               </li>
@@ -266,13 +266,13 @@ export function SiteHeader() {
                           </ul>
                         </div>
                       ) : (
-                        <div className="relative z-10 w-[min(430px,calc(100vw-2rem))] overflow-hidden rounded-3xl border border-[#e5ded4] bg-white p-3 shadow-[0_18px_45px_rgba(31,43,55,0.18)]">
-                          <div className="rounded-3xl bg-[#203640] px-5 py-5 text-white">
-                            <h3 className="text-xl font-semibold tracking-tight text-[#f28b5b]">
+                        <div className="relative z-10 w-[min(430px,calc(100vw-2rem))] overflow-hidden rounded-3xl border border-border bg-card p-3 text-foreground shadow-[0_18px_45px_rgba(31,43,55,0.18)]">
+                          <div className="rounded-3xl bg-primary px-5 py-5 text-primary-foreground">
+                            <h3 className="text-xl font-semibold tracking-tight text-soft-mint">
                               {link.menuHeading || link.label}
                             </h3>
                             {link.menuDescription ? (
-                              <p className="mt-1 line-clamp-2 text-sm text-white/70">
+                              <p className="mt-1 line-clamp-2 text-sm text-primary-foreground/75">
                                 {link.menuDescription}
                               </p>
                             ) : null}
@@ -283,22 +283,22 @@ export function SiteHeader() {
                                 <NavigationMenuLink asChild>
                                   <Link
                                     href={child.href}
-                                    className="group flex w-full items-center gap-3 rounded-2xl px-3 py-3 transition-colors hover:bg-[#dd632a] focus:bg-[#dd632a]"
+                                    className="group/menu-item flex w-full items-center gap-3 rounded-2xl px-3 py-3 transition-colors hover:bg-primary hover:text-primary-foreground focus:bg-primary focus:text-primary-foreground"
                                   >
-                                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-[#edd9c9] bg-[#fbf1e9] text-xs font-semibold text-[#b85f35]">
+                                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-border bg-soft-mint text-xs font-semibold text-primary">
                                       {String(childIndex + 1).padStart(2, "0")}
                                     </span>
                                     <span className="min-w-0 flex-1">
-                                      <span className="block text-sm font-semibold text-[#20303a]">
+                                      <span className="block text-sm font-semibold text-foreground group-hover/menu-item:text-primary-foreground">
                                         {child.label}
                                       </span>
                                       {child.description ? (
-                                        <span className="mt-0.5 line-clamp-2 block text-xs text-[#71808a]">
+                                        <span className="mt-0.5 line-clamp-2 block text-xs text-muted-foreground group-hover/menu-item:text-primary-foreground/85">
                                           {child.description}
                                         </span>
                                       ) : null}
                                     </span>
-                                    <ArrowUpRight className="size-4 shrink-0 text-[#d9784c] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                                    <ArrowUpRight className="size-4 shrink-0 text-primary transition-transform group-hover/menu-item:translate-x-0.5 group-hover/menu-item:-translate-y-0.5 group-hover/menu-item:text-primary-foreground" />
                                   </Link>
                                 </NavigationMenuLink>
                               </li>
@@ -317,7 +317,7 @@ export function SiteHeader() {
             <DropdownMenuTrigger asChild>
               <button
                 type="button"
-                className="group hidden shrink-0 cursor-pointer items-center gap-2 rounded-full bg-white px-5 py-3 text-xs font-semibold tracking-wide text-[#132128] transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/90 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 active:translate-y-0 lg:inline-flex"
+                className="group hidden shrink-0 cursor-pointer items-center gap-2 rounded-full bg-background px-5 py-3 text-xs font-semibold tracking-wide text-foreground transition-all duration-300 hover:-translate-y-0.5 hover:bg-background/90 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground/60 active:translate-y-0 lg:inline-flex"
               >
                 <Hospital className="size-3.5 shrink-0 transition-transform duration-300 group-hover:scale-110" />
                 Appointment your doctor

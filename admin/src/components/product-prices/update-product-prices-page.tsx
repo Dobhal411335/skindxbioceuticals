@@ -150,13 +150,13 @@ function PricePreviewTable({
                 <div className="line-clamp-2 font-medium text-foreground">
                   {product.name}
                 </div>
-                {product.categoryName || product.subcategoryName ? (
+                {/* {product.categoryName || product.subcategoryName ? (
                   <div className="mt-0.5 text-xs text-muted-foreground">
                     {[product.categoryName, product.subcategoryName]
                       .filter(Boolean)
                       .join(" › ")}
                   </div>
-                ) : null}
+                ) : null} */}
               </TableCell>
               <TableCell>
                 {product.isSimpleOffer || product.variants.length <= 1 ? (
