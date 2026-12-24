@@ -20,6 +20,7 @@ export type CreatePaymentOrderResult = {
   paymentId: string;
   status: string;
   confirmationToken?: string;
+  guestSessionToken?: string;
 };
 
 export type VerifyPaymentResult = {

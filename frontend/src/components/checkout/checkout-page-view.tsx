@@ -515,10 +515,11 @@ export function CheckoutPageView() {
     if (payBusy || authLoading || addressesLoading) return;
 
     const nextErrors: Partial<Record<CheckoutFieldKey, string>> = {};
-    if (!isAuthenticated && guestStep !== "verified") {
-      nextErrors.email = !email.trim().includes("@")
-        ? "Please enter a valid email address."
-        : "Please verify your email to continue.";
+    if (!isAuthenticated) {
+      const trimmedEmail = email.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+        nextErrors.email = "Please enter a valid email address.";
+      }
     }
     if (!firstName.trim()) {
       nextErrors.firstName = "Please enter your first name.";
@@ -625,9 +626,20 @@ export function CheckoutPageView() {
         notes: combinedNotes || undefined,
         prescriptionImageUrl: prescriptionImageUrl || undefined,
         expectedAmountInPaise: totalInPaise,
+        contactEmail: isAuthenticated ? undefined : email.trim().toLowerCase(),
         guestSessionToken: isAuthenticated ? undefined : (guestSessionToken ?? undefined),
         idempotencyKey: ensureIdempotencyKey(),
       });
+
+      const activeGuestToken = isAuthenticated
+        ? undefined
+        : (created.guestSessionToken ?? guestSessionToken ?? undefined);
+
+      if (!isAuthenticated && created.guestSessionToken) {
+        setGuestSessionToken(created.guestSessionToken);
+        sessionStorage.setItem(GUEST_TOKEN_KEY, created.guestSessionToken);
+        sessionStorage.setItem(GUEST_EMAIL_KEY, email.trim().toLowerCase());
+      }
 
       if (created.confirmationToken) {
         sessionStorage.setItem(CONFIRMATION_TOKEN_KEY, created.confirmationToken);
@@ -657,7 +669,7 @@ export function CheckoutPageView() {
               razorpayOrderId: response.razorpay_order_id,
               razorpayPaymentId: response.razorpay_payment_id,
               razorpaySignature: response.razorpay_signature,
-              guestSessionToken: isAuthenticated ? undefined : (guestSessionToken ?? undefined),
+              guestSessionToken: activeGuestToken,
             });
 
             if (verified.confirmationToken) {
@@ -697,7 +709,7 @@ export function CheckoutPageView() {
             try {
               const status = await checkoutService.getPaymentStatus({
                 orderId: created.orderId,
-                guestSessionToken: isAuthenticated ? undefined : (guestSessionToken ?? undefined),
+                guestSessionToken: activeGuestToken,
               });
               if (status.paymentStatus === "CAPTURED") {
                 void clearCartAction();
@@ -792,13 +804,26 @@ export function CheckoutPageView() {
                 </div>
 
                 {guestStep === "email" ? (
-                  <Button size="lg" variant="default" type="button" onClick={() => void sendGuestOtp()} disabled={otpBusy}>
-                    {otpBusy ? (
-                      <Loader2 className="size-4 animate-spin" />
-                    ) : (
-                      "Verify email to continue"
-                    )}
-                  </Button>
+                  <div className="space-y-2">
+                    <div className="flex flex-wrap items-center gap-3">
+                      <Button
+                        size="lg"
+                        variant="outline"
+                        type="button"
+                        onClick={() => void sendGuestOtp()}
+                        disabled={otpBusy}
+                      >
+                        {otpBusy ? (
+                          <Loader2 className="size-4 animate-spin" />
+                        ) : (
+                          "Verify email (Optional)"
+                        )}
+                      </Button>
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      Optional — you can verify your email via OTP or skip straight to filling the form and paying.
+                    </p>
+                  </div>
                 ) : null}
 
                 {guestStep === "otp" ? (
@@ -1072,6 +1097,35 @@ export function CheckoutPageView() {
                   </SelectContent>
                 </Select>
               </div>
+
+              {!isAuthenticated ? (
+                <div>
+                  <Label htmlFor="checkout-delivery-email" className="mb-1.5 block text-xs font-medium">
+                    Email <span className="text-destructive">*</span>
+                  </Label>
+                  <Input
+                    id="checkout-delivery-email"
+                    name="email"
+                    type="email"
+                    placeholder="you@example.com"
+                    autoComplete="email"
+                    required
+                    aria-invalid={Boolean(fieldErrors.email)}
+                    value={email}
+                    disabled={guestStep === "verified" || otpBusy}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      clearFieldError("email");
+                      if (guestStep !== "email") {
+                        resetGuestEmailVerification();
+                      }
+                    }}
+                  />
+                  {fieldErrors.email ? (
+                    <p className="mt-1 text-xs font-medium text-destructive">{fieldErrors.email}</p>
+                  ) : null}
+                </div>
+              ) : null}
 
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>

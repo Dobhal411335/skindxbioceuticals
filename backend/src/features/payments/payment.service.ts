@@ -126,6 +126,8 @@ export class PaymentService {
             paymentId: existing.id,
             status: existing.status,
             confirmationToken,
+            guestSessionToken:
+              actor.kind === 'guest' ? actor.generatedGuestSessionToken : undefined,
           };
         }
       }
@@ -349,6 +351,8 @@ export class PaymentService {
       paymentId: created.payment.id,
       status: 'PENDING',
       confirmationToken,
+      guestSessionToken:
+        actor.kind === 'guest' ? actor.generatedGuestSessionToken : undefined,
     };
   }
 
@@ -666,17 +670,40 @@ export class PaymentService {
       };
     }
 
-    if (!body.guestSessionToken) {
-      throw new UnauthorizedError('Authentication or guest session required');
+    if (body.guestSessionToken) {
+      const session = await this.guests.requireActiveSessionForSite(
+        body.guestSessionToken,
+        site.id,
+      );
+      return {
+        kind: 'guest' as const,
+        session,
+        contactEmail: session.email,
+        idempotencyScope: `guest:${session.id}:${site.code}`,
+        isVendor: false as const,
+        generatedGuestSessionToken: undefined,
+      };
     }
 
-    const session = await this.guests.requireVerifiedSession(body.guestSessionToken, site.id);
+    if (!body.contactEmail) {
+      throw new ValidationError('Email address is required for guest checkout');
+    }
+
+    const started = await this.guests.startSession(
+      { email: body.contactEmail.trim().toLowerCase() },
+      site,
+    );
+    const session = await this.guests.requireActiveSessionForSite(
+      started.sessionToken,
+      site.id,
+    );
     return {
       kind: 'guest' as const,
       session,
       contactEmail: session.email,
       idempotencyScope: `guest:${session.id}:${site.code}`,
       isVendor: false as const,
+      generatedGuestSessionToken: started.sessionToken,
     };
   }
 

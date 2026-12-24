@@ -75,18 +75,12 @@ describe('checkout payments integration', () => {
     variantId = product.variants[0]!.id;
   });
 
-  it('blocks guest payment before email OTP verification', async () => {
-    const sessionRes = await request(app)
-      .post('/api/v1/checkout/guest/session')
-      .send({ email: `guest-${Date.now()}@example.com` });
-    expect(sessionRes.status).toBe(201);
-    const sessionToken = sessionRes.body.data.sessionToken as string;
-
+  it('allows guest payment without email OTP verification when contactEmail is provided', async () => {
     const payRes = await request(app)
       .post('/api/v1/payments/create-order')
       .set('Idempotency-Key', `idem_${Date.now()}`)
       .send({
-        guestSessionToken: sessionToken,
+        contactEmail: `guest-${Date.now()}@example.com`,
         items: [{ variantId, quantity: 1 }],
         shippingAddress: {
           lastName: 'Guest',
@@ -97,7 +91,9 @@ describe('checkout payments integration', () => {
         },
       });
 
-    expect(payRes.status).toBe(403);
+    expect(payRes.status).toBe(200);
+    expect(payRes.body.data.orderId).toBeTruthy();
+    expect(payRes.body.data.guestSessionToken).toBeTruthy();
   });
 
   it('allows verified guest checkout create-order idempotently', async () => {

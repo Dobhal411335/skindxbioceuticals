@@ -30,7 +30,9 @@ export const createPaymentOrderBodySchema = z.object({
   prescriptionImageUrl: z.string().trim().url().max(2000).optional().nullable(),
   /** Client display total used only to detect stale cart pricing. */
   expectedAmountInPaise: z.number().int().positive().optional(),
-  /** Required for guest checkout; ignored when authenticated. */
+  /** Required for guest checkout when guestSessionToken is omitted; ignored when authenticated. */
+  contactEmail: z.string().trim().email().max(320).optional(),
+  /** Optional for guest checkout (used when guest verified via OTP or reusing a session); ignored when authenticated. */
   guestSessionToken: z.string().min(32).max(256).optional(),
 });
 

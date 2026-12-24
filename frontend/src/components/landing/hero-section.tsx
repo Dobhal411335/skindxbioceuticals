@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -391,6 +391,18 @@ function HeroSlideView({ slide, priority }: { slide: StorefrontHeroSlide; priori
 }
 
 function HeroCarousel({ slides }: { slides: StorefrontHeroSlide[] }) {
+  const isMobile = useIsMobileViewport();
+  const visibleSlides = useMemo(
+    () =>
+      isMobile
+        ? slides.filter(
+            (slide) =>
+              slide.layoutType !== "FULL_WIDTH" && slide.layoutType !== "SPLIT_DUAL",
+          )
+        : slides,
+    [isMobile, slides],
+  );
+
   const [api, setApi] = useState<CarouselApi>();
   const [selected, setSelected] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
@@ -406,13 +418,17 @@ function HeroCarousel({ slides }: { slides: StorefrontHeroSlide[] }) {
   }, [api]);
 
   useCarouselAutoplay(api, {
-    enabled: slides.length > 1,
+    enabled: visibleSlides.length > 1,
     intervalMs: 6000,
     paused: isPaused,
   });
 
-  if (slides.length === 1) {
-    return <HeroSlideView slide={slides[0]!} priority />;
+  if (visibleSlides.length === 0) {
+    return null;
+  }
+
+  if (visibleSlides.length === 1) {
+    return <HeroSlideView slide={visibleSlides[0]!} priority />;
   }
 
   return (
@@ -429,7 +445,7 @@ function HeroCarousel({ slides }: { slides: StorefrontHeroSlide[] }) {
     >
       <Carousel setApi={setApi} opts={{ loop: true, align: "start" }} className="w-full">
         <CarouselContent className="-ml-0">
-          {slides.map((slide, index) => (
+          {visibleSlides.map((slide, index) => (
             <CarouselItem key={slide.id} className={`pl-0 basis-full ${HERO_FRAME}`}>
               <HeroSlideView slide={slide} priority={index === 0} />
             </CarouselItem>
@@ -437,52 +453,56 @@ function HeroCarousel({ slides }: { slides: StorefrontHeroSlide[] }) {
         </CarouselContent>
       </Carousel>
 
-      <Button
-        type="button"
-        size="icon"
-        variant="outline"
-        className="absolute top-1/2 left-2 z-20 size-16 -translate-y-1/2 rounded-full border-white/60 bg-black/35 text-white shadow-lg hover:bg-black/55 hover:text-white active:not-aria-[haspopup]:translate-y-0 sm:left-4 sm:size-14"
-        onClick={() => api?.scrollPrev()}
-        aria-label="Previous hero slide"
-      >
-        <ChevronLeft className="size-6 sm:size-7" />
-      </Button>
-      <Button
-        type="button"
-        size="icon"
-        variant="outline"
-        className="absolute top-1/2 right-2 z-20 size-16 -translate-y-1/2 rounded-full border-white/60 bg-black/35 text-white shadow-lg hover:bg-black/55 hover:text-white active:not-aria-[haspopup]:translate-y-0 sm:right-4 sm:size-14"
-        onClick={() => api?.scrollNext()}
-        aria-label="Next hero slide"
-      >
-        <ChevronRight className="size-6 sm:size-7" />
-      </Button>
+      {visibleSlides.length > 1 ? (
+        <>
+          <Button
+            type="button"
+            size="icon"
+            variant="outline"
+            className="absolute top-1/2 left-2 z-20 size-10 md:size-16 -translate-y-1/2 rounded-full border-white/60 bg-black/35 text-white shadow-lg hover:bg-black/55 hover:text-white active:not-aria-[haspopup]:translate-y-0 sm:left-4 sm:size-14"
+            onClick={() => api?.scrollPrev()}
+            aria-label="Previous hero slide"
+          >
+            <ChevronLeft className="size-6 sm:size-7" />
+          </Button>
+          <Button
+            type="button"
+            size="icon"
+            variant="outline"
+            className="absolute top-1/2 right-2 z-20 size-10 md:size-16 -translate-y-1/2 rounded-full border-white/60 bg-black/35 text-white shadow-lg hover:bg-black/55 hover:text-white active:not-aria-[haspopup]:translate-y-0 sm:right-4 sm:size-14"
+            onClick={() => api?.scrollNext()}
+            aria-label="Next hero slide"
+          >
+            <ChevronRight className="size-6 sm:size-7" />
+          </Button>
 
-      <div
-        className="absolute inset-x-0 bottom-5 z-20 flex items-center justify-center gap-2.5"
-        role="tablist"
-        aria-label="Hero slides"
-      >
-        {slides.map((slide, index) => {
-          const active = selected === index;
-          return (
-            <button
-              key={slide.id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              aria-label={`Go to slide ${index + 1}`}
-              className={[
-                "transition-all duration-300",
-                active
-                  ? "h-2.5 w-8 rounded-full bg-white"
-                  : "size-2.5 rounded-full bg-white/60 hover:bg-white",
-              ].join(" ")}
-              onClick={() => api?.scrollTo(index)}
-            />
-          );
-        })}
-      </div>
+          <div
+            className="absolute inset-x-0 bottom-5 z-20 flex items-center justify-center gap-2.5"
+            role="tablist"
+            aria-label="Hero slides"
+          >
+            {visibleSlides.map((slide, index) => {
+              const active = selected === index;
+              return (
+                <button
+                  key={slide.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  aria-label={`Go to slide ${index + 1}`}
+                  className={[
+                    "transition-all duration-300",
+                    active
+                      ? "h-2.5 w-8 rounded-full bg-white"
+                      : "size-2.5 rounded-full bg-white/60 hover:bg-white",
+                  ].join(" ")}
+                  onClick={() => api?.scrollTo(index)}
+                />
+              );
+            })}
+          </div>
+        </>
+      ) : null}
     </div>
   );
 }

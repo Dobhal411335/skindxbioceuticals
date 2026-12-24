@@ -70,6 +70,7 @@ export const checkoutService = {
     notes?: string;
     prescriptionImageUrl?: string | null;
     expectedAmountInPaise?: number;
+    contactEmail?: string;
     guestSessionToken?: string;
     idempotencyKey: string;
   }): Promise<CreatePaymentOrderResult> {
@@ -81,6 +82,7 @@ export const checkoutService = {
         notes: input.notes,
         prescriptionImageUrl: input.prescriptionImageUrl,
         expectedAmountInPaise: input.expectedAmountInPaise,
+        contactEmail: input.contactEmail,
         guestSessionToken: input.guestSessionToken,
       },
       {
