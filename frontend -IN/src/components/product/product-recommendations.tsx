@@ -1,10 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 import { ProductCard } from "@/components/landing/product-card";
-import { Button } from "@/components/ui/button";
 import {
   Carousel,
   CarouselContent,
@@ -22,35 +21,44 @@ export function ProductRecommendations({ products }: ProductRecommendationsProps
   if (products.length === 0) return null;
 
   return (
-    <section className="bg-[#f7f3eb]">
-      <div className="container-page section-space grid gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.6fr)] lg:items-center">
+    <section className="bg-warm-ivory py-16 lg:py-24">
+      <div className="container-page grid gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.6fr)] lg:items-center">
         <div>
-          <h2 id="you-may-also-like-heading" className="max-w-xl font-medium text-3xl md:text-5xl leading-[0.98] tracking-[-0.04em] text-[#1c2a2e]"
+          <span className="text-[12px] font-semibold tracking-[0.14em] text-forest-green uppercase">
+            Continue Exploring
+          </span>
+          <h2
+            id="you-may-also-like-heading"
+            className="mt-1.5 max-w-xl font-display text-[30px] leading-[1.18] font-normal text-charcoal lg:text-[42px]"
           >
-            You may also like
+            You May Also Like
           </h2>
-          <div className="mt-2 h-1 w-20 rounded-full bg-gradient-to-r from-[#ef6a24] to-[#f0d8c9]" />
-          <Button asChild className="mt-8 rounded-full p-5 md:p-6" size="lg">
-            <Link href="/category" className="flex items-center justify-center gap-2">
-              <span>Browse categories</span>
-              <ArrowUpRight className="size-4" />
-            </Link>
-          </Button>
+          <p className="mt-3 max-w-sm text-[14px] leading-[1.6] text-muted-foreground">
+            Pair complementary clinical formulations designed to support your daily routine.
+          </p>
+          <Link
+            href="/category"
+            className="mt-7 inline-flex items-center gap-2 rounded-full bg-forest-green px-7 py-3.5 text-[12px] font-semibold tracking-[0.14em] text-white uppercase transition-colors hover:bg-primary-container"
+          >
+            <span>Browse Categories</span>
+            <ArrowRight className="size-4" aria-hidden="true" />
+          </Link>
         </div>
+
         <div className="relative min-w-0">
           <Carousel opts={{ align: "start" }} className="w-full">
-            <CarouselContent className="-ml-3">
+            <CarouselContent className="-ml-4">
               {products.map((product) => (
                 <CarouselItem
                   key={product.id}
-                  className="flex basis-[70%] pl-3 sm:basis-1/2 lg:basis-1/3"
+                  className="flex basis-[80%] pl-4 sm:basis-1/2 lg:basis-1/3"
                 >
                   <ProductCard product={product} />
                 </CarouselItem>
               ))}
             </CarouselContent>
-            <CarouselPrevious className="-left-3 hidden md:flex" />
-            <CarouselNext className="-right-3 hidden md:flex" />
+            <CarouselPrevious className="-left-3 hidden border-outline-variant bg-white text-charcoal md:flex" />
+            <CarouselNext className="-right-3 hidden border-outline-variant bg-white text-charcoal md:flex" />
           </Carousel>
         </div>
       </div>

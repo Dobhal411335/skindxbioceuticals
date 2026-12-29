@@ -30,43 +30,53 @@ function ReviewCard({ review }: { review: PublicProductEditorialReview }) {
     .join("");
 
   return (
-    <figure className="flex h-full flex-col justify-between rounded-2xl border border-gray-500 bg-white p-7 text-left sm:p-8">
-      <div className="flex items-center gap-1.5" aria-label={`${rating} out of 5 stars`}>
+    <figure className="flex h-full w-full flex-col justify-between rounded-2xl bg-warm-ivory p-7 text-left shadow-sm sm:p-8">
+      <div className="flex items-center gap-1" aria-label={`${rating} out of 5 stars`}>
         {Array.from({ length: 5 }).map((_, index) => (
           <Star
             key={index}
             className={cn(
-              "size-5",
+              "size-4",
               index < rating
-                ? "fill-[#ef6a24] text-[#ef6a24]"
-                : "fill-transparent text-[#ef6a24]/30",
+                ? "fill-forest-green text-forest-green"
+                : "fill-transparent text-outline-variant",
             )}
             aria-hidden
           />
         ))}
       </div>
       {review.title ? (
-        <p className="text-lg mt-2 font-semibold tracking-tight text-[#17283d] sm:text-xl">
+        <p className="mt-3 text-[16px] font-semibold text-charcoal">
           {review.title}
         </p>
       ) : null}
       <blockquote
-        className="rich-html mt-2 line-clamp-8 flex-1 text-base italic leading-relaxed text-[#34475c]"
+        className="rich-html mt-2 line-clamp-8 flex-1 text-[14px] leading-[1.6] text-muted-foreground"
         dangerouslySetInnerHTML={{ __html: review.body }}
       />
-      <figcaption className="mt-8 flex items-center gap-3 border-t border-gray-500 pt-5">
+      <figcaption className="mt-6 flex items-center gap-3 border-t border-outline-variant/60 pt-4">
         {review.imageUrl ? (
-          <div className="relative size-15 border bordre-primary overflow-hidden rounded-full bg-surface">
-            <Image src={review.imageUrl} alt="" fill className="object-cover" sizes="40px" />
+          <div className="relative size-11 shrink-0 overflow-hidden rounded-full bg-surface-container">
+            <Image
+              src={review.imageUrl}
+              alt=""
+              fill
+              className="object-cover"
+              sizes="44px"
+            />
           </div>
         ) : (
-          <div className="flex size-12 items-center justify-center rounded-full bg-[#ef6a24]/10 text-xs font-semibold text-[#ef6a24]">
+          <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-soft-sage text-[12px] font-semibold text-forest-green">
             {initials || "CU"}
           </div>
         )}
         <div>
-          <p className="text-sm font-semibold text-[#17283d]">{review.createdByName}</p>
-          <p className="text-xs text-[#1e2125]">-Verified customer</p>
+          <p className="text-[14px] font-semibold text-charcoal">
+            {review.createdByName}
+          </p>
+          <p className="text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
+            Verified customer
+          </p>
         </div>
       </figcaption>
     </figure>
@@ -91,21 +101,21 @@ export function ProductReviewsSection({ product }: ProductReviewsSectionProps) {
   return (
     <section
       id="product-reviews"
-      className="scroll-mt-24 overflow-hidden border-y border-[#e8e5df] bg-white"
+      className="scroll-mt-24 overflow-hidden border-y border-outline-variant/60 bg-white py-16 lg:py-24"
       aria-labelledby="product-reviews-heading"
     >
-      <div className="container-page section-space sm:py-20 lg:py-24">
+      <div className="container-page">
         <div className="mb-10">
-          <p className="text-sm font-semibold tracking-[0.18em] text-[#ef6a24] uppercase">
-            Community voices
-          </p>
+          <span className="text-[12px] font-semibold tracking-[0.14em] text-forest-green uppercase">
+            Community Voices
+          </span>
           <h2
             id="product-reviews-heading"
-            className="mt-2 text-4xl font-semibold tracking-tight text-[#101d2d] sm:text-5xl"
+            className="mt-1.5 font-display text-[30px] leading-[1.18] font-normal text-charcoal lg:text-[40px]"
           >
-            What customers say
+            What Customers Say
           </h2>
-          <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+          <div className="mt-3 flex flex-wrap items-center gap-2 text-[14px] text-muted-foreground">
             <div
               className="flex items-center gap-0.5"
               aria-label={`Average rating ${product.averageRating} out of 5`}
@@ -114,20 +124,21 @@ export function ProductReviewsSection({ product }: ProductReviewsSectionProps) {
                 <Star
                   key={index}
                   className={cn(
-                    "size-5",
+                    "size-4",
                     index < filled
-                      ? "fill-[#ef6a24] text-[#ef6a24]"
-                      : "fill-transparent text-[#ef6a24]/30",
+                      ? "fill-forest-green text-forest-green"
+                      : "fill-transparent text-outline-variant",
                   )}
                   aria-hidden
                 />
               ))}
             </div>
-            <span className="font-semibold text-[#17283d]">
+            <span className="font-semibold text-charcoal tabular-nums">
               {product.averageRating.toFixed(1)}
             </span>
             <span>
-              from {product.reviewCount} {product.reviewCount === 1 ? "customer" : "customers"}
+              from {product.reviewCount}{" "}
+              {product.reviewCount === 1 ? "verified review" : "verified reviews"}
             </span>
           </div>
         </div>
@@ -150,8 +161,8 @@ export function ProductReviewsSection({ product }: ProductReviewsSectionProps) {
             </CarouselContent>
             {reviews.length > 1 ? (
               <>
-                <CarouselPrevious className="-left-5 hidden size-12 border-[#dedbd5] bg-white text-[#17283d] shadow-sm md:flex" />
-                <CarouselNext className="-right-5 hidden size-12 border-[#dedbd5] bg-white text-[#17283d] shadow-sm md:flex" />
+                <CarouselPrevious className="-left-4 hidden size-10 border-outline-variant bg-white text-charcoal shadow-sm md:flex" />
+                <CarouselNext className="-right-4 hidden size-10 border-outline-variant bg-white text-charcoal shadow-sm md:flex" />
               </>
             ) : null}
           </Carousel>

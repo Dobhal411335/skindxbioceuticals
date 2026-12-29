@@ -690,10 +690,9 @@ export function CheckoutPageView() {
             } else {
               showInfo("Payment is still processing. Checking status…");
               router.push(
-                `/checkout/thank-you?orderId=${verified.orderId}${
-                  verified.confirmationToken
-                    ? `&confirmationToken=${verified.confirmationToken}`
-                    : ""
+                `/checkout/thank-you?orderId=${verified.orderId}${verified.confirmationToken
+                  ? `&confirmationToken=${verified.confirmationToken}`
+                  : ""
                 }`,
               );
             }
@@ -740,7 +739,7 @@ export function CheckoutPageView() {
       ) {
         showError(
           apiError.message ||
-            "The requested quantity is not available. Please reduce the quantity or choose another product.",
+          "The requested quantity is not available. Please reduce the quantity or choose another product.",
         );
       } else {
         showError(apiError.message || "Could not start payment. Please try again.");
@@ -750,714 +749,736 @@ export function CheckoutPageView() {
   }
 
   return (
-    <div className="grid min-h-[70vh] lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
-      <div className="container-page max-w-2xl py-10 lg:ml-auto lg:mr-0 lg:px-10">
-        <Link href="/" className=" text-sm">
-          Home
-        </Link>
+    <div className="bg-warm-ivory">
+      <div className="container-page py-10 lg:py-14">
+        <nav
+          aria-label="Breadcrumb"
+          className="mb-8 flex items-center gap-2 text-[11px] font-semibold tracking-[0.12em] text-muted-foreground uppercase"
+        >
+          <Link href="/" className="transition-colors hover:text-forest-green">
+            Home
+          </Link>
+          <span aria-hidden="true">/</span>
+          <Link href="/cart" className="transition-colors hover:text-forest-green">
+            Cart
+          </Link>
+          <span aria-hidden="true">/</span>
+          <span className="text-charcoal">Checkout</span>
+        </nav>
 
-        <div className="mt-10 space-y-10">
-          <section className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold">Contact</h2>
-              {!isAuthenticated ? (
-                <Link
-                  href="/account/login?redirect=/checkout"
-                  className="text-sm text-primary hover:underline"
-                >
-                  Sign in (optional)
-                </Link>
+        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10">
+          <div className="flex flex-col gap-6 lg:col-span-7">
+            <section className="flex flex-col gap-4 rounded-2xl bg-white p-6 shadow-sm">
+              <div className="flex items-center justify-between gap-4">
+                <h1 className="font-display text-[22px] font-medium text-charcoal">
+                  Contact Information
+                </h1>
+                {!isAuthenticated ? (
+                  <Link
+                    href="/account/login?redirect=/checkout"
+                    className="text-[11px] font-semibold tracking-[0.1em] text-forest-green uppercase hover:underline"
+                  >
+                    Sign in (optional)
+                  </Link>
+                ) : (
+                  <span className="rounded-full bg-soft-sage px-3 py-1 text-[11px] font-semibold text-charcoal uppercase">
+                    Signed in
+                  </span>
+                )}
+              </div>
+
+              {isAuthenticated ? (
+                <p className="rounded-xl bg-warm-ivory px-4 py-3 text-[14px] text-charcoal">
+                  {user?.email}
+                </p>
               ) : (
-                <span className="text-sm text-muted-foreground">Signed in</span>
-              )}
-            </div>
-
-            {isAuthenticated ? (
-              <p className="rounded-md border border-border bg-muted/40 px-3 py-2 text-sm">
-                {user?.email}
-              </p>
-            ) : (
-              <div className="space-y-3">
-                <div>
-                  <Label htmlFor="checkout-email">Email</Label>
-                  <Input
-                    id="checkout-email"
-                    name="email"
-                    type="email"
-                    value={email}
-                    className={"mt-2"}
-                    aria-invalid={Boolean(fieldErrors.email)}
-                    onChange={(e) => {
-                      setEmail(e.target.value);
-                      clearFieldError("email");
-                      if (guestStep !== "email") {
-                        resetGuestEmailVerification();
-                      }
-                    }}
-                    placeholder="you@example.com"
-                    autoComplete="email"
-                    disabled={guestStep === "verified" || otpBusy}
-                  />
-                  {fieldErrors.email ? (
-                    <p className="mt-1 text-xs font-medium text-destructive">{fieldErrors.email}</p>
-                  ) : null}
-                </div>
-
-                {guestStep === "email" ? (
-                  <div className="space-y-2">
-                    <div className="flex flex-wrap items-center gap-3">
-                      <Button
-                        size="lg"
-                        variant="outline"
-                        type="button"
-                        onClick={() => void sendGuestOtp()}
-                        disabled={otpBusy}
-                      >
-                        {otpBusy ? (
-                          <Loader2 className="size-4 animate-spin" />
-                        ) : (
-                          "Verify email (Optional)"
-                        )}
-                      </Button>
-                    </div>
-                    <p className="text-xs text-muted-foreground">
-                      Optional — you can verify your email via OTP or skip straight to filling the form and paying.
-                    </p>
-                  </div>
-                ) : null}
-
-                {guestStep === "otp" ? (
-                  <div className="space-y-3">
-                    <Label>Enter verification code</Label>
-                    <InputOTP
-                      maxLength={6}
-                      pattern={REGEXP_ONLY_DIGITS}
-                      value={otp}
-                      onChange={setOtp}
+                <div className="space-y-3">
+                  <div>
+                    <Label
+                      htmlFor="checkout-email"
+                      className="text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase"
                     >
-                      <InputOTPGroup>
-                        {Array.from({ length: 6 }).map((_, index) => (
-                          <InputOTPSlot key={index} index={index} />
-                        ))}
-                      </InputOTPGroup>
-                    </InputOTP>
-                    <div className="flex flex-wrap gap-2">
-                      <Button
-                        type="button"
-                        onClick={() => void verifyGuestOtp()}
-                        disabled={otpBusy || otp.length < 6}
+                      Email Address
+                    </Label>
+                    <Input
+                      id="checkout-email"
+                      name="email"
+                      type="email"
+                      value={email}
+                      className="mt-1.5 rounded-xl border-outline-variant/60 bg-warm-ivory focus-visible:border-forest-green focus-visible:ring-forest-green"
+                      aria-invalid={Boolean(fieldErrors.email)}
+                      onChange={(e) => {
+                        setEmail(e.target.value);
+                        clearFieldError("email");
+                        if (guestStep !== "email") {
+                          resetGuestEmailVerification();
+                        }
+                      }}
+                      placeholder="you@example.com"
+                      autoComplete="email"
+                      disabled={guestStep === "verified" || otpBusy}
+                    />
+                    {fieldErrors.email ? (
+                      <p className="mt-1 text-xs font-medium text-destructive">{fieldErrors.email}</p>
+                    ) : null}
+                  </div>
+
+                  {guestStep === "email" ? (
+                    <div className="space-y-2">
+                      <div className="flex flex-wrap items-center gap-3">
+                        <Button
+                          size="lg"
+                          variant="outline"
+                          type="button"
+                          onClick={() => void sendGuestOtp()}
+                          disabled={otpBusy}
+                        >
+                          {otpBusy ? (
+                            <Loader2 className="size-4 animate-spin" />
+                          ) : (
+                            "Verify email (Optional)"
+                          )}
+                        </Button>
+                      </div>
+                      <p className="text-xs text-muted-foreground">
+                        Optional — you can verify your email via OTP or skip straight to filling the form and paying.
+                      </p>
+                    </div>
+                  ) : null}
+
+                  {guestStep === "otp" ? (
+                    <div className="space-y-3">
+                      <Label>Enter verification code</Label>
+                      <InputOTP
+                        maxLength={6}
+                        pattern={REGEXP_ONLY_DIGITS}
+                        value={otp}
+                        onChange={setOtp}
                       >
-                        Confirm code
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => void sendGuestOtp()}
-                        disabled={otpBusy}
-                      >
-                        Resend
-                      </Button>
+                        <InputOTPGroup>
+                          {Array.from({ length: 6 }).map((_, index) => (
+                            <InputOTPSlot key={index} index={index} />
+                          ))}
+                        </InputOTPGroup>
+                      </InputOTP>
+                      <div className="flex flex-wrap gap-2">
+                        <Button
+                          type="button"
+                          onClick={() => void verifyGuestOtp()}
+                          disabled={otpBusy || otp.length < 6}
+                        >
+                          Confirm code
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() => void sendGuestOtp()}
+                          disabled={otpBusy}
+                        >
+                          Resend
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          onClick={resetGuestEmailVerification}
+                          disabled={otpBusy}
+                        >
+                          Change email
+                        </Button>
+                      </div>
+                    </div>
+                  ) : null}
+
+                  {guestStep === "verified" ? (
+                    <div className="flex flex-wrap items-center gap-3">
+                      <p className="text-sm font-medium text-green-700">
+                        Email verified — continue to delivery and payment.
+                      </p>
                       <Button
                         type="button"
                         variant="ghost"
+                        size="sm"
                         onClick={resetGuestEmailVerification}
-                        disabled={otpBusy}
                       >
                         Change email
                       </Button>
                     </div>
-                  </div>
-                ) : null}
+                  ) : null}
+                </div>
+              )}
+            </section>
 
-                {guestStep === "verified" ? (
-                  <div className="flex flex-wrap items-center gap-3">
-                    <p className="text-sm font-medium text-green-700">
-                      Email verified — continue to delivery and payment.
-                    </p>
+            {/* Prescription Upload Section (Optional) */}
+            <section className="space-y-4 rounded-2xl bg-white p-6 shadow-sm">
+              <div className="flex items-center justify-between gap-3 pb-1">
+                <div className="flex items-center gap-2">
+                  <FileImage className="size-5 text-forest-green" />
+                  <h2 className="font-display text-[22px] font-medium text-charcoal">
+                    Prescription
+                  </h2>
+                </div>
+                <span className="rounded-full bg-soft-sage px-3 py-1 text-[11px] font-semibold tracking-[0.08em] text-charcoal uppercase">
+                  Optional
+                </span>
+              </div>
+
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                Have a doctor&apos;s prescription for your items? Upload a clear photo or scan (PNG,
+                JPG, or WebP up to 10MB) for our verification team.
+              </p>
+
+              <input
+                ref={prescriptionFileInputRef}
+                type="file"
+                accept="image/png,image/jpeg,image/webp,image/jpg"
+                className="hidden"
+                onChange={(e) => void handlePrescriptionFileChange(e)}
+                disabled={prescriptionUploading}
+              />
+
+              {!prescriptionImageUrl ? (
+                <div
+                  onClick={() => {
+                    if (!prescriptionUploading) {
+                      prescriptionFileInputRef.current?.click();
+                    }
+                  }}
+                  className={`relative flex flex-col items-center justify-center rounded-xl border-2 border-dashed p-6 text-center transition-all ${prescriptionUploading
+                      ? "border-muted bg-muted/20 cursor-wait"
+                      : "border-border/80 bg-muted/10 hover:border-primary/60 hover:bg-muted/30 cursor-pointer"
+                    }`}
+                >
+                  {prescriptionUploading ? (
+                    <div className="flex flex-col items-center gap-2 py-2">
+                      <Loader2 className="size-8 animate-spin text-primary" />
+                      <p className="text-sm font-medium text-foreground">
+                        Uploading prescription to secure cloud…
+                      </p>
+                      <p className="text-xs text-muted-foreground">Please wait a moment</p>
+                    </div>
+                  ) : (
+                    <div className="flex flex-col items-center gap-2">
+                      <div className="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
+                        <Upload className="size-5" />
+                      </div>
+                      <div>
+                        <p className="text-sm font-semibold text-foreground">
+                          Click to upload prescription image
+                        </p>
+                        <p className="mt-0.5 text-xs text-muted-foreground">
+                          Supports PNG, JPG, or WEBP (up to 10MB)
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-emerald-200 bg-emerald-50/40 p-4">
+                  <div className="flex items-center gap-3">
+                    <div className="relative size-16 shrink-0 overflow-hidden rounded-lg border border-border/80 bg-background shadow-xs">
+                      <Image
+                        height={250}
+                        width={200}
+                        src={prescriptionImageUrl}
+                        alt="Prescription preview"
+                        className="size-full object-cover"
+                      />
+                    </div>
+                    <div className="space-y-0.5">
+                      <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-800">
+                        <CheckCircle2 className="size-3.5" />
+                        Prescription uploaded
+                      </div>
+                      {prescriptionFileName && (
+                        <p className="text-xs text-muted-foreground truncate max-w-[200px] sm:max-w-xs">
+                          {prescriptionFileName}
+                        </p>
+                      )}
+                      <a
+                        href={prescriptionImageUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-[11px] font-medium text-primary hover:underline"
+                      >
+                        <ExternalLink className="size-3" />
+                        View full image
+                      </a>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 self-end sm:self-center">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => prescriptionFileInputRef.current?.click()}
+                      disabled={prescriptionUploading}
+                      className="text-xs"
+                    >
+                      Change
+                    </Button>
                     <Button
                       type="button"
                       variant="ghost"
                       size="sm"
-                      onClick={resetGuestEmailVerification}
+                      onClick={handleRemovePrescription}
+                      disabled={prescriptionUploading}
+                      className="text-xs text-destructive hover:bg-destructive/10 hover:text-destructive"
                     >
-                      Change email
+                      <X className="size-3.5 mr-1" />
+                      Remove
                     </Button>
                   </div>
-                ) : null}
-              </div>
-            )}
-          </section>
-
-          {/* Prescription Upload Section (Optional) */}
-          <section className="rounded-xl border border-border/80 bg-card p-6 shadow-sm space-y-4">
-            <div className="flex items-center justify-between gap-3 border-b border-border/60 pb-3">
-              <div className="flex items-center gap-2">
-                <FileImage className="size-5 text-primary" />
-                <h2 className="text-lg font-semibold tracking-tight">Prescription</h2>
-              </div>
-              <span className="rounded-md border bg-muted px-2.5 py-0.5 text-sm font-medium text-black">
-                Optional
-              </span>
-            </div>
-
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              Have a doctor&apos;s prescription for your items? Upload a clear photo or scan (PNG,
-              JPG, or WebP up to 10MB) for our verification team.
-            </p>
-
-            <input
-              ref={prescriptionFileInputRef}
-              type="file"
-              accept="image/png,image/jpeg,image/webp,image/jpg"
-              className="hidden"
-              onChange={(e) => void handlePrescriptionFileChange(e)}
-              disabled={prescriptionUploading}
-            />
-
-            {!prescriptionImageUrl ? (
-              <div
-                onClick={() => {
-                  if (!prescriptionUploading) {
-                    prescriptionFileInputRef.current?.click();
-                  }
-                }}
-                className={`relative flex flex-col items-center justify-center rounded-xl border-2 border-dashed p-6 text-center transition-all ${
-                  prescriptionUploading
-                    ? "border-muted bg-muted/20 cursor-wait"
-                    : "border-border/80 bg-muted/10 hover:border-primary/60 hover:bg-muted/30 cursor-pointer"
-                }`}
-              >
-                {prescriptionUploading ? (
-                  <div className="flex flex-col items-center gap-2 py-2">
-                    <Loader2 className="size-8 animate-spin text-primary" />
-                    <p className="text-sm font-medium text-foreground">
-                      Uploading prescription to secure cloud…
-                    </p>
-                    <p className="text-xs text-muted-foreground">Please wait a moment</p>
-                  </div>
-                ) : (
-                  <div className="flex flex-col items-center gap-2">
-                    <div className="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
-                      <Upload className="size-5" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-semibold text-foreground">
-                        Click to upload prescription image
-                      </p>
-                      <p className="mt-0.5 text-xs text-muted-foreground">
-                        Supports PNG, JPG, or WEBP (up to 10MB)
-                      </p>
-                    </div>
-                  </div>
-                )}
-              </div>
-            ) : (
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-emerald-200 bg-emerald-50/40 p-4">
-                <div className="flex items-center gap-3">
-                  <div className="relative size-16 shrink-0 overflow-hidden rounded-lg border border-border/80 bg-background shadow-xs">
-                    <Image
-                      height={250}
-                      width={200}
-                      src={prescriptionImageUrl}
-                      alt="Prescription preview"
-                      className="size-full object-cover"
-                    />
-                  </div>
-                  <div className="space-y-0.5">
-                    <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-800">
-                      <CheckCircle2 className="size-3.5" />
-                      Prescription uploaded
-                    </div>
-                    {prescriptionFileName && (
-                      <p className="text-xs text-muted-foreground truncate max-w-[200px] sm:max-w-xs">
-                        {prescriptionFileName}
-                      </p>
-                    )}
-                    <a
-                      href={prescriptionImageUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-[11px] font-medium text-primary hover:underline"
-                    >
-                      <ExternalLink className="size-3" />
-                      View full image
-                    </a>
-                  </div>
                 </div>
+              )}
+            </section>
 
-                <div className="flex items-center gap-2 self-end sm:self-center">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => prescriptionFileInputRef.current?.click()}
-                    disabled={prescriptionUploading}
-                    className="text-xs"
+            <section className="space-y-5 rounded-2xl bg-white p-6 shadow-sm">
+              <div className="flex items-center justify-between gap-3 pb-1">
+                <div className="flex items-center gap-2">
+                  <MapPin className="size-5 text-forest-green" />
+                  <h2 className="font-display text-[22px] font-medium text-charcoal">
+                    Delivery Address
+                  </h2>
+                </div>
+                {isAuthenticated ? (
+                  <Link
+                    href="/account/addresses"
+                    className="text-[11px] font-semibold tracking-[0.08em] text-forest-green uppercase hover:underline"
                   >
-                    Change
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={handleRemovePrescription}
-                    disabled={prescriptionUploading}
-                    className="text-xs text-destructive hover:bg-destructive/10 hover:text-destructive"
-                  >
-                    <X className="size-3.5 mr-1" />
-                    Remove
-                  </Button>
-                </div>
-              </div>
-            )}
-          </section>
-
-          <section className="rounded-xl border border-border/80 bg-card p-6 shadow-sm space-y-5">
-            <div className="flex items-center justify-between gap-3 border-b border-border/60 pb-3">
-              <div className="flex items-center gap-2">
-                <MapPin className="size-5 text-primary" />
-                <h2 className="text-lg font-semibold tracking-tight">Delivery address</h2>
-              </div>
-              {isAuthenticated ? (
-                <Link
-                  href="/account/addresses"
-                  className="text-xs font-medium text-primary hover:underline"
-                >
-                  Manage addresses
-                </Link>
-              ) : null}
-            </div>
-
-            {isAuthenticated && addressesLoading ? (
-              <p className="text-sm text-muted-foreground">Loading saved addresses…</p>
-            ) : null}
-
-            {hasSavedAddresses ? (
-              <div className="space-y-3 rounded-lg border border-border/80 bg-muted/20 p-4">
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Use a saved address
-                </p>
-                <ul className="space-y-2.5">
-                  {savedAddresses.map((address) => {
-                    const checked = selectedSavedAddressId === address.id;
-                    return (
-                      <li key={address.id}>
-                        <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-border/60 bg-background p-3 transition-colors hover:bg-muted/40">
-                          <Checkbox
-                            checked={checked}
-                            onCheckedChange={(value) => {
-                              if (value === true) {
-                                applySavedAddress(address);
-                              } else if (checked) {
-                                setSelectedSavedAddressId(null);
-                              }
-                            }}
-                            aria-label={`Use ${address.label || "saved address"}`}
-                            className="mt-0.5"
-                          />
-                          <span className="text-sm leading-snug">
-                            <span className="font-medium text-foreground">
-                              {address.label || "Address"}
-                              {address.isDefault ? (
-                                <span className="ml-2 rounded bg-primary/10 px-1.5 py-0.5 text-[11px] font-semibold text-primary">
-                                  Default
-                                </span>
-                              ) : null}
-                            </span>
-                            <span className="mt-1 block text-xs text-muted-foreground">
-                              {address.line1}
-                              {address.line2 ? `, ${address.line2}` : ""}
-                              <br />
-                              {address.city}, {address.state} {address.postalCode}
-                            </span>
-                          </span>
-                        </label>
-                      </li>
-                    );
-                  })}
-                </ul>
-                <p className="text-xs text-muted-foreground">
-                  Check an address to fill the delivery form. You can still edit the fields below
-                  before paying.
-                </p>
-              </div>
-            ) : null}
-
-            <div className="space-y-4">
-              <div>
-                <Label className="mb-1.5 block text-xs font-medium text-muted-foreground">
-                  Country / Region
-                </Label>
-                <Select value={DEFAULT_COUNTRY_CODE} disabled>
-                  <SelectTrigger className="w-full bg-muted/40 font-medium">
-                    <SelectValue placeholder="Country/Region" />
-                  </SelectTrigger>
-                  <SelectContent className="">
-                    <SelectItem value={DEFAULT_COUNTRY_CODE}>India (IN)</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              {!isAuthenticated ? (
-                <div>
-                  <Label htmlFor="checkout-delivery-email" className="mb-1.5 block text-xs font-medium">
-                    Email <span className="text-destructive">*</span>
-                  </Label>
-                  <Input
-                    id="checkout-delivery-email"
-                    name="email"
-                    type="email"
-                    placeholder="you@example.com"
-                    autoComplete="email"
-                    required
-                    aria-invalid={Boolean(fieldErrors.email)}
-                    value={email}
-                    disabled={guestStep === "verified" || otpBusy}
-                    onChange={(e) => {
-                      setEmail(e.target.value);
-                      clearFieldError("email");
-                      if (guestStep !== "email") {
-                        resetGuestEmailVerification();
-                      }
-                    }}
-                  />
-                  {fieldErrors.email ? (
-                    <p className="mt-1 text-xs font-medium text-destructive">{fieldErrors.email}</p>
-                  ) : null}
-                </div>
-              ) : null}
-
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div>
-                  <Label htmlFor="checkout-first-name" className="mb-1.5 block text-xs font-medium">
-                    First name <span className="text-destructive">*</span>
-                  </Label>
-                  <Input
-                    id="checkout-first-name"
-                    name="given-name"
-                    placeholder="e.g. John"
-                    autoComplete="given-name"
-                    required
-                    aria-invalid={Boolean(fieldErrors.firstName)}
-                    value={firstName}
-                    onChange={(e) => {
-                      setFirstName(e.target.value);
-                      clearFieldError("firstName");
-                    }}
-                  />
-                  {fieldErrors.firstName ? (
-                    <p className="mt-1 text-xs font-medium text-destructive">{fieldErrors.firstName}</p>
-                  ) : null}
-                </div>
-                <div>
-                  <Label htmlFor="checkout-last-name" className="mb-1.5 block text-xs font-medium">
-                    Last name <span className="text-destructive">*</span>
-                  </Label>
-                  <Input
-                    id="checkout-last-name"
-                    name="family-name"
-                    placeholder="e.g. Doe"
-                    autoComplete="family-name"
-                    required
-                    aria-invalid={Boolean(fieldErrors.lastName)}
-                    value={lastName}
-                    onChange={(e) => {
-                      setLastName(e.target.value);
-                      clearFieldError("lastName");
-                    }}
-                  />
-                  {fieldErrors.lastName ? (
-                    <p className="mt-1 text-xs font-medium text-destructive">{fieldErrors.lastName}</p>
-                  ) : null}
-                </div>
-              </div>
-
-              <div>
-                <Label
-                  htmlFor="checkout-address-line1"
-                  className="mb-1.5 block text-xs font-medium"
-                >
-                  Address line 1 <span className="text-destructive">*</span>
-                </Label>
-                <Input
-                  id="checkout-address-line1"
-                  name="street-address"
-                  placeholder="Street address, house number, area"
-                  autoComplete="street-address"
-                  required
-                  aria-invalid={Boolean(fieldErrors.line1)}
-                  value={line1}
-                  onChange={(e) => {
-                    setLine1(e.target.value);
-                    clearFieldError("line1");
-                    setSelectedSavedAddressId(null);
-                  }}
-                />
-                {fieldErrors.line1 ? (
-                  <p className="mt-1 text-xs font-medium text-destructive">{fieldErrors.line1}</p>
+                    Manage addresses
+                  </Link>
                 ) : null}
               </div>
 
-              <div>
-                <Label
-                  htmlFor="checkout-address-line2"
-                  className="mb-1.5 block text-xs font-medium text-muted-foreground"
-                >
-                  Apartment, suite, unit, building, floor (optional)
-                </Label>
-                <Input
-                  id="checkout-address-line2"
-                  name="address-line2"
-                  placeholder="Apartment, suite, unit, floor, etc."
-                  autoComplete="address-line2"
-                  value={line2}
-                  onChange={(e) => {
-                    setLine2(e.target.value);
-                    setSelectedSavedAddressId(null);
-                  }}
-                />
-              </div>
+              {isAuthenticated && addressesLoading ? (
+                <p className="text-sm text-muted-foreground">Loading saved addresses…</p>
+              ) : null}
 
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div>
-                  <Label htmlFor="checkout-city" className="mb-1.5 block text-xs font-medium">
-                    City <span className="text-destructive">*</span>
-                  </Label>
-                  <Input
-                    id="checkout-city"
-                    name="address-level2"
-                    placeholder="e.g. Mumbai"
-                    autoComplete="address-level2"
-                    required
-                    aria-invalid={Boolean(fieldErrors.city)}
-                    value={city}
-                    onChange={(e) => {
-                      setCity(e.target.value);
-                      clearFieldError("city");
-                      setSelectedSavedAddressId(null);
-                    }}
-                  />
-                  {fieldErrors.city ? (
-                    <p className="mt-1 text-xs font-medium text-destructive">{fieldErrors.city}</p>
-                  ) : null}
-                </div>
-                <div>
-                  <Label htmlFor="checkout-state" className="mb-1.5 block text-xs font-medium">
-                    State <span className="text-destructive">*</span>
-                  </Label>
-                  <Select
-                    value={state || undefined}
-                    onValueChange={(value) => {
-                      setState(value);
-                      clearFieldError("state");
-                      setSelectedSavedAddressId(null);
-                    }}
-                  >
-                    <SelectTrigger
-                      id="checkout-state"
-                      className="w-full"
-                      aria-invalid={Boolean(fieldErrors.state)}
-                    >
-                      <SelectValue placeholder="Select state" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {INDIA_STATES.map((indiaState) => (
-                        <SelectItem key={indiaState} value={indiaState}>
-                          {indiaState}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  {fieldErrors.state ? (
-                    <p className="mt-1 text-xs font-medium text-destructive">{fieldErrors.state}</p>
-                  ) : null}
-                </div>
-              </div>
-
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div>
-                  <Label
-                    htmlFor="checkout-postal-code"
-                    className="mb-1.5 block text-xs font-medium"
-                  >
-                    PIN code <span className="text-destructive">*</span>
-                  </Label>
-                  <Input
-                    id="checkout-postal-code"
-                    name="postal-code"
-                    placeholder="6-digit PIN code"
-                    autoComplete="postal-code"
-                    inputMode="numeric"
-                    required
-                    aria-invalid={Boolean(fieldErrors.postalCode)}
-                    value={postalCode}
-                    onChange={(e) => {
-                      setPostalCode(e.target.value);
-                      clearFieldError("postalCode");
-                      setSelectedSavedAddressId(null);
-                    }}
-                  />
-                  {fieldErrors.postalCode ? (
-                    <p className="mt-1 text-xs font-medium text-destructive">{fieldErrors.postalCode}</p>
-                  ) : null}
-                </div>
-                <div>
-                  <Label htmlFor="checkout-phone" className="mb-1.5 block text-xs font-medium">
-                    Phone number <span className="text-destructive">*</span>
-                  </Label>
-                  <div className="flex">
-                    <span
-                      className="inline-flex shrink-0 items-center rounded-l-md border border-r-0 border-input bg-muted/50 px-3 text-sm font-medium text-muted-foreground"
-                      aria-hidden
-                    >
-                      {INDIA_DIAL_CODE}
-                    </span>
-                    <Input
-                      id="checkout-phone"
-                      name="tel-national"
-                      className="rounded-l-none"
-                      placeholder="9857465658"
-                      autoComplete="tel-national"
-                      inputMode="numeric"
-                      maxLength={10}
-                      required
-                      aria-invalid={Boolean(fieldErrors.phone)}
-                      value={phone}
-                      onChange={(e) => {
-                        setPhone(normalizeIndianMobileDigits(e.target.value));
-                        clearFieldError("phone");
-                      }}
-                      aria-describedby="checkout-phone-hint"
-                    />
-                  </div>
-                  {fieldErrors.phone ? (
-                    <p className="mt-1 text-xs font-medium text-destructive">{fieldErrors.phone}</p>
-                  ) : null}
-                  <p id="checkout-phone-hint" className="mt-1 text-[11px] text-muted-foreground">
-                    Saved as {INDIA_DIAL_CODE} followed by your 10-digit number
+              {hasSavedAddresses ? (
+                <div className="space-y-3 rounded-lg border border-border/80 bg-muted/20 p-4">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    Use a saved address
+                  </p>
+                  <ul className="space-y-2.5">
+                    {savedAddresses.map((address) => {
+                      const checked = selectedSavedAddressId === address.id;
+                      return (
+                        <li key={address.id}>
+                          <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-border/60 bg-background p-3 transition-colors hover:bg-muted/40">
+                            <Checkbox
+                              checked={checked}
+                              onCheckedChange={(value) => {
+                                if (value === true) {
+                                  applySavedAddress(address);
+                                } else if (checked) {
+                                  setSelectedSavedAddressId(null);
+                                }
+                              }}
+                              aria-label={`Use ${address.label || "saved address"}`}
+                              className="mt-0.5"
+                            />
+                            <span className="text-sm leading-snug">
+                              <span className="font-medium text-foreground">
+                                {address.label || "Address"}
+                                {address.isDefault ? (
+                                  <span className="ml-2 rounded bg-primary/10 px-1.5 py-0.5 text-[11px] font-semibold text-primary">
+                                    Default
+                                  </span>
+                                ) : null}
+                              </span>
+                              <span className="mt-1 block text-xs text-muted-foreground">
+                                {address.line1}
+                                {address.line2 ? `, ${address.line2}` : ""}
+                                <br />
+                                {address.city}, {address.state} {address.postalCode}
+                              </span>
+                            </span>
+                          </label>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                  <p className="text-xs text-muted-foreground">
+                    Check an address to fill the delivery form. You can still edit the fields below
+                    before paying.
                   </p>
                 </div>
-              </div>
-            </div>
+              ) : null}
 
-            {isAuthenticated && !hasSavedAddresses && !addressesLoading ? (
-              <div className="flex items-start gap-2.5 rounded-lg border border-border/80 bg-muted/20 p-3.5">
-                <Checkbox
-                  id="checkout-save-address"
-                  checked={saveAsDefault}
-                  onCheckedChange={(checked) => setSaveAsDefault(checked === true)}
-                  className="mt-0.5"
-                />
-                <Label
-                  htmlFor="checkout-save-address"
-                  className="text-xs leading-snug font-normal cursor-pointer"
-                >
-                  Save this address to my account as the default delivery address
-                </Label>
-              </div>
-            ) : null}
-          </section>
-        </div>
-      </div>
+              <div className="space-y-4">
+                <div>
+                  <Label className="mb-1.5 block text-xs font-medium text-muted-foreground">
+                    Country / Region
+                  </Label>
+                  <Select value={DEFAULT_COUNTRY_CODE} disabled>
+                    <SelectTrigger className="w-full bg-muted/40 font-medium">
+                      <SelectValue placeholder="Country/Region" />
+                    </SelectTrigger>
+                    <SelectContent className="">
+                      <SelectItem value={DEFAULT_COUNTRY_CODE}>India (IN)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
 
-      <aside className="border-t border-border bg-muted/20 lg:border-t-0 lg:border-l">
-        <div className="container-page max-w-lg py-8 lg:ml-0 lg:px-8 space-y-5">
-          {/* Card 1: Order Products in Card Structure */}
-          <div className="rounded-xl border border-border/80 bg-white p-5 shadow-sm">
-            <div className="mb-4 flex items-center justify-between border-b border-border/60 pb-3">
-              <h2 className="text-sm font-semibold tracking-wide uppercase text-foreground">
-                Order summary
-              </h2>
-              <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
-                {items.reduce((sum, item) => sum + item.quantity, 0)}{" "}
-                {items.reduce((sum, item) => sum + item.quantity, 0) === 1 ? "item" : "items"}
-              </span>
-            </div>
+                {!isAuthenticated ? (
+                  <div>
+                    <Label htmlFor="checkout-delivery-email" className="mb-1.5 block text-xs font-medium">
+                      Email <span className="text-destructive">*</span>
+                    </Label>
+                    <Input
+                      id="checkout-delivery-email"
+                      name="email"
+                      type="email"
+                      placeholder="you@example.com"
+                      autoComplete="email"
+                      required
+                      aria-invalid={Boolean(fieldErrors.email)}
+                      value={email}
+                      disabled={guestStep === "verified" || otpBusy}
+                      onChange={(e) => {
+                        setEmail(e.target.value);
+                        clearFieldError("email");
+                        if (guestStep !== "email") {
+                          resetGuestEmailVerification();
+                        }
+                      }}
+                    />
+                    {fieldErrors.email ? (
+                      <p className="mt-1 text-xs font-medium text-destructive">{fieldErrors.email}</p>
+                    ) : null}
+                  </div>
+                ) : null}
 
-            <ul className="divide-y divide-border/60">
-              {items.map((item) => {
-                const pricing = getCartLinePricing(item);
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <Label htmlFor="checkout-first-name" className="mb-1.5 block text-xs font-medium">
+                      First name <span className="text-destructive">*</span>
+                    </Label>
+                    <Input
+                      id="checkout-first-name"
+                      name="given-name"
+                      placeholder="e.g. John"
+                      autoComplete="given-name"
+                      required
+                      aria-invalid={Boolean(fieldErrors.firstName)}
+                      value={firstName}
+                      onChange={(e) => {
+                        setFirstName(e.target.value);
+                        clearFieldError("firstName");
+                      }}
+                    />
+                    {fieldErrors.firstName ? (
+                      <p className="mt-1 text-xs font-medium text-destructive">{fieldErrors.firstName}</p>
+                    ) : null}
+                  </div>
+                  <div>
+                    <Label htmlFor="checkout-last-name" className="mb-1.5 block text-xs font-medium">
+                      Last name <span className="text-destructive">*</span>
+                    </Label>
+                    <Input
+                      id="checkout-last-name"
+                      name="family-name"
+                      placeholder="e.g. Doe"
+                      autoComplete="family-name"
+                      required
+                      aria-invalid={Boolean(fieldErrors.lastName)}
+                      value={lastName}
+                      onChange={(e) => {
+                        setLastName(e.target.value);
+                        clearFieldError("lastName");
+                      }}
+                    />
+                    {fieldErrors.lastName ? (
+                      <p className="mt-1 text-xs font-medium text-destructive">{fieldErrors.lastName}</p>
+                    ) : null}
+                  </div>
+                </div>
 
-                const isEditing = editingNoteItemId === item.id;
+                <div>
+                  <Label
+                    htmlFor="checkout-address-line1"
+                    className="mb-1.5 block text-xs font-medium"
+                  >
+                    Address line 1 <span className="text-destructive">*</span>
+                  </Label>
+                  <Input
+                    id="checkout-address-line1"
+                    name="street-address"
+                    placeholder="Street address, house number, area"
+                    autoComplete="street-address"
+                    required
+                    aria-invalid={Boolean(fieldErrors.line1)}
+                    value={line1}
+                    onChange={(e) => {
+                      setLine1(e.target.value);
+                      clearFieldError("line1");
+                      setSelectedSavedAddressId(null);
+                    }}
+                  />
+                  {fieldErrors.line1 ? (
+                    <p className="mt-1 text-xs font-medium text-destructive">{fieldErrors.line1}</p>
+                  ) : null}
+                </div>
 
-                return (
-                  <li key={item.id} className="py-4 first:pt-0 last:pb-0 space-y-3">
-                    <div className="flex items-start gap-3">
-                      <div className="relative size-16 shrink-0 overflow-hidden rounded-lg border border-border/60 bg-surface">
-                        <Image
-                          src={item.image || "https://placehold.co/64x64/png"}
-                          alt={item.alt || item.name}
-                          fill
-                          className="object-cover"
-                          sizes="64px"
-                        />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        {item.categoryName ? (
-                          <p className="text-[11px] font-semibold tracking-[0.08em] text-primary uppercase">
-                            {item.categoryName}
-                          </p>
-                        ) : null}
-                        <p className="text-sm font-medium leading-snug text-foreground">
-                          {item.name}
-                        </p>
-                        {item.productCode ? (
-                          <p className="mt-0.5 text-xs text-muted-foreground">
-                            Code:{" "}
-                            <span className="font-medium text-foreground">{item.productCode}</span>
-                          </p>
-                        ) : null}
-                        {item.variantLabel ? (
-                          <p className="mt-0.5 text-xs text-muted-foreground">
-                            {item.variantLabel}
-                          </p>
-                        ) : null}
+                <div>
+                  <Label
+                    htmlFor="checkout-address-line2"
+                    className="mb-1.5 block text-xs font-medium text-muted-foreground"
+                  >
+                    Apartment, suite, unit, building, floor (optional)
+                  </Label>
+                  <Input
+                    id="checkout-address-line2"
+                    name="address-line2"
+                    placeholder="Apartment, suite, unit, floor, etc."
+                    autoComplete="address-line2"
+                    value={line2}
+                    onChange={(e) => {
+                      setLine2(e.target.value);
+                      setSelectedSavedAddressId(null);
+                    }}
+                  />
+                </div>
 
-                        <div className="mt-1 flex flex-wrap items-baseline gap-2">
-                          <span className="text-sm font-semibold text-foreground">
-                            {formatPaiseToInr(pricing.payableUnitInPaise)}
-                            <span className="ml-1 text-xs font-normal text-muted-foreground">
-                              each
-                            </span>
-                          </span>
-                          {!isVendor && pricing.hasDiscount ? (
-                            <>
-                              <span className="text-xs font-normal text-muted-foreground line-through">
-                                {formatPaiseToInr(pricing.originalUnitInPaise)}
-                              </span>
-                              <span className="rounded bg-green-50 px-1.5 py-0.5 text-[11px] font-medium text-green-700 dark:bg-green-950/40 dark:text-green-400">
-                                {pricing.discountPercent}% off
-                                {item.discountCode ? ` · ${item.discountCode}` : ""}
-                              </span>
-                            </>
-                          ) : !isVendor && item.discountCode ? (
-                            <span className="rounded bg-green-50 px-1.5 py-0.5 text-[11px] font-medium text-green-700 dark:bg-green-950/40 dark:text-green-400">
-                              {item.discountCode} applied
-                            </span>
-                          ) : null}
-                        </div>
-                      </div>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon-xs"
-                        aria-label={`Remove ${item.name}`}
-                        onClick={() => void remove(item.id)}
-                        className="text-destructive"
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <Label htmlFor="checkout-city" className="mb-1.5 block text-xs font-medium">
+                      City <span className="text-destructive">*</span>
+                    </Label>
+                    <Input
+                      id="checkout-city"
+                      name="address-level2"
+                      placeholder="e.g. Mumbai"
+                      autoComplete="address-level2"
+                      required
+                      aria-invalid={Boolean(fieldErrors.city)}
+                      value={city}
+                      onChange={(e) => {
+                        setCity(e.target.value);
+                        clearFieldError("city");
+                        setSelectedSavedAddressId(null);
+                      }}
+                    />
+                    {fieldErrors.city ? (
+                      <p className="mt-1 text-xs font-medium text-destructive">{fieldErrors.city}</p>
+                    ) : null}
+                  </div>
+                  <div>
+                    <Label htmlFor="checkout-state" className="mb-1.5 block text-xs font-medium">
+                      State <span className="text-destructive">*</span>
+                    </Label>
+                    <Select
+                      value={state || undefined}
+                      onValueChange={(value) => {
+                        setState(value);
+                        clearFieldError("state");
+                        setSelectedSavedAddressId(null);
+                      }}
+                    >
+                      <SelectTrigger
+                        id="checkout-state"
+                        className="w-full"
+                        aria-invalid={Boolean(fieldErrors.state)}
                       >
-                        <Trash2 className="size-4" />
-                      </Button>
-                    </div>
+                        <SelectValue placeholder="Select state" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {INDIA_STATES.map((indiaState) => (
+                          <SelectItem key={indiaState} value={indiaState}>
+                            {indiaState}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    {fieldErrors.state ? (
+                      <p className="mt-1 text-xs font-medium text-destructive">{fieldErrors.state}</p>
+                    ) : null}
+                  </div>
+                </div>
 
-                    <div className="w-fit pl-[4.75rem]">
-                      <QuantityStepper
-                        size="sm"
-                        value={item.quantity}
-                        max={Math.max(1, item.availableQuantity ?? 99)}
-                        onChange={(quantity) => void setQuantity(item.id, quantity)}
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <Label
+                      htmlFor="checkout-postal-code"
+                      className="mb-1.5 block text-xs font-medium"
+                    >
+                      PIN code <span className="text-destructive">*</span>
+                    </Label>
+                    <Input
+                      id="checkout-postal-code"
+                      name="postal-code"
+                      placeholder="6-digit PIN code"
+                      autoComplete="postal-code"
+                      inputMode="numeric"
+                      required
+                      aria-invalid={Boolean(fieldErrors.postalCode)}
+                      value={postalCode}
+                      onChange={(e) => {
+                        setPostalCode(e.target.value);
+                        clearFieldError("postalCode");
+                        setSelectedSavedAddressId(null);
+                      }}
+                    />
+                    {fieldErrors.postalCode ? (
+                      <p className="mt-1 text-xs font-medium text-destructive">{fieldErrors.postalCode}</p>
+                    ) : null}
+                  </div>
+                  <div>
+                    <Label htmlFor="checkout-phone" className="mb-1.5 block text-xs font-medium">
+                      Phone number <span className="text-destructive">*</span>
+                    </Label>
+                    <div className="flex">
+                      <span
+                        className="inline-flex shrink-0 items-center rounded-l-md border border-r-0 border-input bg-muted/50 px-3 text-sm font-medium text-muted-foreground"
+                        aria-hidden
+                      >
+                        {INDIA_DIAL_CODE}
+                      </span>
+                      <Input
+                        id="checkout-phone"
+                        name="tel-national"
+                        className="rounded-l-none"
+                        placeholder="9857465658"
+                        autoComplete="tel-national"
+                        inputMode="numeric"
+                        maxLength={10}
+                        required
+                        aria-invalid={Boolean(fieldErrors.phone)}
+                        value={phone}
+                        onChange={(e) => {
+                          setPhone(normalizeIndianMobileDigits(e.target.value));
+                          clearFieldError("phone");
+                        }}
+                        aria-describedby="checkout-phone-hint"
                       />
+                    </div>
+                    {fieldErrors.phone ? (
+                      <p className="mt-1 text-xs font-medium text-destructive">{fieldErrors.phone}</p>
+                    ) : null}
+                    <p id="checkout-phone-hint" className="mt-1 text-[11px] text-muted-foreground">
+                      Saved as {INDIA_DIAL_CODE} followed by your 10-digit number
+                    </p>
+                  </div>
+                </div>
+              </div>
 
-                      {/* <div className="w-full min-w-[11rem] space-y-1 rounded-md border border-border/60 bg-muted/20 px-3 py-2 text-xs sm:w-auto sm:min-w-[12.5rem]">
+              {isAuthenticated && !hasSavedAddresses && !addressesLoading ? (
+                <div className="flex items-start gap-2.5 rounded-lg border border-border/80 bg-muted/20 p-3.5">
+                  <Checkbox
+                    id="checkout-save-address"
+                    checked={saveAsDefault}
+                    onCheckedChange={(checked) => setSaveAsDefault(checked === true)}
+                    className="mt-0.5"
+                  />
+                  <Label
+                    htmlFor="checkout-save-address"
+                    className="text-xs leading-snug font-normal cursor-pointer"
+                  >
+                    Save this address to my account as the default delivery address
+                  </Label>
+                </div>
+              ) : null}
+            </section>
+          </div>
+
+          <aside className="flex flex-col gap-5 lg:sticky lg:top-28 lg:col-span-5">
+            {/* Card 1: Order Products in Card Structure */}
+            <div className="rounded-2xl bg-white p-6 shadow-sm">
+              <div className="mb-4 flex items-center justify-between border-b border-outline-variant/60 pb-3">
+                <h2 className="font-display text-[22px] font-medium text-charcoal">
+                  Order Summary
+                </h2>
+                <span className="text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase tabular-nums">
+                  {items.reduce((sum, item) => sum + item.quantity, 0)}{" "}
+                  {items.reduce((sum, item) => sum + item.quantity, 0) === 1 ? "item" : "items"}
+                </span>
+              </div>
+
+              <ul className="divide-y divide-border/60">
+                {items.map((item) => {
+                  const pricing = getCartLinePricing(item);
+
+                  const isEditing = editingNoteItemId === item.id;
+
+                  return (
+                    <li key={item.id} className="py-4 first:pt-0 last:pb-0 space-y-3">
+                      <div className="flex items-start gap-3">
+                        <div className="relative size-16 shrink-0 overflow-hidden rounded-lg border border-border/60 bg-surface">
+                          <Image
+                            src={item.image || "https://placehold.co/64x64/png"}
+                            alt={item.alt || item.name}
+                            fill
+                            className="object-cover"
+                            sizes="64px"
+                          />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          {item.categoryName ? (
+                            <p className="text-[11px] font-semibold tracking-[0.08em] text-primary uppercase">
+                              {item.categoryName}
+                            </p>
+                          ) : null}
+                          <p className="text-sm font-medium leading-snug text-foreground">
+                            {item.name}
+                          </p>
+                          {item.productCode ? (
+                            <p className="mt-0.5 text-xs text-muted-foreground">
+                              Code:{" "}
+                              <span className="font-medium text-foreground">{item.productCode}</span>
+                            </p>
+                          ) : null}
+                          {item.variantLabel ? (
+                            <p className="mt-0.5 text-xs text-muted-foreground">
+                              {item.variantLabel}
+                            </p>
+                          ) : null}
+
+                          <div className="mt-1 flex flex-wrap items-baseline gap-2">
+                            <span className="text-sm font-semibold text-foreground">
+                              {formatPaiseToInr(pricing.payableUnitInPaise)}
+                              <span className="ml-1 text-xs font-normal text-muted-foreground">
+                                each
+                              </span>
+                            </span>
+                            {!isVendor && pricing.hasDiscount ? (
+                              <>
+                                <span className="text-xs font-normal text-muted-foreground line-through">
+                                  {formatPaiseToInr(pricing.originalUnitInPaise)}
+                                </span>
+                                <span className="rounded bg-green-50 px-1.5 py-0.5 text-[11px] font-medium text-green-700 dark:bg-green-950/40 dark:text-green-400">
+                                  {pricing.discountPercent}% off
+                                  {item.discountCode ? ` · ${item.discountCode}` : ""}
+                                </span>
+                              </>
+                            ) : !isVendor && item.discountCode ? (
+                              <span className="rounded bg-green-50 px-1.5 py-0.5 text-[11px] font-medium text-green-700 dark:bg-green-950/40 dark:text-green-400">
+                                {item.discountCode} applied
+                              </span>
+                            ) : null}
+                          </div>
+                        </div>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon-xs"
+                          aria-label={`Remove ${item.name}`}
+                          onClick={() => void remove(item.id)}
+                          className="text-destructive"
+                        >
+                          <Trash2 className="size-4" />
+                        </Button>
+                      </div>
+
+                      <div className="w-fit pl-[4.75rem]">
+                        <QuantityStepper
+                          size="sm"
+                          value={item.quantity}
+                          max={Math.max(1, item.availableQuantity ?? 99)}
+                          onChange={(quantity) => void setQuantity(item.id, quantity)}
+                        />
+
+                        {/* <div className="w-full min-w-[11rem] space-y-1 rounded-md border border-border/60 bg-muted/20 px-3 py-2 text-xs sm:w-auto sm:min-w-[12.5rem]">
                         <div className="flex justify-between gap-4 text-muted-foreground">
                           <span>
                             Amount × {item.quantity}
@@ -1495,164 +1516,167 @@ export function CheckoutPageView() {
                           </span>
                         </div>
                       </div> */}
-                    </div>
+                      </div>
 
-                    <div className="">
-                      {isEditing ? (
-                        <div className="space-y-2 rounded-md border border-border bg-muted/40 p-2.5">
-                          <div className="flex items-center gap-1.5 text-xs font-medium text-foreground">
-                            <ClipboardList className="size-3.5 text-muted-foreground" />
-                            <span>Item note</span>
+                      <div className="">
+                        {isEditing ? (
+                          <div className="space-y-2 rounded-md border border-border bg-muted/40 p-2.5">
+                            <div className="flex items-center gap-1.5 text-xs font-medium text-foreground">
+                              <ClipboardList className="size-3.5 text-muted-foreground" />
+                              <span>Item note</span>
+                            </div>
+                            <Textarea
+                              value={itemNoteDraft}
+                              onChange={(e) => setItemNoteDraft(e.target.value)}
+                              placeholder="Add special instructions for this item…"
+                              rows={2}
+                              className="text-xs resize-none bg-background"
+                              autoFocus
+                            />
+                            <div className="flex items-center justify-end gap-1.5">
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="xs"
+                                onClick={cancelItemNote}
+                              >
+                                Cancel
+                              </Button>
+                              <Button type="button" size="xs" onClick={() => saveItemNote(item.id)}>
+                                Save
+                              </Button>
+                            </div>
                           </div>
-                          <Textarea
-                            value={itemNoteDraft}
-                            onChange={(e) => setItemNoteDraft(e.target.value)}
-                            placeholder="Add special instructions for this item…"
-                            rows={2}
-                            className="text-xs resize-none bg-background"
-                            autoFocus
-                          />
-                          <div className="flex items-center justify-end gap-1.5">
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="xs"
-                              onClick={cancelItemNote}
-                            >
-                              Cancel
-                            </Button>
-                            <Button type="button" size="xs" onClick={() => saveItemNote(item.id)}>
-                              Save
-                            </Button>
+                        ) : item.note ? (
+                          <div className="flex items-start justify-between gap-2 rounded-md border border-border/60 bg-muted/30 px-2.5 py-1.5 text-xs">
+                            <div className="flex items-start gap-1.5 min-w-0 flex-1">
+                              <ClipboardList className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
+                              <p className="text-foreground/90 leading-snug break-words">
+                                <span className="font-medium text-muted-foreground">Note: </span>
+                                {item.note}
+                              </p>
+                            </div>
+                            <div className="flex items-center gap-2 shrink-0 text-[11px]">
+                              <button
+                                type="button"
+                                onClick={() => startEditItemNote(item.id, item.note)}
+                                className="text-muted-foreground hover:text-foreground underline underline-offset-2"
+                              >
+                                Edit
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setItemNote(item.id, "")}
+                                className="text-muted-foreground hover:text-destructive"
+                              >
+                                Remove
+                              </button>
+                            </div>
                           </div>
-                        </div>
-                      ) : item.note ? (
-                        <div className="flex items-start justify-between gap-2 rounded-md border border-border/60 bg-muted/30 px-2.5 py-1.5 text-xs">
-                          <div className="flex items-start gap-1.5 min-w-0 flex-1">
-                            <ClipboardList className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
-                            <p className="text-foreground/90 leading-snug break-words">
-                              <span className="font-medium text-muted-foreground">Note: </span>
-                              {item.note}
-                            </p>
-                          </div>
-                          <div className="flex items-center gap-2 shrink-0 text-[11px]">
-                            <button
-                              type="button"
-                              onClick={() => startEditItemNote(item.id, item.note)}
-                              className="text-muted-foreground hover:text-foreground underline underline-offset-2"
-                            >
-                              Edit
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setItemNote(item.id, "")}
-                              className="text-muted-foreground hover:text-destructive"
-                            >
-                              Remove
-                            </button>
-                          </div>
-                        </div>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => startEditItemNote(item.id)}
-                          className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
-                        >
-                          <ClipboardList className="size-3.5" />
-                          <span>+ Add note</span>
-                        </button>
-                      )}
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => startEditItemNote(item.id)}
+                            className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
+                          >
+                            <ClipboardList className="size-3.5" />
+                            <span>+ Add note</span>
+                          </button>
+                        )}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
 
-            <div className="mt-4 border-t border-border/60 pt-4">
-              <Label
-                htmlFor="checkout-order-notes"
-                className="mb-2 block text-xs font-semibold uppercase tracking-wider text-muted-foreground"
-              >
-                Order notes
-              </Label>
-              <Textarea
-                id="checkout-order-notes"
-                value={extras.notes}
-                onChange={(event) => dispatch(setCartNotes(event.target.value.slice(0, 2000)))}
-                placeholder="Special instruction for seller…"
-                rows={3}
-                maxLength={2000}
-                className="text-sm resize-none"
-              />
-              <p className="mt-1.5 text-[11px] text-muted-foreground">
-                Included with your order when you pay
-                {items.some((item) => item.note?.trim()) ? ", along with any item notes above" : ""}
-                .
-              </p>
-            </div>
-          </div>
-
-          {/* Card 2: Price summary breakdown in distinct white card */}
-          <div className="rounded-xl border border-border/80 bg-white p-5 shadow-sm">
-            <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Payment details
-            </h3>
-            <CartOrderSummaryRows
-              className="space-y-2.5 text-sm"
-              originalSubtotalInPaise={originalSubtotalInPaise}
-              subtotalInPaise={subtotalInPaise}
-              discountInPaise={discountInPaise}
-              discountPercent={discountPercent}
-              hideDiscount={isVendor}
-              cgstInPaise={cgstInPaise}
-              sgstInPaise={sgstInPaise}
-              cgstPercent={cgstPercent}
-              sgstPercent={sgstPercent}
-              totalInPaise={totalInPaise}
-              showShipping
-            />
-          </div>
-
-          {/* Payment Section Card */}
-          <section className="rounded-xl border border-border/80 bg-card p-6 shadow-sm space-y-4">
-            <div className="flex items-center gap-2.5 border-b border-border/60 pb-3">
-              <ShieldCheck className="size-5 text-green-600" />
-              <div>
-                <h2 className="text-base font-semibold tracking-tight text-foreground">Payment</h2>
-                <p className="text-xs text-muted-foreground">
-                  Pay securely with Razorpay. Cards, UPI, Netbanking & Wallets accepted.
+              <div className="mt-4 border-t border-border/60 pt-4">
+                <Label
+                  htmlFor="checkout-order-notes"
+                  className="mb-2 block text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+                >
+                  Order notes
+                </Label>
+                <Textarea
+                  id="checkout-order-notes"
+                  value={extras.notes}
+                  onChange={(event) => dispatch(setCartNotes(event.target.value.slice(0, 2000)))}
+                  placeholder="Special instruction for seller…"
+                  rows={3}
+                  maxLength={2000}
+                  className="text-sm resize-none"
+                />
+                <p className="mt-1.5 text-[11px] text-muted-foreground">
+                  Included with your order when you pay
+                  {items.some((item) => item.note?.trim()) ? ", along with any item notes above" : ""}
+                  .
                 </p>
               </div>
             </div>
 
-            <Button
-              type="button"
-              className="w-full h-12 py-3.5 text-base font-semibold shadow-md shadow-primary/10 hover:shadow-lg transition-all"
-              size="lg"
-              disabled={payBusy || authLoading || addressesLoading}
-              onClick={() => void payNow()}
-            >
-              {payBusy ? (
-                <span className="inline-flex items-center gap-2">
-                  <Loader2 className="size-4 animate-spin" />
-                  Preparing payment…
-                </span>
-              ) : (
-                `Pay now · ${formatPaiseToInr(totalInPaise)}`
-              )}
-            </Button>
-            <p className="text-center pt-1 text-xs text-muted-foreground">
-              <Link
-                href="/cart"
-                className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground underline-offset-4 hover:underline transition-colors"
+            {/* Card 2: Price summary breakdown in distinct white card */}
+            <div className="rounded-2xl bg-white p-6 shadow-sm">
+              <h3 className="mb-3 text-[12px] font-semibold tracking-[0.12em] text-muted-foreground uppercase">
+                Payment Details
+              </h3>
+              <CartOrderSummaryRows
+                className="space-y-2.5 text-[14px]"
+                originalSubtotalInPaise={originalSubtotalInPaise}
+                subtotalInPaise={subtotalInPaise}
+                discountInPaise={discountInPaise}
+                discountPercent={discountPercent}
+                hideDiscount={isVendor}
+                cgstInPaise={cgstInPaise}
+                sgstInPaise={sgstInPaise}
+                cgstPercent={cgstPercent}
+                sgstPercent={sgstPercent}
+                totalInPaise={totalInPaise}
+                showShipping
+              />
+            </div>
+
+            {/* Payment Section Card */}
+            <section className="space-y-4 rounded-2xl bg-white p-6 shadow-sm">
+              <div className="flex items-start gap-2.5 rounded-xl bg-warm-ivory p-4">
+                <ShieldCheck className="mt-0.5 size-5 shrink-0 text-forest-green" />
+                <div>
+                  <h2 className="text-[12px] font-semibold tracking-[0.1em] text-charcoal uppercase">
+                    Payment
+                  </h2>
+                  <p className="mt-0.5 text-[13px] text-muted-foreground">
+                    Pay securely with Razorpay. Cards, UPI, NetBanking &amp; Wallets accepted.
+                  </p>
+                </div>
+              </div>
+
+              <Button
+                type="button"
+                className="h-12 w-full rounded-full bg-forest-green py-4 text-[12px] font-semibold tracking-[0.14em] text-white uppercase shadow-sm transition-colors hover:bg-primary-container"
+                size="lg"
+                disabled={payBusy || authLoading || addressesLoading}
+                onClick={() => void payNow()}
               >
-                <ShoppingCart className="size-5" />
-                Return to cart
-              </Link>
-            </p>
-          </section>
+                {payBusy ? (
+                  <span className="inline-flex items-center gap-2">
+                    <Loader2 className="size-4 animate-spin" />
+                    Preparing payment…
+                  </span>
+                ) : (
+                  `Pay Now · ${formatPaiseToInr(totalInPaise)}`
+                )}
+              </Button>
+              <p className="pt-1 text-center">
+                <Link
+                  href="/cart"
+                  className="inline-flex items-center gap-1.5 text-[12px] font-semibold tracking-[0.1em] text-muted-foreground uppercase transition-colors hover:text-forest-green"
+                >
+                  <ShoppingCart className="size-4" />
+                  Return to Cart
+                </Link>
+              </p>
+            </section>
+          </aside>
         </div>
-      </aside>
+      </div>
     </div>
   );
 }

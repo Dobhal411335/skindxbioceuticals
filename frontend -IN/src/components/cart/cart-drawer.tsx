@@ -75,13 +75,16 @@ export function CartDrawer() {
 
   return (
     <Sheet open={isOpen} onOpenChange={(open) => (!open ? closeCart() : undefined)}>
-      <SheetContent side="right" className="flex h-dvh max-h-dvh w-full flex-col gap-0 p-0 sm:max-w-md">
-        <SheetHeader className="border-b border-border px-4 py-4">
+      <SheetContent
+        side="right"
+        className="flex h-dvh max-h-dvh w-full flex-col gap-0 rounded-l-3xl bg-white p-0 shadow-2xl sm:max-w-md"
+      >
+        <SheetHeader className="border-b border-outline-variant/60 px-6 py-5">
           <div className="flex items-center justify-between gap-3 pr-8">
-            <SheetTitle className="text-left text-lg font-semibold">
-              Shopping Cart
+            <SheetTitle className="text-left font-display text-[22px] font-medium text-charcoal">
+              Your Bag
             </SheetTitle>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-[12px] font-semibold tracking-[0.08em] text-muted-foreground uppercase tabular-nums">
               {itemCount} {itemCount === 1 ? "item" : "items"}
             </p>
           </div>
@@ -228,9 +231,9 @@ export function CartDrawer() {
           )}
         </div>
 
-        <div className="mt-auto space-y-3 border-t border-border px-4 pt-4 pb-[max(2rem,env(safe-area-inset-bottom))]">
+        <div className="mt-auto space-y-3 border-t border-outline-variant/60 bg-warm-ivory px-6 pt-5 pb-[max(2rem,env(safe-area-inset-bottom))]">
           <CartOrderSummaryRows
-            className="space-y-2 text-sm"
+            className="space-y-2 text-[14px]"
             originalSubtotalInPaise={originalSubtotalInPaise}
             subtotalInPaise={subtotalInPaise}
             discountInPaise={discountInPaise}
@@ -244,19 +247,33 @@ export function CartDrawer() {
           />
 
           {items.length > 0 ? (
-            <Button asChild className="w-full" size="lg">
+            <Button
+              asChild
+              className="w-full rounded-full bg-forest-green py-6 text-[12px] font-semibold tracking-[0.14em] text-white uppercase hover:bg-primary-container"
+              size="lg"
+            >
               <Link href="/checkout" onClick={closeCart}>
-                Checkout
+                Proceed to Checkout
               </Link>
             </Button>
           ) : (
-            <Button type="button" className="w-full" size="lg" disabled>
-              Checkout
+            <Button
+              type="button"
+              className="w-full rounded-full py-6 text-[12px] font-semibold tracking-[0.14em] uppercase"
+              size="lg"
+              disabled
+            >
+              Proceed to Checkout
             </Button>
           )}
-          <Button asChild variant="outline" className="w-full" size="lg">
+          <Button
+            asChild
+            variant="outline"
+            className="w-full rounded-full border-outline-variant bg-white py-5 text-[12px] font-semibold tracking-[0.12em] text-charcoal uppercase hover:bg-soft-sage"
+            size="lg"
+          >
             <Link href="/cart" onClick={closeCart}>
-              View cart
+              View Cart
             </Link>
           </Button>
         </div>

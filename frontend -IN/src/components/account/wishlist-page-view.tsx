@@ -216,15 +216,27 @@ export function WishlistPageView() {
   }
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-semibold">Wishlist</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Products you have saved for later.
-          {!usesAccountWishlist
-            ? " Sign in as a customer anytime to sync across devices."
-            : null}
-        </p>
+    <div className="space-y-8">
+      <div className="flex flex-col justify-between gap-4 border-b border-outline-variant/60 pb-6 sm:flex-row sm:items-end">
+        <div>
+          <span className="text-[12px] font-semibold tracking-[0.14em] text-forest-green uppercase">
+            Saved Formulations
+          </span>
+          <h1 className="mt-1 font-display text-[32px] leading-[1.15] font-normal text-charcoal lg:text-[42px]">
+            Wishlist
+          </h1>
+          <p className="mt-2 text-[14px] text-muted-foreground">
+            Products you have saved for later.
+            {!usesAccountWishlist
+              ? " Sign in as a customer anytime to sync across devices."
+              : null}
+          </p>
+        </div>
+        {!loading && items.length > 0 ? (
+          <span className="text-[14px] text-muted-foreground tabular-nums">
+            {items.length} saved {items.length === 1 ? "item" : "items"}
+          </span>
+        ) : null}
       </div>
 
       {error ? (
@@ -234,22 +246,34 @@ export function WishlistPageView() {
       ) : null}
 
       {loading ? (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          <Skeleton className="h-64 w-full" />
-          <Skeleton className="h-64 w-full" />
+        <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+          <Skeleton className="h-80 w-full rounded-2xl bg-white" />
+          <Skeleton className="h-80 w-full rounded-2xl bg-white" />
         </div>
       ) : items.length === 0 ? (
-        <Card className="border-border shadow-none">
-          <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
-            <Heart className="size-10 text-muted-foreground" />
-            <p className="text-sm text-muted-foreground">Your wishlist is empty.</p>
-            <Button asChild>
+        <Card className="rounded-3xl border-0 bg-white shadow-sm">
+          <CardContent className="flex flex-col items-center gap-4 py-16 text-center">
+            <span className="flex size-14 items-center justify-center rounded-full bg-soft-sage text-forest-green">
+              <Heart className="size-7" />
+            </span>
+            <div>
+              <p className="font-display text-[24px] text-charcoal">
+                Your wishlist is empty
+              </p>
+              <p className="mt-1 text-[14px] text-muted-foreground">
+                Save your favorite formulations to revisit them anytime.
+              </p>
+            </div>
+            <Button
+              asChild
+              className="mt-2 rounded-full bg-forest-green px-7 py-5 text-[12px] font-semibold tracking-[0.14em] text-white uppercase hover:bg-primary-container"
+            >
               <Link href="/category">Discover Products</Link>
             </Button>
           </CardContent>
         </Card>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
           {items.map((item) => {
             const listPrice = item.price != null ? Number(item.price) : NaN;
             const hasPrice = !Number.isNaN(listPrice);
@@ -273,9 +297,9 @@ export function WishlistPageView() {
             return (
               <article
                 key={item.id}
-                className="group flex flex-col rounded-xl border border-gray-500 bg-card p-2 shadow-none transition-[border-color,box-shadow] duration-300 hover:border-primary hover:shadow-sm"
+                className="group flex flex-col rounded-2xl bg-white p-4 shadow-sm transition-shadow duration-200 hover:shadow-md"
               >
-                <div className="relative aspect-square overflow-hidden rounded-lg bg-surface">
+                <div className="relative aspect-square overflow-hidden rounded-xl bg-warm-ivory">
                   {item.productSlug ? (
                     <Link
                       href={`/products/${item.productSlug}`}
@@ -317,12 +341,12 @@ export function WishlistPageView() {
                   ) : null}
                 </div>
 
-                <div className="mt-4 flex flex-1 flex-col gap-2 px-0.5">
-                  <h2 className="line-clamp-2 text-base leading-snug font-semibold">
+                <div className="mt-4 flex flex-1 flex-col gap-2.5 px-0.5">
+                  <h2 className="line-clamp-2 font-display text-[20px] leading-snug font-medium text-charcoal">
                     {item.productSlug ? (
                       <Link
                         href={`/products/${item.productSlug}`}
-                        className="transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className="transition-colors hover:text-forest-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green"
                       >
                         {item.productName}
                       </Link>
@@ -347,11 +371,13 @@ export function WishlistPageView() {
                     </p>
                   )}
 
-                  <div className="flex flex-wrap items-center gap-2 text-sm">
+                  <div className="flex flex-wrap items-center gap-2 text-[13px]">
                     <span
                       className={cn(
-                        "font-bold",
-                        inStock ? "text-success" : "text-destructive",
+                        "rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.06em]",
+                        inStock
+                          ? "bg-soft-sage text-charcoal"
+                          : "bg-destructive/10 text-destructive",
                       )}
                     >
                       {inStock ? "In stock" : "Out of stock"}
@@ -359,7 +385,7 @@ export function WishlistPageView() {
                     {qtyLeft != null ? (
                       <span
                         className={cn(
-                          "rounded-md px-2 py-0.5 text-xs font-semibold tabular-nums",
+                          "rounded-full px-2.5 py-0.5 text-[11px] font-semibold tabular-nums",
                           stockQtyBadgeClass(qtyLeft),
                         )}
                       >
@@ -368,13 +394,13 @@ export function WishlistPageView() {
                     ) : null}
                   </div>
 
-                  <div className="mt-auto flex gap-2 pt-2">
+                  <div className="mt-auto flex items-center gap-2 pt-2">
                     {item.productSlug ? (
                       <Button
                         asChild
                         size="sm"
                         variant="outline"
-                        className="flex-1 min-w-0 rounded-full p-5"
+                        className="min-w-0 flex-1 rounded-full border-outline-variant bg-warm-ivory py-5 text-[11px] font-semibold tracking-[0.1em] text-charcoal uppercase hover:border-forest-green hover:text-forest-green"
                       >
                         <Link href={`/products/${item.productSlug}`}>
                           View Details
@@ -385,32 +411,29 @@ export function WishlistPageView() {
                         size="sm"
                         variant="outline"
                         disabled
-                        className="flex-1 min-w-0 rounded-full p-5"
+                        className="min-w-0 flex-1 rounded-full py-5"
                       >
                         Details Unavailable
                       </Button>
                     )}
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      className="text-destructive px-2 p-5"
+                    <button
+                      type="button"
                       disabled={pendingId === item.id}
                       aria-label="Remove"
                       onClick={() => void removeItem(item.id)}
+                      className="flex size-10 shrink-0 items-center justify-center rounded-full bg-warm-ivory text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
                     >
-                      <X className="size-4" />
-                      {pendingId === item.id ? "Removing…" : "Delete"}
-                    </Button>
+                      <X className="size-4" aria-hidden="true" />
+                    </button>
                   </div>
 
                   <Button
                     type="button"
                     className={cn(
-                      "w-full rounded-full p-5 font-semibold transition-all duration-300",
-                      "translate-y-1 opacity-0 pointer-events-none",
-                      "group-hover:translate-y-0 group-hover:opacity-100 group-hover:pointer-events-auto",
-                      "focus-visible:translate-y-0 focus-visible:opacity-100 focus-visible:pointer-events-auto",
-                      canAdd ? "bg-primary text-primary-foreground" : "",
+                      "w-full rounded-full py-5 text-[12px] font-semibold tracking-[0.12em] uppercase transition-colors",
+                      canAdd
+                        ? "bg-forest-green text-white hover:bg-primary-container"
+                        : "",
                     )}
                     disabled={!canAdd || cartPendingId === item.id}
                     onClick={() => void onAddToCart(item)}

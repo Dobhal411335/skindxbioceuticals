@@ -62,30 +62,46 @@ export default async function SubcategoryProductsPage({
   }
 
   return (
-    <div className="container-page section-space">
-      <nav className="mb-4 text-sm text-muted-foreground" aria-label="Breadcrumb">
-        <Link href="/" className="hover:text-[#ef6a24]">
-          Home  
-        </Link>
-        <span className="mx-2">/</span>
-        <Link href="/category" className="hover:text-foreground">
-          Categories
-        </Link>
-        <span className="mx-2">/</span>
-        <Link
-          href={`/category/${encodeURIComponent(category.slug)}`}
-          className="hover:text-foreground"
-        >
-          {category.name}
-        </Link>
-        <span className="mx-2">/</span>
-        <span className="text-foreground">{subcategory.name}</span>
-      </nav>
-      <h1 className="mt-5 max-w-5xl text-4xl leading-[0.98] font-semibold tracking-[-0.045em] text-foreground">
-        {subcategory.name}
-      </h1>
-      <div className="mt-3 h-1 w-20 rounded-full bg-gradient-to-r from-[#ef6a24] to-[#f0d8c9]" />
-      <div className="mt-8">
+    <div className="bg-warm-ivory">
+      {/* Editorial Header Band */}
+      <section className="bg-white py-10 lg:py-14">
+        <div className="container-page">
+          <nav
+            aria-label="Breadcrumb"
+            className="mb-5 flex flex-wrap items-center gap-2 text-[11px] font-semibold tracking-[0.12em] text-muted-foreground uppercase"
+          >
+            <Link href="/" className="transition-colors hover:text-forest-green">
+              Home
+            </Link>
+            <span aria-hidden="true">/</span>
+            <Link
+              href="/category"
+              className="transition-colors hover:text-forest-green"
+            >
+              Categories
+            </Link>
+            <span aria-hidden="true">/</span>
+            <Link
+              href={`/category/${encodeURIComponent(category.slug)}`}
+              className="transition-colors hover:text-forest-green"
+            >
+              {category.name}
+            </Link>
+            <span aria-hidden="true">/</span>
+            <span className="text-charcoal">{subcategory.name}</span>
+          </nav>
+
+          <span className="text-[12px] font-semibold tracking-[0.14em] text-forest-green uppercase">
+            {category.name}
+          </span>
+          <h1 className="mt-2 max-w-4xl font-display text-[32px] leading-[1.15] font-normal text-charcoal lg:text-[48px] lg:leading-[1.12]">
+            {subcategory.name}
+          </h1>
+        </div>
+      </section>
+
+      {/* Catalog Shop Section */}
+      <section className="container-page py-10 lg:py-14">
         <Suspense fallback={<CatalogProductSkeleton viewMode={3} count={6} />}>
           <CategoryShop
             facets={facets}
@@ -95,7 +111,7 @@ export default async function SubcategoryProductsPage({
             hideCategoryFilter
           />
         </Suspense>
-      </div>
+      </section>
     </div>
   );
 }

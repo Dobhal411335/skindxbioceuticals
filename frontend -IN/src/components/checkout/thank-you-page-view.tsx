@@ -197,112 +197,100 @@ function ThankYouContent() {
   const shippingAddr = parseShippingAddress(order.shippingAddress);
 
   return (
-    <div className="container-page section-space max-w-3xl space-y-8">
-      {/* Top Hero with Heartbeat Ripple Animation */}
-      <div className="text-center">
-        <div className="relative mx-auto mb-6 flex size-24 items-center justify-center">
-          {isPaid ? (
-            <>
-              {/* Concentric heartbeat ripple rings */}
-              <span
-                className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500/25 opacity-75 duration-1000"
-                aria-hidden
-              />
-              <span
-                className="absolute inline-flex size-20 animate-pulse rounded-full bg-emerald-500/20 duration-700"
-                aria-hidden
-              />
-              <span
-                className="absolute inline-flex size-28 rounded-full border border-emerald-500/25 animate-pulse"
-                aria-hidden
-              />
-              <div className="relative flex size-16 items-center justify-center rounded-full bg-gradient-to-tr from-emerald-600 to-green-500 text-white shadow-xl shadow-emerald-500/30 ring-4 ring-emerald-50 dark:ring-emerald-950">
-                <CheckCircle2 className="size-9 stroke-[2.4]" aria-hidden />
-              </div>
-            </>
-          ) : (
-            <>
-              <span
-                className="absolute inline-flex size-full animate-pulse rounded-full bg-amber-500/20"
-                aria-hidden
-              />
-              <div className="relative flex size-16 items-center justify-center rounded-full bg-amber-500/10 text-amber-600 ring-4 ring-amber-50 dark:ring-amber-950">
+    <div className="bg-warm-ivory py-12 lg:py-16">
+      <div className="container-page max-w-3xl space-y-6">
+        {/* Top Hero with Confirmation Badge */}
+        <div className="rounded-3xl bg-white p-8 text-center shadow-sm sm:p-10">
+          <div className="relative mx-auto mb-6 flex size-20 items-center justify-center">
+            {isPaid ? (
+              <>
+                <span
+                  className="absolute inline-flex size-full animate-ping rounded-full bg-forest-green/15 opacity-75 duration-1000"
+                  aria-hidden
+                />
+                <div className="relative flex size-16 items-center justify-center rounded-full bg-forest-green text-white shadow-lg ring-8 ring-soft-sage">
+                  <CheckCircle2 className="size-8 stroke-[2.2]" aria-hidden />
+                </div>
+              </>
+            ) : (
+              <div className="relative flex size-16 items-center justify-center rounded-full bg-warm-ivory text-forest-green ring-8 ring-surface-container">
                 <Loader2 className="size-8 animate-spin" aria-hidden />
               </div>
-            </>
-          )}
+            )}
+          </div>
+
+          <span className="text-[11px] font-semibold tracking-[0.16em] text-forest-green uppercase">
+            {isPaid ? "Order Confirmed" : "Processing Payment"}
+          </span>
+          <h1 className="mt-2 font-display text-[30px] leading-[1.18] font-normal text-charcoal sm:text-[38px]">
+            {isPaid ? "Thank you for your order" : "Payment is processing"}
+          </h1>
+          <p className="mt-2 text-[14px] text-muted-foreground sm:text-[15px]">
+            {isPaid ? (
+              <>
+                Order{" "}
+                <span className="font-semibold text-charcoal tabular-nums">
+                  #{order.orderNumber}
+                </span>{" "}
+                has been confirmed.
+              </>
+            ) : (
+              <>
+                Order{" "}
+                <span className="font-semibold text-charcoal tabular-nums">
+                  #{order.orderNumber}
+                </span>{" "}
+                is awaiting confirmation.
+              </>
+            )}
+          </p>
         </div>
 
-        <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-          {isPaid ? "Thank you for your order!" : "Payment is processing"}
-        </h1>
-        <p className="mt-2 text-sm text-muted-foreground sm:text-base">
-          {isPaid ? (
-            <>
-              Order <span className="font-semibold text-foreground">#{order.orderNumber}</span> has been confirmed.
-            </>
-          ) : (
-            <>
-              Order <span className="font-semibold text-foreground">#{order.orderNumber}</span> is awaiting confirmation.
-            </>
-          )}
-        </p>
-      </div>
+        {/* Card 1: Order Metadata & Status Card */}
+        <div className="rounded-2xl bg-white p-5 shadow-sm sm:p-6">
+          <div className="grid grid-cols-1 gap-4 sm:flex sm:items-center sm:justify-between">
+            <div className="min-w-0 space-y-1">
+              <span className="text-[11px] font-semibold tracking-[0.12em] text-muted-foreground uppercase">
+                Order status
+              </span>
+              <div className="flex items-center gap-2">
+                <span
+                  className={`inline-block size-2 rounded-full ${
+                    isPaid ? "bg-forest-green" : "bg-amber-500"
+                  }`}
+                />
+                <span className="font-semibold text-charcoal">{order.status}</span>
+              </div>
+            </div>
 
-      {/* Card 1: Order Metadata & Status Card */}
-      <div className="rounded-2xl border border-border/80 bg-white p-5 shadow-sm sm:p-6">
-        <div className="grid grid-cols-1 gap-4 sm:flex sm:items-center sm:justify-between">
-          <div className="min-w-0 space-y-1">
-            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Order status
-            </span>
-            <div className="flex items-center gap-1.5">
-              <span
-                className={`inline-block size-2 rounded-full ${
-                  isPaid ? "bg-emerald-500" : "bg-amber-500"
-                }`}
-              />
-              <span className="font-medium text-foreground">{order.status}</span>
+            <div className="min-w-0 space-y-1">
+              <span className="text-[11px] font-semibold tracking-[0.12em] text-muted-foreground uppercase">
+                Confirmation sent to
+              </span>
+              <p className="flex items-center gap-1.5 truncate font-medium text-charcoal">
+                <Mail className="size-3.5 shrink-0 text-forest-green" />
+                <span className="truncate">{order.contactEmail}</span>
+              </p>
             </div>
           </div>
-
-          {/* <div className="space-y-1">
-            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Payment
-            </span>
-            <p className="font-medium text-foreground">
-              {order.paymentStatus ?? "Pending"}
-            </p>
-          </div> */}
-
-          <div className="min-w-0 space-y-1">
-            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Confirmation sent to
-            </span>
-            <p className="truncate font-medium text-foreground flex items-center gap-1.5">
-              <Mail className="size-3.5 text-muted-foreground shrink-0" />
-              <span className="truncate">{order.contactEmail}</span>
-            </p>
-          </div>
         </div>
-      </div>
 
-      {/* Card 2: Ordered Products Card (with bg-white) */}
-      <div className="rounded-2xl border border-border/80 bg-white p-5 shadow-sm sm:p-6 space-y-4">
-        <div className="flex items-center justify-between border-b border-border/60 pb-3">
-          <div className="flex items-center gap-2">
-            <ShoppingBag className="size-5 text-primary" />
-            <h2 className="text-base font-semibold text-foreground">
-              Ordered products
-            </h2>
+        {/* Card 2: Ordered Products Card */}
+        <div className="space-y-4 rounded-2xl bg-white p-5 shadow-sm sm:p-6">
+          <div className="flex items-center justify-between border-b border-outline-variant/60 pb-3">
+            <div className="flex items-center gap-2">
+              <ShoppingBag className="size-5 text-forest-green" />
+              <h2 className="font-display text-[20px] font-medium text-charcoal">
+                Ordered Products
+              </h2>
+            </div>
+            <span className="rounded-full bg-soft-sage px-3 py-0.5 text-[11px] font-semibold text-charcoal uppercase tabular-nums">
+              {order.items.reduce((s, i) => s + i.quantity, 0)}{" "}
+              {order.items.reduce((s, i) => s + i.quantity, 0) === 1
+                ? "item"
+                : "items"}
+            </span>
           </div>
-          <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
-            {order.items.reduce((s, i) => s + i.quantity, 0)}{" "}
-            {order.items.reduce((s, i) => s + i.quantity, 0) === 1
-              ? "item"
-              : "items"}
-          </span>
-        </div>
 
         <ul className="divide-y divide-border/60">
           {order.items.map((item) => {
@@ -518,24 +506,24 @@ function ThankYouContent() {
       {/* Action Navigation Section */}
       {/* Action Navigation Section */}
       {isPaid && isAuthenticated ? (
-        <div className="space-y-5 rounded-2xl border border-border/80 bg-white p-6 text-center shadow-sm sm:p-8">
-          <p className="text-sm text-muted-foreground">
+        <div className="space-y-5 rounded-2xl bg-white p-6 text-center shadow-sm sm:p-8">
+          <p className="text-[14px] text-muted-foreground">
             Your order has been recorded. You can view order progress and invoices anytime in your account.
           </p>
           <div className="flex flex-wrap justify-center gap-3">
             <Button
               asChild
-              className="h-auto min-h-12 rounded-xl bg-primary px-7 py-3.5 text-[0.95rem] font-semibold text-primary-foreground shadow-sm hover:bg-primary-hover"
+              className="h-auto min-h-12 rounded-full bg-forest-green px-7 py-3.5 text-[12px] font-semibold tracking-[0.14em] text-white uppercase shadow-sm hover:bg-primary-container"
             >
-              <Link href={`/account/orders/${order.orderId}`}>View order</Link>
+              <Link href={`/account/orders/${order.orderId}`}>View Order</Link>
             </Button>
             <Button
               asChild
               variant="outline"
-              className="h-auto min-h-12 rounded-xl border-primary/30 bg-white px-7 py-3.5 text-[0.95rem] font-semibold text-primary hover:border-primary hover:bg-primary/5 hover:text-primary"
+              className="h-auto min-h-12 rounded-full border-outline-variant bg-warm-ivory px-7 py-3.5 text-[12px] font-semibold tracking-[0.12em] text-charcoal uppercase hover:border-forest-green hover:text-forest-green"
             >
               <Link href="/category" className="inline-flex items-center gap-1.5">
-                Continue shopping
+                Continue Shopping
                 <ArrowRight className="size-4" />
               </Link>
             </Button>
@@ -544,47 +532,47 @@ function ThankYouContent() {
       ) : null}
 
       {isPaid && !isAuthenticated ? (
-        <div className="space-y-5 rounded-2xl border border-border/80 bg-white p-6 text-center shadow-sm sm:p-8">
-          <p className="mx-auto max-w-xl text-sm leading-relaxed text-muted-foreground">
+        <div className="space-y-5 rounded-2xl bg-white p-6 text-center shadow-sm sm:p-8">
+          <p className="mx-auto max-w-xl text-[14px] leading-relaxed text-muted-foreground">
             We&apos;ve sent your tracking details to{" "}
-            <span className="font-semibold text-foreground">{order.contactEmail}</span>
+            <span className="font-semibold text-charcoal">{order.contactEmail}</span>
             . To manage and track all your orders in one place, sign up or sign in using this email.
           </p>
           <div className="flex flex-wrap justify-center gap-3">
             <Button
               asChild
-              className="h-auto min-h-12 rounded-xl bg-primary px-7 py-3.5 text-[0.95rem] font-semibold text-primary-foreground shadow-sm hover:bg-primary-hover"
+              className="h-auto min-h-12 rounded-full bg-forest-green px-7 py-3.5 text-[12px] font-semibold tracking-[0.14em] text-white uppercase shadow-sm hover:bg-primary-container"
             >
-              <Link href={`/account/orders/${order.orderId}`}>View order</Link>
+              <Link href={`/account/orders/${order.orderId}`}>View Order</Link>
             </Button>
             <Button
               asChild
-              className="h-auto min-h-12 rounded-xl bg-[#ef6a24] px-7 py-3.5 text-[0.95rem] font-semibold text-white shadow-sm hover:bg-[#d85c1c]"
+              className="h-auto min-h-12 rounded-full bg-charcoal px-7 py-3.5 text-[12px] font-semibold tracking-[0.12em] text-white uppercase shadow-sm hover:bg-forest-green"
             >
               <Link
                 href={`/account/register?email=${encodeURIComponent(order.contactEmail)}&from=guest-order&redirect=${encodeURIComponent(`/account/orders/${order.orderId}`)}`}
               >
-                Create account
+                Create Account
               </Link>
             </Button>
             <Button
               asChild
               variant="outline"
-              className="h-auto min-h-12 rounded-xl border-primary/30 bg-white px-7 py-3.5 text-[0.95rem] font-semibold text-primary hover:border-primary hover:bg-primary/5 hover:text-primary"
+              className="h-auto min-h-12 rounded-full border-outline-variant bg-white px-7 py-3.5 text-[12px] font-semibold tracking-[0.12em] text-charcoal uppercase hover:border-forest-green hover:text-forest-green"
             >
               <Link
                 href={`/account/login?email=${encodeURIComponent(order.contactEmail)}&from=guest-order&redirect=${encodeURIComponent(`/account/orders/${order.orderId}`)}`}
               >
-                Sign in
+                Sign In
               </Link>
             </Button>
             <Button
               asChild
               variant="ghost"
-              className="h-auto min-h-12 rounded-xl px-6 py-3.5 text-[0.95rem] font-semibold text-foreground hover:bg-muted"
+              className="h-auto min-h-12 rounded-full px-6 py-3.5 text-[12px] font-semibold tracking-[0.12em] text-charcoal uppercase hover:bg-soft-sage"
             >
               <Link href="/category" className="inline-flex items-center gap-1.5">
-                Continue shopping
+                Continue Shopping
                 <ArrowRight className="size-4" />
               </Link>
             </Button>
@@ -597,12 +585,13 @@ function ThankYouContent() {
           <Button
             asChild
             variant="outline"
-            className="h-auto min-h-12 rounded-xl border-primary/30 px-7 py-3.5 text-[0.95rem] font-semibold text-primary hover:border-primary hover:bg-primary/5"
+            className="h-auto min-h-12 rounded-full border-outline-variant bg-white px-7 py-3.5 text-[12px] font-semibold tracking-[0.12em] text-charcoal uppercase hover:border-forest-green hover:text-forest-green"
           >
-            <Link href="/checkout">Return to checkout</Link>
+            <Link href="/checkout">Return to Checkout</Link>
           </Button>
         </div>
       ) : null}
+      </div>
     </div>
   );
 }

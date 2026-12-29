@@ -13,21 +13,20 @@ export function ProductVideosSection({ videos }: ProductVideosSectionProps) {
 
   return (
     <section
-      className="w-full bg-white py-14 sm:py-16 lg:py-20"
+      className="w-full bg-white py-16 lg:py-20"
       aria-labelledby="product-videos-heading"
     >
       <div className="container-page space-y-12 lg:space-y-16">
         <div className="max-w-2xl">
-          <p className="text-[11px] font-semibold tracking-[0.18em] text-[#a8735d] uppercase">
+          <span className="text-[12px] font-semibold tracking-[0.14em] text-forest-green uppercase">
             Videos
-          </p>
+          </span>
           <h2
             id="product-videos-heading"
-            className="mt-2 max-w-xl font-serif text-4xl leading-[0.98] tracking-[-0.04em] text-[#1c2a2e] sm:text-5xl"
+            className="mt-1.5 font-display text-[30px] leading-[1.18] font-normal text-charcoal lg:text-[40px]"
           >
-            Watch and learn
+            Watch and Learn
           </h2>
-          <div className="mt-2 h-1 w-20 rounded-full bg-gradient-to-r from-[#ef6a24] to-[#f0d8c9]" />
         </div>
 
         <div className="space-y-12 lg:space-y-16">
@@ -43,18 +42,18 @@ export function ProductVideosSection({ videos }: ProductVideosSectionProps) {
                 }`}
               >
                 <div className="space-y-4">
-                  <h3 className="text-2xl font-semibold tracking-tight text-[#1c2a2e] sm:text-3xl">
+                  <h3 className="font-display text-[24px] leading-snug font-normal text-charcoal sm:text-[28px]">
                     {video.name}
                   </h3>
                   {video.description ? (
                     <div
-                      className="rich-html max-w-xl text-sm leading-relaxed text-[#6c7a7d] sm:text-base [&_a]:text-[#c97852] [&_p:not(:last-child)]:mb-3"
+                      className="rich-html max-w-xl text-[15px] leading-relaxed text-muted-foreground [&_a]:text-forest-green [&_p:not(:last-child)]:mb-3"
                       dangerouslySetInnerHTML={{ __html: video.description }}
                     />
                   ) : null}
                 </div>
 
-                <div className="overflow-hidden rounded-[24px] border border-[#eadfce] bg-[#f7f3eb] shadow-[0_8px_30px_rgba(40,30,20,0.04)]">
+                <div className="overflow-hidden rounded-3xl bg-warm-ivory shadow-sm">
                   {embed ? (
                     <div className="aspect-video">
                       <iframe
@@ -70,7 +69,7 @@ export function ProductVideosSection({ videos }: ProductVideosSectionProps) {
                       href={video.url}
                       target="_blank"
                       rel="noreferrer"
-                      className="flex aspect-video items-center justify-center px-6 text-center text-sm font-medium text-[#c97852] underline-offset-4 hover:underline"
+                      className="flex aspect-video items-center justify-center px-6 text-center text-sm font-semibold text-forest-green underline-offset-4 hover:underline"
                     >
                       Open video
                     </a>

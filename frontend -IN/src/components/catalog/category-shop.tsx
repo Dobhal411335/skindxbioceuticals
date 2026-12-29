@@ -322,14 +322,22 @@ export function CategoryShop({
     <div className="space-y-8">
       {!hideCarousel ? <CategoryCarousel categories={facets.categories} /> : null}
 
-      <div className="grid gap-8 lg:grid-cols-[260px_minmax(0,1fr)]">
-        <div className="hidden lg:block">{filters}</div>
+      <div className="grid gap-8 lg:grid-cols-[270px_minmax(0,1fr)]">
+        <div className="hidden lg:block">
+          <div className="sticky top-28 rounded-2xl bg-white p-5 shadow-sm">
+            {filters}
+          </div>
+        </div>
 
         <div className="min-w-0 space-y-5">
           <div className="flex items-center justify-between gap-3 lg:hidden">
             <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
               <SheetTrigger asChild>
-                <Button type="button" variant="outline" className="gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="gap-2 rounded-full border-outline-variant bg-white text-charcoal hover:border-forest-green hover:text-forest-green"
+                >
                   <SlidersHorizontal className="size-4" />
                   Filters
                 </Button>
@@ -361,8 +369,8 @@ export function CategoryShop({
           {loading ? (
             <CatalogProductSkeleton viewMode={viewMode} count={8} />
           ) : products.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-border bg-surface/60 px-6 py-16 text-center">
-              <p className="font-display text-xl text-foreground">
+            <div className="rounded-3xl border border-dashed border-outline-variant bg-white px-6 py-16 text-center">
+              <p className="font-display text-2xl text-charcoal">
                 No products found
               </p>
               <p className="mt-2 text-sm text-muted-foreground">

@@ -173,12 +173,20 @@ export function FrequentlyBought({ products }: FrequentlyBoughtProps) {
   if (bundle.length === 0) return null;
 
   return (
-    <section className="w-full section-space bg-[#f7f3eb]">
-      <div className="container-page mx-auto px-4 sm:px-6">
-        <h2 id="frequently-bought-together-heading" className="max-w-xl font-serif text-3xl md:text-5xl leading-[0.98] tracking-[-0.04em] text-[#1c2a2e] mb-5"
-        >Frequently bought together</h2>
-        <div className="mt-5 h-1 w-20 rounded-full bg-gradient-to-r from-[#ef6a24] to-[#f0d8c9]" />
-        <div className="flex flex-col xl:flex-row gap-8 items-start w-full mt-5">
+    <section className="w-full bg-warm-ivory py-16 lg:py-20">
+      <div className="container-page">
+        <div className="mb-10">
+          <span className="text-[12px] font-semibold tracking-[0.14em] text-forest-green uppercase">
+            Routine Pairing
+          </span>
+          <h2
+            id="frequently-bought-together-heading"
+            className="mt-1.5 font-display text-[30px] leading-[1.18] font-normal text-charcoal lg:text-[40px]"
+          >
+            Frequently Bought Together
+          </h2>
+        </div>
+        <div className="flex w-full flex-col items-start gap-8 xl:flex-row">
           <div className="relative min-w-0 flex-1 px-1 sm:px-4">
             <Carousel opts={{ align: "start", loop: bundle.length > 3 }} className="w-full">
               <CarouselContent className="-ml-4">
@@ -199,14 +207,12 @@ export function FrequentlyBought({ products }: FrequentlyBoughtProps) {
                   return (
                     <CarouselItem
                       key={item.id}
-                      className="basis-1/4 pl-4 sm:basis-1/2 lg:basis-1/3"
+                      className="basis-full pl-4 sm:basis-1/2 lg:basis-1/3"
                     >
                       <article
                         className={cn(
-                          "group relative flex h-full w-full min-w-0 flex-col rounded-xl border bg-card p-2 shadow-none transition-[border-color,box-shadow,opacity] duration-300",
-                          checked
-                            ? "border-border hover:border-primary hover:shadow-sm"
-                            : "border-border/70 opacity-70",
+                          "group relative flex h-full w-full min-w-0 flex-col rounded-2xl bg-white p-3.5 shadow-sm transition-all duration-200 hover:shadow-md",
+                          checked ? "ring-1 ring-outline-variant/60" : "opacity-65",
                         )}
                       >
                         <div className="absolute top-3 left-3 z-20">
@@ -223,7 +229,7 @@ export function FrequentlyBought({ products }: FrequentlyBoughtProps) {
                           />
                         </div>
 
-                        <div className="relative aspect-square overflow-hidden rounded-lg bg-surface">
+                        <div className="relative aspect-square overflow-hidden rounded-xl bg-warm-ivory">
                           <Link
                             href={href}
                             className="absolute inset-0 block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -297,19 +303,19 @@ export function FrequentlyBought({ products }: FrequentlyBoughtProps) {
                         </div>
 
                         <div className="mt-4 flex flex-1 flex-col gap-2 px-0.5">
-                          <p className="text-[11px] font-semibold tracking-[0.08em] text-primary uppercase">
+                          <p className="text-[11px] font-semibold tracking-[0.1em] text-forest-green uppercase">
                             {item.categoryName ?? "Product"}
                           </p>
                           <Link
                             href={href}
-                            className="line-clamp-2 text-base leading-snug font-semibold text-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            className="line-clamp-2 font-display text-[19px] leading-snug font-medium text-charcoal transition-colors hover:text-forest-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green"
                           >
                             {item.name}
                           </Link>
                           <ProductRatingStars
                             averageRating={item.averageRating}
                             reviewCount={item.reviewCount}
-                            className="text-foreground"
+                            className="text-forest-green"
                           />
                           <ProductPriceDisplay
                             price={item.price}
@@ -324,8 +330,10 @@ export function FrequentlyBought({ products }: FrequentlyBoughtProps) {
                           <Button
                             type="button"
                             className={cn(
-                              "mt-auto w-full rounded-full p-5 font-semibold transition-colors duration-300",
-                              canAdd ? "bg-primary text-primary-foreground" : "",
+                              "mt-auto w-full rounded-full py-5 text-[12px] font-semibold tracking-[0.12em] uppercase transition-colors",
+                              canAdd
+                                ? "bg-forest-green text-white hover:bg-primary-container"
+                                : "",
                             )}
                             disabled={!canAdd || cartPendingId === item.id}
                             onClick={() => void onAddToCart(item)}
@@ -350,19 +358,23 @@ export function FrequentlyBought({ products }: FrequentlyBoughtProps) {
             </Carousel>
           </div>
 
-                  <div className="mx-auto w-full max-w-sm flex-shrink-0 xl:mx-0 xl:sticky xl:top-24">
-            <div className="bg-card rounded-xl border border-border px-8 py-6 flex flex-col gap-5 shadow-sm justify-center">
-              <div className="flex flex-col items-center justify-center">
-                <p className="text-xl font-semibold text-black">Total for selected</p>
-                <span className="font-bold text-3xl mt-1 block text-black">{formatInr(total)}</span>
-                <p className="text-xs text-muted-foreground mt-1">
+          <div className="mx-auto w-full max-w-sm shrink-0 xl:sticky xl:top-24 xl:mx-0">
+            <div className="flex flex-col justify-center gap-5 rounded-3xl bg-white p-8 shadow-sm">
+              <div className="flex flex-col items-center justify-center text-center">
+                <span className="text-[12px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
+                  Total for selected
+                </span>
+                <span className="mt-2 block font-display text-[36px] leading-none text-charcoal tabular-nums">
+                  {formatInr(total)}
+                </span>
+                <p className="mt-2 text-[13px] text-muted-foreground">
                   {selectedItems.length} product
                   {selectedItems.length === 1 ? "" : "s"} selected
                 </p>
               </div>
               <Button
                 size="lg"
-                className="w-full mt-2 rounded-full border border-gray-500 hover:bg-primary hover:text-white cursor-pointer"
+                className="w-full cursor-pointer rounded-full bg-forest-green py-6 text-[12px] font-semibold tracking-[0.14em] text-white uppercase transition-colors hover:bg-primary-container"
                 type="button"
                 onClick={() => void addAll()}
               >

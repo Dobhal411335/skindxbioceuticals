@@ -76,13 +76,13 @@ export function ProductGallery({
         <CarouselContent className="-ml-0">
           {images.map((image, index) => (
             <CarouselItem key={image.id} className="pl-0">
-              <div className="relative aspect-square overflow-hidden rounded-lg bg-surface">
+              <div className="relative aspect-square overflow-hidden rounded-2xl bg-warm-ivory">
                 <Image
                   src={image.imageUrl}
                   alt={index === 0 ? productName : `${productName} ${index + 1}`}
                   fill
                   priority={index === 0}
-                  className="object-contain"
+                  className="object-contain p-4"
                   sizes="(max-width: 1024px) 100vw, 45vw"
                 />
               </div>
@@ -133,10 +133,10 @@ export function ProductGallery({
                   aria-label={`View image ${index + 1}`}
                   aria-current={index === activeIndex ? true : undefined}
                   className={cn(
-                    "relative size-16 overflow-hidden rounded-md border-2 bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:size-24",
+                    "relative size-16 overflow-hidden rounded-xl border-2 bg-warm-ivory transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green sm:size-20",
                     index === activeIndex
-                      ? "border-foreground"
-                      : "border-transparent",
+                      ? "border-forest-green"
+                      : "border-transparent hover:border-outline-variant",
                   )}
                   onClick={() => goTo(index)}
                 >

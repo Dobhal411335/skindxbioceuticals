@@ -261,30 +261,30 @@ export function ProductPurchasePanel({
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="font-semibold text-2xl tracking-tight sm:text-3xl">
+        <h1 className="font-display text-[28px] leading-[1.2] font-normal text-charcoal sm:text-[34px]">
           {product.name}
         </h1>
-        <div className="mt-2 flex flex-wrap items-center gap-2">
-          <span className="rounded border border-black bg-black text-white px-2 pt-2 pb-1 font-mono text-xs font-medium tracking-wide">
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <span className="rounded-full bg-charcoal px-3 py-1 font-mono text-[11px] font-medium tracking-wide text-white">
             {product.productCode}
           </span>
           {selectedVariant?.sku ? (
-            <span className="text-xs text-muted-foreground">
+            <span className="text-[12px] text-muted-foreground">
               SKU:{" "}
-              <span className="font-medium text-foreground">
+              <span className="font-medium text-charcoal">
                 {selectedVariant.sku}
               </span>
             </span>
           ) : null}
         </div>
-        <div className="mt-3 flex flex-wrap items-center gap-2 text-md">
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-[14px]">
           <span className="text-muted-foreground">Availability:</span>
-          <span className="font-medium">
+          <span className="font-semibold text-charcoal">
             {unavailable ? "Out of stock" : "In stock"}
           </span>
           <span
             className={cn(
-              "rounded px-3 py-2 text-sm font-semibold tabular-nums",
+              "rounded-full px-3 py-1 text-[12px] font-semibold tabular-nums",
               stockQtyBadgeClass(availableQty),
             )}
           >
@@ -454,10 +454,10 @@ export function ProductPurchasePanel({
                       : sizeDisplay
                   }
                   className={cn(
-                    "flex min-w-[7.5rem] flex-col items-start justify-center gap-1 rounded-md border px-3.5 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    "flex min-w-[7.5rem] flex-col items-start justify-center gap-1 rounded-2xl border px-3.5 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green",
                     isSelected
-                      ? "border-primary bg-primary/5 text-primary shadow-[inset_0_0_0_1px] shadow-primary/30"
-                      : "border-border bg-surface text-foreground hover:border-primary/40 hover:bg-primary/[0.04]",
+                      ? "border-forest-green bg-soft-sage/50 text-forest-green shadow-[inset_0_0_0_1px] shadow-forest-green/25"
+                      : "border-outline-variant bg-warm-ivory/60 text-charcoal hover:border-forest-green/50 hover:bg-soft-sage/25",
                     !matchesColor && hasStock && "opacity-40",
                     !hasStock && "cursor-not-allowed opacity-30 line-through",
                   )}
@@ -518,11 +518,11 @@ export function ProductPurchasePanel({
         </div>
       ) : null}
 
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2.5">
         <Button
           type="button"
           size="lg"
-          className="h-12 flex-1 border border-gray-500 rounded-md hover:bg-primary hover:text-white cursor-pointer"
+          className="h-12 flex-1 cursor-pointer rounded-full bg-forest-green text-[12px] font-semibold tracking-[0.12em] text-white uppercase transition-colors hover:bg-primary-container"
           disabled={unavailable}
           onClick={() => void addToCart()}
         >
@@ -532,21 +532,21 @@ export function ProductPurchasePanel({
           type="button"
           variant="outline"
           size="icon-lg"
-          className="size-11 border border-gray-500 rounded-md cursor-pointer"
+          className="size-12 cursor-pointer rounded-full border-outline-variant bg-white text-charcoal hover:border-forest-green hover:text-forest-green"
           aria-label={savedToWishlist ? "Remove from wishlist" : "Add to wishlist"}
           aria-pressed={savedToWishlist}
           disabled={wishlistPending || wishlistAuthLoading}
           onClick={() => void onWishlistToggle()}
         >
           <Heart
-            className={cn("size-5", savedToWishlist && "fill-current text-primary")}
+            className={cn("size-5", savedToWishlist && "fill-current text-forest-green")}
           />
         </Button>
         <Button
           type="button"
           variant="outline"
           size="icon-lg"
-          className="size-11 border border-gray-500 rounded-md cursor-pointer"
+          className="size-12 cursor-pointer rounded-full border-outline-variant bg-white text-charcoal hover:border-forest-green hover:text-forest-green"
           aria-label="Share product"
           onClick={() =>
             void shareContent({
@@ -566,7 +566,7 @@ export function ProductPurchasePanel({
         type="button"
         variant="outline"
         size="lg"
-        className="h-12 w-full border border-gray-500 rounded-md hover:bg-primary hover:text-white cursor-pointer"
+        className="h-12 w-full cursor-pointer rounded-full border-outline-variant bg-warm-ivory text-[12px] font-semibold tracking-[0.12em] text-charcoal uppercase transition-colors hover:border-forest-green hover:bg-forest-green hover:text-white"
         disabled={unavailable}
         onClick={() => void buyNow()}
       >

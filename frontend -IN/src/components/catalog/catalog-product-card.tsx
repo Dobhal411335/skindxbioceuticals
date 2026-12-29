@@ -191,19 +191,19 @@ export function CatalogProductCard({
     ) : (
       <Button
         type="button"
-        className="w-full rounded font-semibold py-5"
+        className="w-full rounded-full bg-forest-green py-5 text-[12px] font-semibold tracking-[0.12em] text-white uppercase transition-colors hover:bg-primary-container"
         disabled={!canAdd}
         onClick={() => void addToCart()}
       >
         {canAdd ? "Add To Cart" : "Out of stock"}
-        <ShoppingCart className="size-4 mr-2 inline-block" />
+        <ShoppingCart className="ml-2 inline-block size-4" />
       </Button>
     );
 
   const media = (
     <div
       className={cn(
-        "relative overflow-hidden rounded-lg bg-surface",
+        "relative overflow-hidden rounded-xl bg-warm-ivory",
         isList ? "size-28 shrink-0 sm:size-36" : "aspect-square w-full",
       )}
     >
@@ -282,17 +282,17 @@ export function CatalogProductCard({
   );
 
   const details = (
-    <div className={cn("min-w-0", isList ? "flex-1 self-center" : "mt-3")}>
-      <p className="text-[11px] font-semibold tracking-[0.08em] text-primary uppercase">
+    <div className={cn("min-w-0", isList ? "flex-1 self-center" : "mt-3.5")}>
+      <p className="text-[11px] font-semibold tracking-[0.1em] text-forest-green uppercase">
         {product.categoryName ?? "Product"}
       </p>
       <Link
         href={href}
         className={cn(
-          "mt-1 block font-semibold text-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          "mt-1 block font-display font-medium text-charcoal transition-colors hover:text-forest-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green",
           isList
-            ? "line-clamp-2 text-base sm:text-lg"
-            : "line-clamp-2 text-base leading-snug",
+            ? "line-clamp-2 text-[20px] sm:text-[22px]"
+            : "line-clamp-2 text-[19px] leading-snug",
         )}
       >
         {product.name}
@@ -316,7 +316,7 @@ export function CatalogProductCard({
     <>
       <article
         className={cn(
-          "group rounded-xl bg-card p-3 shadow-none transition-[border-color,box-shadow] duration-300",
+          "group rounded-2xl bg-white p-3.5 shadow-sm transition-shadow duration-200 hover:shadow-md",
           isList
             ? "flex flex-col gap-4 p-4 sm:flex-row sm:items-stretch"
             : "flex h-full flex-col",

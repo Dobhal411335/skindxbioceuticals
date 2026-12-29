@@ -13,6 +13,7 @@ export type CategoryGridItem = PublicCategory & {
 
 type CategoryGridProps = {
   categories: CategoryGridItem[];
+  showAllCard?: boolean;
 };
 
 function countMeta(category: CategoryGridItem): {
@@ -22,23 +23,171 @@ function countMeta(category: CategoryGridItem): {
   if (typeof category.subcategoryCount === "number") {
     return {
       count: category.subcategoryCount,
-      label: category.subcategoryCount === 1 ? "category" : "categories",
+      label: category.subcategoryCount === 1 ? "Category" : "Categories",
     };
   }
   if (typeof category.productCount === "number") {
     return {
       count: category.productCount,
-      label: category.productCount === 1 ? "product" : "products",
+      label: category.productCount === 1 ? "Product" : "Products",
     };
   }
   return null;
 }
 
-export function CategoryGrid({ categories }: CategoryGridProps) {
+function FeaturedCategoryCard({
+  category,
+  index,
+  spanClass,
+  aspectClass,
+}: {
+  category: CategoryGridItem;
+  index: number;
+  spanClass: string;
+  aspectClass: string;
+}) {
+  const meta = countMeta(category);
+  const showDescription = hasVisibleHtmlContent(category.description);
+  const href = `/category/${encodeURIComponent(category.slug)}`;
+  const order = String(index + 1).padStart(2, "0");
+
+  return (
+    <Link
+      href={href}
+      className={[
+        spanClass,
+        "group flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm transition-all duration-200 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green",
+      ].join(" ")}
+    >
+      <div className={`relative w-full overflow-hidden bg-surface-container ${aspectClass}`}>
+        {category.imageUrl ? (
+          <Image
+            src={category.imageUrl}
+            alt={category.name}
+            fill
+            className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+            sizes="(max-width: 1024px) 100vw, 55vw"
+          />
+        ) : (
+          <div className="flex size-full items-center justify-center bg-soft-sage/40 p-6">
+            <span className="font-display text-2xl text-forest-green">{category.name}</span>
+          </div>
+        )}
+      </div>
+
+      <div className="flex flex-1 flex-col justify-between gap-4 p-6 lg:p-8">
+        <div className="flex items-center justify-between gap-4">
+          <span className="text-[12px] font-semibold tracking-[0.12em] text-forest-green uppercase">
+            {order} · {category.name}
+          </span>
+          {meta ? (
+            <span className="shrink-0 rounded-full bg-warm-ivory px-3 py-1 text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase tabular-nums">
+              {meta.count} {meta.label}
+            </span>
+          ) : null}
+        </div>
+
+        <div>
+          <h2 className="font-display text-[26px] leading-snug font-normal text-charcoal transition-colors group-hover:text-forest-green lg:text-[28px]">
+            {category.name}
+          </h2>
+          {showDescription ? (
+            <div
+              className="rich-html mt-2 line-clamp-3 text-[14px] leading-[1.6] text-muted-foreground"
+              dangerouslySetInnerHTML={{ __html: category.description ?? "" }}
+            />
+          ) : null}
+        </div>
+
+        <div className="inline-flex items-center gap-2 pt-2 text-[12px] font-semibold tracking-[0.14em] text-forest-green uppercase">
+          <span>Explore Collection</span>
+          <ArrowRight
+            className="size-4 transition-transform duration-200 group-hover:translate-x-1"
+            aria-hidden="true"
+          />
+        </div>
+      </div>
+    </Link>
+  );
+}
+
+function SecondaryCategoryCard({
+  category,
+  index,
+}: {
+  category: CategoryGridItem;
+  index: number;
+}) {
+  const meta = countMeta(category);
+  const showDescription = hasVisibleHtmlContent(category.description);
+  const href = `/category/${encodeURIComponent(category.slug)}`;
+  const order = String(index + 1).padStart(2, "0");
+
+  return (
+    <Link
+      href={href}
+      className="group flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm transition-all duration-200 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green"
+    >
+      <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface-container">
+        {category.imageUrl ? (
+          <Image
+            src={category.imageUrl}
+            alt={category.name}
+            fill
+            className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+            sizes="(max-width: 768px) 100vw, 33vw"
+          />
+        ) : (
+          <div className="flex size-full items-center justify-center bg-soft-sage/40 p-6">
+            <span className="font-display text-xl text-forest-green">{category.name}</span>
+          </div>
+        )}
+      </div>
+
+      <div className="flex flex-1 flex-col justify-between gap-4 p-6">
+        <div className="flex items-center justify-between gap-2">
+          <span className="truncate text-[12px] font-semibold tracking-[0.12em] text-forest-green uppercase">
+            {order} · {category.name}
+          </span>
+          {meta ? (
+            <span className="shrink-0 rounded-full bg-warm-ivory px-2.5 py-0.5 text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase tabular-nums">
+              {meta.count} {meta.label}
+            </span>
+          ) : null}
+        </div>
+
+        <div>
+          <h2 className="font-display text-[22px] leading-snug font-medium text-charcoal transition-colors group-hover:text-forest-green">
+            {category.name}
+          </h2>
+          {showDescription ? (
+            <div
+              className="rich-html mt-2 line-clamp-3 text-[13px] leading-[1.6] text-muted-foreground"
+              dangerouslySetInnerHTML={{ __html: category.description ?? "" }}
+            />
+          ) : null}
+        </div>
+
+        <div className="inline-flex items-center gap-2 pt-1 text-[12px] font-semibold tracking-[0.12em] text-forest-green uppercase">
+          <span>Explore Collection</span>
+          <ArrowRight
+            className="size-4 transition-transform duration-200 group-hover:translate-x-1"
+            aria-hidden="true"
+          />
+        </div>
+      </div>
+    </Link>
+  );
+}
+
+export function CategoryGrid({
+  categories,
+  showAllCard = false,
+}: CategoryGridProps) {
   if (categories.length === 0) {
     return (
-      <div className="rounded-2xl border border-dashed border-border bg-surface/60 px-6 py-14 text-center">
-        <p className="font-display text-xl text-foreground">No categories yet</p>
+      <div className="rounded-2xl border border-dashed border-outline-variant bg-white px-6 py-14 text-center">
+        <p className="font-display text-2xl text-charcoal">No categories yet</p>
         <p className="mt-2 text-sm text-muted-foreground">
           Published categories will appear here.
         </p>
@@ -46,69 +195,66 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
     );
   }
 
+  // Asymmetric editorial layout: top 7/5 pair + 3-column secondary grid
+  const featuredPair = categories.length >= 2 ? categories.slice(0, 2) : [];
+  const rest = categories.length >= 2 ? categories.slice(2) : categories;
+
   return (
-    <ul className="flex flex-col gap-4 sm:gap-5">
-      {categories.map((category) => {
-        const meta = countMeta(category);
-        const showDescription = hasVisibleHtmlContent(category.description);
-        const href = `/category/${encodeURIComponent(category.slug)}`;
+    <div className="flex flex-col gap-8">
+      {featuredPair.length === 2 ? (
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+          <FeaturedCategoryCard
+            category={featuredPair[0]!}
+            index={0}
+            spanClass="lg:col-span-7"
+            aspectClass="aspect-[16/10]"
+          />
+          <FeaturedCategoryCard
+            category={featuredPair[1]!}
+            index={1}
+            spanClass="lg:col-span-5"
+            aspectClass="aspect-[4/3] lg:aspect-[5/4]"
+          />
+        </div>
+      ) : null}
 
-        return (
-          <li key={category.id}>
+      {rest.length > 0 || showAllCard ? (
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
+          {rest.map((category, idx) => (
+            <SecondaryCategoryCard
+              key={category.id}
+              category={category}
+              index={featuredPair.length + idx}
+            />
+          ))}
+
+          {showAllCard ? (
             <Link
-              href={href}
-              className="group grid overflow-hidden rounded-2xl border border-border bg-card duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:grid-cols-[minmax(10rem,38%)_minmax(0,1fr)]"
+              href="/#featured-products"
+              className="group flex flex-col justify-between overflow-hidden rounded-2xl bg-soft-sage p-8 shadow-sm transition-all duration-200 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green"
             >
-              <div className="relative aspect-[16/12] overflow-hidden bg-surface sm:aspect-auto sm:min-h-[11.5rem]">
-                {category.imageUrl ? (
-                  <Image
-                    src={category.imageUrl}
-                    alt=""
-                    fill
-                    className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-                    sizes="(max-width: 639px) 100vw, 28vw"
-                  />
-                ) : (
-                  <div className="flex h-full min-h-[11.5rem] items-center justify-center bg-gradient-to-br from-primary/10 via-surface to-muted">
-                    <span className="px-4 text-center text-sm font-bold text-foreground">
-                      {category.name}
-                    </span>
-                  </div>
-                )}
-              </div>
-
-              <div className="flex flex-col gap-2.5 px-5 py-5 sm:px-6 sm:py-6">
-                <h2 className="text-xl leading-snug font-semibold tracking-[-0.02em] text-foreground transition-colors group-hover:text-primary sm:text-2xl">
-                  {category.name}
+              <div className="flex flex-col gap-3">
+                <span className="text-[12px] font-semibold tracking-[0.14em] text-forest-green uppercase">
+                  Full Storefront
+                </span>
+                <h2 className="font-display text-[28px] leading-snug font-normal text-charcoal">
+                  View All Formulations
                 </h2>
-
-                {meta ? (
-                  <p className="text-xs font-semibold tracking-[0.14em] text-black uppercase">
-                    {meta.count} {meta.label}
-                  </p>
-                ) : null}
-
-                {showDescription ? (
-                  <div
-                    className="rich-html line-clamp-3 text-sm leading-relaxed text-muted-foreground sm:text-[0.95rem]"
-                    dangerouslySetInnerHTML={{
-                      __html: category.description ?? "",
-                    }}
-                  />
-                ) : null}
-
-                <span className="mt-auto inline-flex items-center gap-1.5 pt-2 text-sm font-semibold text-black transition-colors group-hover:text-primary">
-                  Explore category
-                  <ArrowRight
-                    className="size-4 transition-transform duration-300 group-hover:translate-x-0.5"
-                    aria-hidden
-                  />
+                <p className="text-[14px] leading-[1.6] text-charcoal/75">
+                  Browse the complete SkinDx.in catalog with price, availability,
+                  and routine filters.
+                </p>
+              </div>
+              <div className="pt-8">
+                <span className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-forest-green px-6 py-3.5 text-[12px] font-semibold tracking-[0.14em] text-white uppercase transition-colors group-hover:bg-primary-container">
+                  <span>Shop All Products</span>
+                  <ArrowRight className="size-4" aria-hidden="true" />
                 </span>
               </div>
             </Link>
-          </li>
-        );
-      })}
-    </ul>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
   );
 }

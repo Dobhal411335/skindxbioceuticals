@@ -122,39 +122,38 @@ export function ProductPdfsSection({
 
   return (
     <section
-      className="w-full bg-[#f7f3eb] py-14 sm:py-16 lg:py-20"
+      className="w-full bg-warm-ivory py-14 lg:py-16"
       aria-labelledby="product-pdfs-heading"
     >
       <div className="container-page">
         <div className="max-w-2xl">
-          <p className="text-[11px] font-semibold tracking-[0.18em] text-[#a8735d] uppercase">
+          <span className="text-[12px] font-semibold tracking-[0.14em] text-forest-green uppercase">
             Documents
-          </p>
+          </span>
           <h2
             id="product-pdfs-heading"
-              className="mt-2 max-w-xl font-serif text-4xl leading-[0.98] tracking-[-0.04em] text-[#1c2a2e] sm:text-5xl"
+            className="mt-1.5 font-display text-[30px] leading-[1.18] font-normal text-charcoal lg:text-[40px]"
           >
             Product PDFs
           </h2>
-          <div className="mt-2 h-1 w-20 rounded-full bg-gradient-to-r from-[#ef6a24] to-[#f0d8c9]" />
         </div>
 
-        <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {rows.map((pdf) => (
             <li key={pdf.id}>
               <button
                 type="button"
                 onClick={() => setActivePdf(pdf)}
-                className="group flex w-full items-center gap-3 rounded-2xl border border-[#eadfce] bg-white px-4 py-4 text-left shadow-[0_8px_24px_rgba(40,30,20,0.04)] transition-colors hover:border-[#c97852] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c97852] cursor-pointer"
+                className="group flex w-full cursor-pointer items-center gap-3.5 rounded-2xl bg-white px-5 py-4 text-left shadow-sm transition-all duration-200 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green"
               >
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#f4ebe1] text-[#c97852]">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-soft-sage text-forest-green">
                   <FileText className="size-5" aria-hidden />
                 </span>
                 <span className="min-w-0">
-                  <span className="block truncate text-sm font-semibold text-[#1c2a2e] group-hover:text-[#c97852]">
+                  <span className="block truncate text-[14px] font-semibold text-charcoal group-hover:text-forest-green">
                     {pdf.name}
                   </span>
-                  <span className="mt-0.5 block text-xs text-[#6c7a7d]">
+                  <span className="mt-0.5 block text-[12px] text-muted-foreground">
                     Click to preview
                   </span>
                 </span>
