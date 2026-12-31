@@ -5,6 +5,7 @@ import { validate } from '@/middlewares/validate.middleware';
 import { siteCodeParamSchema } from '@/features/admin/admin.validation';
 import { navbarSectionsController } from './navbar-sections.controller';
 import {
+  navbarConfigBodySchema,
   navbarSectionBodySchema,
   navbarSectionIdParamSchema,
   navbarSectionPatchSchema,
@@ -15,6 +16,20 @@ import {
  * Mounted under `/admin` after authenticate + ADMIN/SUPER_ADMIN authorize.
  */
 export const navbarSectionsRoutes = Router({ mergeParams: true });
+
+navbarSectionsRoutes.get(
+  '/config',
+  validate({ params: siteCodeParamSchema }),
+  requireSiteAccess('siteCode'),
+  asyncHandler(navbarSectionsController.getConfig),
+);
+
+navbarSectionsRoutes.put(
+  '/config',
+  validate({ params: siteCodeParamSchema, body: navbarConfigBodySchema }),
+  requireSiteAccess('siteCode'),
+  asyncHandler(navbarSectionsController.updateConfig),
+);
 
 navbarSectionsRoutes.get(
   '/',

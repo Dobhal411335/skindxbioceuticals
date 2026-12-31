@@ -48,6 +48,7 @@ export function SiteHeader() {
   const navLinks = useNavbarSections();
 
   const brandName = company.companyName?.trim() || "SkinDx";
+  const isMegaMenu = navLinks.some((link) => link.variant === "mega");
   const desktopLogoUrl =
     company.mainLogo?.url?.trim() || company.mobileUiLogo?.url?.trim() || "";
   const mobileLogoUrl =
@@ -233,124 +234,317 @@ export function SiteHeader() {
         </div>
 
         <div className="hidden lg:block">
-          <div className="container-page flex h-16 items-center justify-between gap-6">
+          <div className="container-page relative flex h-16 items-center justify-between gap-6">
             <NavigationMenu
-              className="min-w-0 max-w-none flex-1 justify-start"
+              className="static min-w-0 max-w-none flex-1 justify-start"
               viewport={false}
             >
               <NavigationMenuList className="flex-nowrap items-center gap-1 py-1 xl:gap-2">
-                {navLinks.map((link, index) => {
-                  const hasChildren = link.children.length > 0;
+                {isMegaMenu
+                  ? navLinks.map((link) => {
+                      const hasGroups = link.megaGroups.length > 0;
+                      const promo = link.promoCard;
+                      const hasPromo = Boolean(
+                        promo &&
+                          (promo.miniHeading ||
+                            promo.heading ||
+                            promo.description ||
+                            promo.buttonLabel),
+                      );
 
-                  if (!hasChildren) {
-                    return (
-                      <NavigationMenuItem key={link.id}>
-                        <NavigationMenuLink asChild>
-                          <Link href={link.href} className={navLinkClassName}>
-                            {link.label}
-                          </Link>
-                        </NavigationMenuLink>
-                      </NavigationMenuItem>
-                    );
-                  }
+                      if (!hasGroups) {
+                        return (
+                          <NavigationMenuItem key={link.id}>
+                            <NavigationMenuLink asChild>
+                              <Link
+                                href={link.href}
+                                className="group/mega flex items-center gap-2.5 whitespace-nowrap rounded-xl px-2.5 py-1.5 text-left transition-colors hover:bg-warm-ivory/60"
+                              >
+                                {link.iconUrl ? (
+                                  <span className="flex size-10 shrink-0 items-center justify-center">
+                                    {/* eslint-disable-next-line @next/next/no-img-element -- dynamic admin-uploaded icon */}
+                                    <img
+                                      src={link.iconUrl}
+                                      alt=""
+                                      aria-hidden="true"
+                                      className="size-10 object-contain"
+                                    />
+                                  </span>
+                                ) : null}
+                                <span className="flex flex-col leading-tight">
+                                  <span className="text-[11px] font-semibold tracking-[0.06em] text-charcoal uppercase transition-colors group-hover/mega:text-forest-green xl:text-[12px]">
+                                    {link.label}
+                                  </span>
+                                  {link.description ? (
+                                    <span className="text-[10px] font-normal text-muted-foreground">
+                                      {link.description}
+                                    </span>
+                                  ) : null}
+                                </span>
+                              </Link>
+                            </NavigationMenuLink>
+                          </NavigationMenuItem>
+                        );
+                      }
 
-                  return (
-                    <NavigationMenuItem key={link.id}>
-                      <NavigationMenuTrigger className={navTriggerClassName}>
-                        {link.label}
-                      </NavigationMenuTrigger>
-                      <NavigationMenuContent className="relative z-50 origin-top overflow-visible! rounded-none! bg-transparent! p-0 shadow-none! ring-0! before:pointer-events-none before:absolute before:-top-2 before:left-12 before:z-0 before:size-4 before:rotate-45 before:border-l before:border-t before:border-border before:bg-card data-open:slide-in-from-top-2 data-closed:slide-out-to-top-1">
-                        {index === 0 ? (
-                          <div className="relative z-10 grid w-[min(700px,calc(100vw-2rem))] grid-cols-[210px_minmax(0,1fr)] gap-4 overflow-hidden rounded-[24px] border border-border bg-white p-4 text-foreground shadow-[0_18px_45px_rgba(31,43,55,0.18)]">
-                            <div className="flex min-h-[285px] flex-col justify-between overflow-hidden rounded-[20px] bg-primary p-5 text-primary-foreground">
-                              <div className="flex flex-col gap-2">
-                                <p className="text-md font-bold uppercase text-soft-mint">
-                                  {link.menuHeading || link.label}
-                                </p>
-                                <h3 className="mt-2 text-md font-semibold leading-tight tracking-tight">
-                                  {link.description ||
-                                    link.menuDescription ||
-                                    "Explore our collection."}
-                                </h3>
-                                <p className="text-sm leading-5 text-primary-foreground/75">
-                                  {link.menuDescription ||
-                                    "Choose the direction that best fits your needs."}
-                                </p>
+                      return (
+                        <NavigationMenuItem key={link.id} className="static">
+                          <NavigationMenuTrigger className="group/mega h-auto gap-2 whitespace-nowrap rounded-xl px-2.5 py-1.5 text-left transition-colors hover:!bg-warm-ivory/60 focus:!bg-transparent data-open:!bg-warm-ivory/70 data-popup-open:!bg-warm-ivory/70 [&>svg]:ml-0.5 [&>svg]:text-charcoal/60">
+                            {link.iconUrl ? (
+                              <span className="flex size-10 shrink-0 items-center justify-center">
+                                {/* eslint-disable-next-line @next/next/no-img-element -- dynamic admin-uploaded icon */}
+                                <img
+                                  src={link.iconUrl}
+                                  alt=""
+                                  aria-hidden="true"
+                                  className="size-10 object-contain"
+                                />
+                              </span>
+                            ) : null}
+                            <span className="flex flex-col items-start leading-tight">
+                              <span className="text-[11px] font-semibold tracking-[0.06em] text-charcoal uppercase transition-colors group-hover/mega:text-forest-green group-data-open/mega:text-forest-green xl:text-[12px]">
+                                {link.label}
+                              </span>
+                              {link.description ? (
+                                <span className="text-[10px] font-normal text-muted-foreground">
+                                  {link.description}
+                                </span>
+                              ) : null}
+                            </span>
+                          </NavigationMenuTrigger>
+
+                          <NavigationMenuContent className="!fixed !inset-x-0 !top-full z-50 !mt-0 !w-auto max-w-full overflow-x-hidden !rounded-none border-b border-t border-outline-variant bg-white !p-0 text-foreground shadow-[0_18px_45px_rgba(31,43,55,0.12)] !ring-0 duration-200 ease-out data-[motion^=from-]:animate-in data-[motion^=from-]:fade-in-0 data-[motion^=from-]:slide-in-from-bottom-2 data-[motion^=to-]:animate-out data-[motion^=to-]:fade-out-0 data-[motion^=to-]:slide-out-to-bottom-1 data-open:animate-in data-open:fade-in-0 data-open:slide-in-from-bottom-2 data-closed:animate-out data-closed:fade-out-0 data-closed:slide-out-to-bottom-1">
+                            <div className="container-page py-8">
+                              <div
+                                className={
+                                  hasPromo
+                                    ? "flex flex-col gap-8 lg:flex-row lg:items-stretch lg:gap-10"
+                                    : "grid grid-cols-1 gap-8"
+                                }
+                              >
+                                <div
+                                  className={
+                                    hasPromo
+                                      ? "grid min-w-0 gap-8"
+                                      : "grid gap-8"
+                                  }
+                                  style={{
+                                    gridTemplateColumns:
+                                      link.megaGroups.length <= 2
+                                        ? `repeat(${Math.max(
+                                            link.megaGroups.length,
+                                            1,
+                                          )}, minmax(220px, 320px))`
+                                        : `repeat(${Math.min(
+                                            link.megaGroups.length,
+                                            4,
+                                          )}, minmax(0, 1fr))`,
+                                  }}
+                                >
+                                  {link.megaGroups.map((group) => (
+                                    <div key={group.id} className="min-w-0">
+                                      <h3 className="mb-4 border-b border-border/70 pb-2.5 text-[11px] font-semibold tracking-[0.1em] text-muted-foreground uppercase">
+                                        {group.title}
+                                      </h3>
+                                      <ul className="space-y-1.5">
+                                        {group.items.map((item) => (
+                                          <li key={item.id}>
+                                            <NavigationMenuLink asChild>
+                                              <Link
+                                                href={item.href}
+                                                className="group/item flex items-start gap-3 rounded-xl px-2 py-2.5 transition-colors hover:bg-warm-ivory/80 focus:bg-warm-ivory/80"
+                                              >
+                                                <span className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-lg border border-border/70 bg-muted/40 transition-colors group-hover/item:border-forest-green/30 group-hover/item:bg-white">
+                                                  {item.iconUrl ? (
+                                                    // eslint-disable-next-line @next/next/no-img-element -- dynamic admin-uploaded icon
+                                                    <img
+                                                      src={item.iconUrl}
+                                                      alt=""
+                                                      aria-hidden="true"
+                                                      className="size-8 object-contain"
+                                                    />
+                                                  ) : (
+                                                    <ArrowUpRight
+                                                      className="size-5 text-forest-green/70"
+                                                      aria-hidden="true"
+                                                    />
+                                                  )}
+                                                </span>
+                                                <span className="min-w-0 flex-1">
+                                                  <span className="block text-sm font-semibold leading-snug text-charcoal transition-colors group-hover/item:text-forest-green">
+                                                    {item.label}
+                                                  </span>
+                                                  {item.description ? (
+                                                    <span className="mt-0.5 line-clamp-2 block text-xs leading-relaxed text-muted-foreground">
+                                                      {item.description}
+                                                    </span>
+                                                  ) : null}
+                                                </span>
+                                              </Link>
+                                            </NavigationMenuLink>
+                                          </li>
+                                        ))}
+                                      </ul>
+                                    </div>
+                                  ))}
+                                </div>
+
+                                {hasPromo && promo ? (
+                                  <div className="shrink-0 border-t border-border/70 pt-6 lg:w-[290px] lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
+                                    <div className="flex h-full min-h-[260px] flex-col justify-between rounded-2xl bg-forest-green p-6 text-white shadow-sm">
+                                      <div>
+                                        {promo.miniHeading ? (
+                                          <p className="text-[11px] font-semibold tracking-[0.12em] text-white/75 uppercase">
+                                            {promo.miniHeading}
+                                          </p>
+                                        ) : null}
+                                        {promo.heading ? (
+                                          <h4 className="mt-2 font-display text-2xl font-normal leading-snug text-white">
+                                            {promo.heading}
+                                          </h4>
+                                        ) : null}
+                                        {promo.description ? (
+                                          <p className="mt-2.5 text-sm leading-relaxed text-white/80">
+                                            {promo.description}
+                                          </p>
+                                        ) : null}
+                                      </div>
+
+                                      {promo.buttonLabel ? (
+                                        <NavigationMenuLink asChild>
+                                          <Link
+                                            href={promo.buttonUrl || "#"}
+                                            className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-white px-5 py-2.5 text-xs font-semibold text-forest-green transition-colors hover:bg-warm-ivory"
+                                          >
+                                            <span>{promo.buttonLabel}</span>
+                                            <ArrowRight
+                                              className="size-3.5"
+                                              aria-hidden="true"
+                                            />
+                                          </Link>
+                                        </NavigationMenuLink>
+                                      ) : null}
+                                    </div>
+                                  </div>
+                                ) : null}
                               </div>
                             </div>
-                            <ul className="grid content-center gap-2 py-1">
-                              {link.children.map((child, childIndex) => (
-                                <li key={child.id}>
-                                  <NavigationMenuLink asChild>
-                                    <Link
-                                      href={child.href}
-                                      className="group/menu-item flex w-full items-center gap-4 rounded-2xl px-3 py-3 hover:ml-2 hover:bg-primary hover:text-primary-foreground hover:border hover:border-border focus:bg-primary focus:text-primary-foreground"
-                                    >
-                                      <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-border bg-soft-mint text-xs font-semibold text-primary">
-                                        {String(childIndex + 1).padStart(2, "0")}
-                                      </span>
-                                      <span className="min-w-0 flex-1">
-                                        <span className="block text-base font-semibold text-foreground transition-colors group-hover/menu-item:text-primary-foreground">
-                                          {child.label}
-                                        </span>
-                                        {child.description ? (
-                                          <span className="mt-0.5 line-clamp-2 text-sm text-muted-foreground group-hover/menu-item:text-primary-foreground/85">
-                                            {child.description}
+                          </NavigationMenuContent>
+                        </NavigationMenuItem>
+                      );
+                    })
+                  : navLinks.map((link, index) => {
+                      const hasChildren = link.children.length > 0;
+
+                      if (!hasChildren) {
+                        return (
+                          <NavigationMenuItem key={link.id}>
+                            <NavigationMenuLink asChild>
+                              <Link href={link.href} className={navLinkClassName}>
+                                {link.label}
+                              </Link>
+                            </NavigationMenuLink>
+                          </NavigationMenuItem>
+                        );
+                      }
+
+                      return (
+                        <NavigationMenuItem key={link.id}>
+                          <NavigationMenuTrigger className={navTriggerClassName}>
+                            {link.label}
+                          </NavigationMenuTrigger>
+                          <NavigationMenuContent className="relative z-50 origin-bottom overflow-visible! rounded-none! bg-transparent! p-0 shadow-none! ring-0! duration-200 ease">
+                            {index === 0 ? (
+                              <div className="relative z-10 grid w-[min(700px,calc(100vw-2rem))] grid-cols-[210px_minmax(0,1fr)] gap-4 overflow-hidden rounded-[24px] border border-border bg-white p-4 text-foreground shadow-[0_18px_45px_rgba(31,43,55,0.18)]">
+                                <div className="flex min-h-[285px] flex-col justify-between overflow-hidden rounded-[20px] bg-primary p-5 text-primary-foreground">
+                                  <div className="flex flex-col gap-2">
+                                    <p className="text-md font-bold uppercase text-soft-mint">
+                                      {link.menuHeading || link.label}
+                                    </p>
+                                    <h3 className="mt-2 text-md font-semibold leading-tight tracking-tight">
+                                      {link.description ||
+                                        link.menuDescription ||
+                                        "Explore our collection."}
+                                    </h3>
+                                    <p className="text-sm leading-5 text-primary-foreground/75">
+                                      {link.menuDescription ||
+                                        "Choose the direction that best fits your needs."}
+                                    </p>
+                                  </div>
+                                </div>
+                                <ul className="grid content-center gap-2 py-1">
+                                  {link.children.map((child, childIndex) => (
+                                    <li key={child.id}>
+                                      <NavigationMenuLink asChild>
+                                        <Link
+                                          href={child.href}
+                                          className="group/menu-item flex w-full items-center gap-4 rounded-2xl px-3 py-3 hover:ml-2 hover:bg-primary hover:text-primary-foreground hover:border hover:border-border focus:bg-primary focus:text-primary-foreground"
+                                        >
+                                          <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-border bg-soft-mint text-xs font-semibold text-primary">
+                                            {String(childIndex + 1).padStart(2, "0")}
                                           </span>
-                                        ) : null}
-                                      </span>
-                                      <ArrowUpRight className="size-4 shrink-0 text-primary transition-transform group-hover/menu-item:translate-x-0.5 group-hover/menu-item:-translate-y-0.5 group-hover/menu-item:text-primary-foreground" />
-                                    </Link>
-                                  </NavigationMenuLink>
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                        ) : (
-                          <div className="relative z-10 w-[min(430px,calc(100vw-2rem))] overflow-hidden rounded-3xl border border-border bg-card p-3 text-foreground shadow-[0_18px_45px_rgba(31,43,55,0.18)]">
-                            <div className="rounded-3xl bg-primary px-5 py-5 text-primary-foreground">
-                              <h3 className="text-xl font-semibold tracking-tight text-soft-mint">
-                                {link.menuHeading || link.label}
-                              </h3>
-                              {link.menuDescription ? (
-                                <p className="mt-1 line-clamp-2 text-sm text-primary-foreground/75">
-                                  {link.menuDescription}
-                                </p>
-                              ) : null}
-                            </div>
-                            <ul className="mt-2 grid gap-1">
-                              {link.children.map((child, childIndex) => (
-                                <li key={child.id}>
-                                  <NavigationMenuLink asChild>
-                                    <Link
-                                      href={child.href}
-                                      className="group/menu-item flex w-full items-center gap-3 rounded-2xl px-3 py-3 transition-colors hover:bg-primary hover:text-primary-foreground focus:bg-primary focus:text-primary-foreground"
-                                    >
-                                      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-border bg-soft-mint text-xs font-semibold text-primary">
-                                        {String(childIndex + 1).padStart(2, "0")}
-                                      </span>
-                                      <span className="min-w-0 flex-1">
-                                        <span className="block text-sm font-semibold text-foreground group-hover/menu-item:text-primary-foreground">
-                                          {child.label}
-                                        </span>
-                                        {child.description ? (
-                                          <span className="mt-0.5 line-clamp-2 block text-xs text-muted-foreground group-hover/menu-item:text-primary-foreground/85">
-                                            {child.description}
+                                          <span className="min-w-0 flex-1">
+                                            <span className="block text-base font-semibold text-foreground transition-colors group-hover/menu-item:text-primary-foreground">
+                                              {child.label}
+                                            </span>
+                                            {child.description ? (
+                                              <span className="mt-0.5 line-clamp-2 text-sm text-muted-foreground group-hover/menu-item:text-primary-foreground/85">
+                                                {child.description}
+                                              </span>
+                                            ) : null}
                                           </span>
-                                        ) : null}
-                                      </span>
-                                      <ArrowUpRight className="size-4 shrink-0 text-primary transition-transform group-hover/menu-item:translate-x-0.5 group-hover/menu-item:-translate-y-0.5 group-hover/menu-item:text-primary-foreground" />
-                                    </Link>
-                                  </NavigationMenuLink>
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                        )}
-                      </NavigationMenuContent>
-                    </NavigationMenuItem>
-                  );
-                })}
+                                          <ArrowUpRight className="size-4 shrink-0 text-primary transition-transform group-hover/menu-item:translate-x-0.5 group-hover/menu-item:-translate-y-0.5 group-hover/menu-item:text-primary-foreground" />
+                                        </Link>
+                                      </NavigationMenuLink>
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+                            ) : (
+                              <div className="relative z-10 w-[min(430px,calc(100vw-2rem))] overflow-hidden rounded-3xl border border-border bg-card p-3 text-foreground shadow-[0_18px_45px_rgba(31,43,55,0.18)]">
+                                <div className="rounded-3xl bg-primary px-5 py-5 text-primary-foreground">
+                                  <h3 className="text-xl font-semibold tracking-tight text-soft-mint">
+                                    {link.menuHeading || link.label}
+                                  </h3>
+                                  {link.menuDescription ? (
+                                    <p className="mt-1 line-clamp-2 text-sm text-primary-foreground/75">
+                                      {link.menuDescription}
+                                    </p>
+                                  ) : null}
+                                </div>
+                                <ul className="mt-2 grid gap-1">
+                                  {link.children.map((child, childIndex) => (
+                                    <li key={child.id}>
+                                      <NavigationMenuLink asChild>
+                                        <Link
+                                          href={child.href}
+                                          className="group/menu-item flex w-full items-center gap-3 rounded-2xl px-3 py-3 transition-colors hover:bg-primary hover:text-primary-foreground focus:bg-primary focus:text-primary-foreground"
+                                        >
+                                          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-border bg-soft-mint text-xs font-semibold text-primary">
+                                            {String(childIndex + 1).padStart(2, "0")}
+                                          </span>
+                                          <span className="min-w-0 flex-1">
+                                            <span className="block text-sm font-semibold text-foreground group-hover/menu-item:text-primary-foreground">
+                                              {child.label}
+                                            </span>
+                                            {child.description ? (
+                                              <span className="mt-0.5 line-clamp-2 block text-xs text-muted-foreground group-hover/menu-item:text-primary-foreground/85">
+                                                {child.description}
+                                              </span>
+                                            ) : null}
+                                          </span>
+                                          <ArrowUpRight className="size-4 shrink-0 text-primary transition-transform group-hover/menu-item:translate-x-0.5 group-hover/menu-item:-translate-y-0.5 group-hover/menu-item:text-primary-foreground" />
+                                        </Link>
+                                      </NavigationMenuLink>
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+                            )}
+                          </NavigationMenuContent>
+                        </NavigationMenuItem>
+                      );
+                    })}
               </NavigationMenuList>
             </NavigationMenu>
 

@@ -1,6 +1,10 @@
 export type SiteCodeDto = 'IN' | 'COM';
 
-export type HeroBannerLayoutTypeDto = 'FULL_WIDTH' | 'SPLIT_DUAL' | 'MULTI_IMAGE';
+export type HeroBannerLayoutTypeDto =
+  | 'FULL_WIDTH'
+  | 'SPLIT_DUAL'
+  | 'MULTI_IMAGE'
+  | 'EDITORIAL_SPLIT';
 
 export type HeroBannerGridImageDto = {
   id: string;

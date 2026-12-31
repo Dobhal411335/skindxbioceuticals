@@ -34,6 +34,7 @@ import { faqPublicRoutes } from '@/features/faq/faq.public.routes';
 import { insightsPublicRoutes } from '@/features/insights/insights.public.routes';
 import { heroBannerPublicRoutes } from '@/features/hero-banner/hero-banner.public.routes';
 import { clinicalConfidencePublicRoutes } from '@/features/clinical-confidence/clinical-confidence.public.routes';
+import { craftsmanshipPublicRoutes } from '@/features/craftsmanship/craftsmanship.public.routes';
 import { colorPalettePublicRoutes } from '@/features/color-palette/color-palette.public.routes';
 import { blogPublicRoutes } from '@/features/blog/blog.public.routes';
 import { webpagePublicRoutes } from '@/features/webpages/webpage.public.routes';
@@ -82,6 +83,7 @@ export function registerRoutes(app: Application): void {
   v1.use('/sites/:siteCode/insights', insightsPublicRoutes);
   v1.use('/sites/:siteCode/hero-banners', heroBannerPublicRoutes);
   v1.use('/sites/:siteCode/clinical-confidence', clinicalConfidencePublicRoutes);
+  v1.use('/sites/:siteCode/craftsmanship', craftsmanshipPublicRoutes);
   v1.use('/sites/:siteCode/color-palette', colorPalettePublicRoutes);
   v1.use('/sites/:siteCode/blogs', blogPublicRoutes);
   v1.use('/sites/:siteCode/webpages', webpagePublicRoutes);

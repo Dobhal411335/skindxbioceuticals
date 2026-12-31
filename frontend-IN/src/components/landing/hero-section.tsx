@@ -440,6 +440,82 @@ function MultiImageSlide({ slide }: { slide: StorefrontHeroSlide }) {
   );
 }
 
+function EditorialSplitSlide({
+  slide,
+  priority,
+  featuredProduct,
+}: {
+  slide: StorefrontHeroSlide;
+  priority?: boolean;
+  featuredProduct?: PublicProductCard | null;
+}) {
+  const imageSrc = slide.desktopImageUrl || slide.mobileImageUrl;
+
+  return (
+    <div className={`container-page py-4 lg:py-5 ${HERO_FRAME}`}>
+      <div className="grid h-full grid-cols-1 items-stretch gap-5 lg:grid-cols-12">
+        {/* Left Forest Green Editorial Panel */}
+        <div className="flex h-full min-h-0 flex-col justify-between overflow-hidden rounded-2xl bg-forest-green p-8 text-white lg:col-span-5 lg:p-12">
+          <div className="flex flex-col gap-4">
+            {slide.miniHeading ? (
+              <span className="text-[11px] font-semibold tracking-[0.14em] text-soft-sage uppercase">
+                {slide.miniHeading}
+              </span>
+            ) : null}
+            <h1 className="font-display text-[32px] leading-[1.14] font-normal tracking-[-0.02em] text-balance text-white lg:text-[48px] lg:leading-[1.1]">
+              {slide.mainHeading}
+            </h1>
+            {slide.description ? (
+              <p className="max-w-prose text-[15px] leading-[1.6] text-pretty text-soft-sage lg:text-[16px]">
+                {slide.description}
+              </p>
+            ) : null}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 pt-8">
+            {slide.buttonLabel ? (
+              <HeroClickable
+                href={slide.buttonUrl || "/category"}
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-7 py-3.5 text-[12px] font-semibold tracking-[0.12em] text-forest-green uppercase transition-colors hover:bg-soft-sage"
+              >
+                <span>{slide.buttonLabel}</span>
+                <ArrowRight className="size-4" aria-hidden="true" />
+              </HeroClickable>
+            ) : null}
+            {slide.button2Label ? (
+              <HeroClickable
+                href={slide.button2Url || "#science"}
+                className="inline-flex items-center justify-center rounded-full border border-soft-sage/50 px-6 py-3.5 text-[12px] font-semibold tracking-[0.12em] text-white uppercase transition-colors hover:bg-primary-container"
+              >
+                <span>{slide.button2Label}</span>
+              </HeroClickable>
+            ) : null}
+          </div>
+        </div>
+
+        {/* Right Photographic Hero + Floating Highlight Card */}
+        <div className="relative h-full min-h-[240px] overflow-hidden rounded-2xl bg-surface-container lg:col-span-7">
+          {imageSrc ? (
+               <Image
+                src={imageSrc}
+                alt={slide.mainHeading || "SkinDx Bioceuticals banner"}
+                fill
+                className="object-cover transition-transform duration-700 ease-out hover:scale-[1.03]"
+                sizes="(max-width: 1024px) 100vw, 58vw"
+                priority={priority}
+              />
+          ) : (
+            <div className="flex size-full items-center justify-center bg-soft-sage/45 p-10 text-center font-display text-3xl text-forest-green">
+              SkinDx Bioceuticals
+            </div>
+          )}
+          <FloatingHighlightCard product={featuredProduct} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function HeroSlideView({
   slide,
   priority,
@@ -460,6 +536,15 @@ function HeroSlideView({
   }
   if (slide.layoutType === "SPLIT_DUAL") {
     return <SplitDualSlide slide={slide} priority={priority} />;
+  }
+  if (slide.layoutType === "EDITORIAL_SPLIT") {
+    return (
+      <EditorialSplitSlide
+        slide={slide}
+        priority={priority}
+        featuredProduct={featuredProduct}
+      />
+    );
   }
   return <MultiImageSlide slide={slide} />;
 }

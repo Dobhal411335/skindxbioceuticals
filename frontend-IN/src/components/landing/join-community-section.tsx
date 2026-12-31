@@ -103,7 +103,7 @@ export function JoinCommunitySection() {
   return (
     <section
       id="join-community"
-      className="container-page pb-16 lg:pb-24"
+      className="container-page py-16"
       aria-labelledby="join-community-heading"
     >
       <div className="overflow-hidden rounded-3xl bg-[#F7F5F0] shadow-sm">

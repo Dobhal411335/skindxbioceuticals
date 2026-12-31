@@ -75,7 +75,9 @@ function bodyToWrites(body: HeroBannerConfigBody): HeroBannerSlideWrite[] {
     const isFullWidth = slide.layoutType === 'FULL_WIDTH';
     const isSplit = slide.layoutType === 'SPLIT_DUAL';
     const isMulti = slide.layoutType === 'MULTI_IMAGE';
-    const hasSecondaryButton = isSplit || isMulti;
+    const isEditorial = slide.layoutType === 'EDITORIAL_SPLIT';
+    const hasSecondaryButton = isSplit || isMulti || isEditorial;
+    const hasDesktopImage = isFullWidth || isEditorial;
 
     return {
       layoutType: slide.layoutType,
@@ -83,8 +85,8 @@ function bodyToWrites(body: HeroBannerConfigBody): HeroBannerSlideWrite[] {
       active: slide.active,
       mobileImageUrl: isFullWidth ? preferHttpsUrl(slide.mobileImageUrl || '') : '',
       mobileImagePublicId: isFullWidth ? slide.mobileImagePublicId || '' : '',
-      desktopImageUrl: isFullWidth ? preferHttpsUrl(slide.desktopImageUrl || '') : '',
-      desktopImagePublicId: isFullWidth ? slide.desktopImagePublicId || '' : '',
+      desktopImageUrl: hasDesktopImage ? preferHttpsUrl(slide.desktopImageUrl || '') : '',
+      desktopImagePublicId: hasDesktopImage ? slide.desktopImagePublicId || '' : '',
       miniHeading: isFullWidth ? '' : slide.miniHeading || '',
       mainHeading: isFullWidth ? '' : slide.mainHeading || '',
       description: isFullWidth ? '' : slide.description || '',
@@ -185,6 +187,7 @@ export class HeroBannerService {
           FULL_WIDTH: records.filter((s) => s.layoutType === 'FULL_WIDTH').length,
           SPLIT_DUAL: records.filter((s) => s.layoutType === 'SPLIT_DUAL').length,
           MULTI_IMAGE: records.filter((s) => s.layoutType === 'MULTI_IMAGE').length,
+          EDITORIAL_SPLIT: records.filter((s) => s.layoutType === 'EDITORIAL_SPLIT').length,
         },
       },
       'Hero banner config upserted',

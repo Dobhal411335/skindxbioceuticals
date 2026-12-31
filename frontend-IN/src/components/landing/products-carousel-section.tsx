@@ -2,7 +2,16 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ChevronLeft, ChevronRight, Eye, Heart, ShoppingCart } from "lucide-react";
+import {
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  Eye,
+  FlaskConical,
+  Heart,
+  Leaf,
+  ShoppingCart,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { useCartUi } from "@/components/cart/cart-ui-context";
@@ -267,7 +276,9 @@ export function ProductsCarouselSection({
             id="products-heading"
             className="mt-4 font-display text-[38px] leading-[1.08] font-normal tracking-[-0.02em] text-charcoal lg:text-[44px]"
           >
-            Products
+            Our
+            <br />
+            <span className="italic text-forest-green">Products</span>
           </h2>
           <p className="mt-5 max-w-xs text-[14px] leading-[1.6] text-muted-foreground">
             Thoughtfully formulated essentials to bring clinical efficacy,
@@ -353,6 +364,122 @@ export function ProductsCarouselSection({
             </div>
           ) : null}
         </div>
+      </div>
+
+      {/* Static Feature Banner Strip */}
+      <div className="mt-14 grid grid-cols-1 overflow-hidden rounded-[2rem] border border-outline-variant/60 bg-white shadow-[0_8px_30px_rgba(36,45,41,0.06)] transition-shadow duration-300 hover:shadow-[0_14px_38px_rgba(36,45,41,0.1)] lg:grid-cols-[1.05fr_1.6fr_1.05fr]">
+        {/* Left Dark Card: Clinical Services */}
+        <Link
+          href="/doctors"
+          className="group flex origin-center items-end justify-between gap-4 bg-primary-container p-7 text-white transition-all duration-300 ease-out hover:z-10 hover:scale-[1.02] hover:bg-forest-green"
+        >
+          <div className="flex h-full min-w-0 flex-1 flex-col justify-between gap-4 transition-transform duration-300 ease-out group-hover:translate-x-0.5">
+            <div>
+              <span className="text-[10px] font-semibold tracking-[0.14em] text-soft-sage uppercase transition-colors duration-300 group-hover:text-white">
+                Clinical Services
+              </span>
+              <h3 className="mt-2 font-display text-[23px] leading-[1.16] font-normal text-white transition-colors duration-300 group-hover:text-soft-sage">
+                Formulated for your skin
+              </h3>
+              <p className="mt-2 text-[12px] leading-relaxed text-white/75 transition-colors duration-300 group-hover:text-white/90">
+                Work with our experts to build routines made for you.
+              </p>
+            </div>
+            <span className="inline-flex w-fit items-center gap-2.5 text-[11px] font-semibold text-white transition-colors duration-300 group-hover:text-soft-sage">
+              <span>Explore Services</span>
+              <span className="flex size-7 items-center justify-center rounded-full border border-white/40 transition-all duration-300 group-hover:border-soft-sage group-hover:bg-white/15">
+                <ArrowRight
+                  className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </span>
+            </span>
+          </div>
+          <div className="relative h-36 w-28 shrink-0 overflow-hidden rounded-t-full bg-forest-green/40">
+            <Image
+              src="/person/Doctor_Register_Banner.webp"
+              alt="Clinical dermatology services"
+              fill
+              className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+              sizes="112px"
+            />
+          </div>
+        </Link>
+
+        {/* Middle White Card: 3 Value Pillars */}
+        <div className="grid grid-cols-1 divide-y divide-outline-variant/50 bg-white sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          {[
+            {
+              icon: Leaf,
+              title: "Clean Actives",
+              desc: "Transparent percentages for calmer, healthier skin.",
+            },
+            {
+              icon: FlaskConical,
+              title: "Exclusive Formulas",
+              desc: "Targeted blends backed by dermatologists.",
+            },
+            {
+              icon: Heart,
+              title: "Loved by Many",
+              desc: "Trusted by skincare routines across India.",
+            },
+          ].map(({ icon: Icon, title, desc }) => (
+            <div
+              key={title}
+              className="group flex origin-center flex-col justify-center gap-2.5 px-6 py-7 transition-all duration-300 ease-out hover:z-10 hover:scale-[1.03] hover:bg-warm-ivory/60"
+            >
+              <span className="flex size-9 items-center justify-center rounded-full border border-outline-variant/70 text-forest-green transition-all duration-300 group-hover:scale-105 group-hover:border-forest-green group-hover:bg-forest-green group-hover:text-white">
+                <Icon className="size-4 stroke-[1.6]" aria-hidden="true" />
+              </span>
+              <h3 className="font-display text-[17px] leading-snug text-charcoal transition-colors duration-300 group-hover:text-forest-green">
+                {title}
+              </h3>
+              <p className="text-[12px] leading-relaxed text-muted-foreground transition-colors duration-300 group-hover:text-charcoal/80">
+                {desc}
+              </p>
+              <span
+                className="mt-1 h-px w-8 bg-charcoal/40 transition-all duration-300 group-hover:w-14 group-hover:bg-forest-green"
+                aria-hidden="true"
+              />
+            </div>
+          ))}
+        </div>
+
+        {/* Right Dark Card: The SkinDx Journal */}
+        <Link
+          href="/blog"
+          className="group flex origin-center items-end justify-between gap-4 bg-primary-container p-7 text-white transition-all duration-300 ease-out hover:z-10 hover:scale-[1.02] hover:bg-forest-green"
+        >
+          <div className="flex h-full min-w-0 flex-1 flex-col justify-between gap-4 transition-transform duration-300 ease-out group-hover:translate-x-0.5">
+            <div>
+              <span className="text-[10px] font-semibold tracking-[0.14em] text-soft-sage uppercase transition-colors duration-300 group-hover:text-white">
+                The SkinDx Journal
+              </span>
+              <h3 className="mt-2 font-display text-[23px] leading-[1.16] font-normal text-white transition-colors duration-300 group-hover:text-soft-sage">
+                Stories, tips &amp; skincare
+              </h3>
+            </div>
+            <span className="inline-flex w-fit items-center gap-2.5 text-[11px] font-semibold text-white transition-colors duration-300 group-hover:text-soft-sage">
+              <span>Explore More</span>
+              <span className="flex size-7 items-center justify-center rounded-full border border-white/40 transition-all duration-300 group-hover:border-soft-sage group-hover:bg-white/15">
+                <ArrowRight
+                  className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </span>
+            </span>
+          </div>
+          <div className="relative h-36 w-28 shrink-0 overflow-hidden rounded-t-full bg-forest-green/40">
+            <Image
+              src="/person/Doctor_Register.webp"
+              alt="The SkinDx Journal"
+              fill
+              className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+              sizes="112px"
+            />
+          </div>
+        </Link>
       </div>
 
       <ProductQuickView

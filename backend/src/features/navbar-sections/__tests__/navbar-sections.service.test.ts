@@ -7,11 +7,16 @@ function makeRecord(overrides: Partial<NavbarSectionRecord> = {}): NavbarSection
   return {
     id: '11111111-1111-1111-1111-111111111111',
     siteId: '22222222-2222-2222-2222-222222222222',
+    variant: 'classic',
     title: 'Shop',
     description: '',
     url: '/shop',
+    iconUrl: '',
+    iconPublicId: '',
     menuHeading: '',
     menuDescription: '',
+    megaGroups: [],
+    promoCard: null,
     active: true,
     order: 1,
     createdAt: new Date('2026-01-01T00:00:00.000Z'),
@@ -32,6 +37,8 @@ function makeRecord(overrides: Partial<NavbarSectionRecord> = {}): NavbarSection
 }
 
 describe('NavbarSectionsService', () => {
+  const getConfig = jest.fn();
+  const setActiveVariant = jest.fn();
   const listBySiteId = jest.fn();
   const listActiveBySiteId = jest.fn();
   const findByIdForSite = jest.fn();
@@ -42,6 +49,8 @@ describe('NavbarSectionsService', () => {
   const deleteFn = jest.fn();
 
   const repository = {
+    getConfig,
+    setActiveVariant,
     listBySiteId,
     listActiveBySiteId,
     findByIdForSite,
@@ -64,7 +73,19 @@ describe('NavbarSectionsService', () => {
 
     const result = await service.listForSite(record.siteId, 'IN');
 
-    expect(listBySiteId).toHaveBeenCalledWith(record.siteId);
+    expect(listBySiteId).toHaveBeenCalledWith(record.siteId, undefined);
+    expect(result).toEqual([toNavbarSectionDto(record, 'IN')]);
+  });
+
+  it('lists active sections only for the active variant', async () => {
+    const record = makeRecord({ variant: 'mega' });
+    getConfig.mockResolvedValue({ activeVariant: 'mega', updatedAt: '2026-01-01T00:00:00.000Z' });
+    listActiveBySiteId.mockResolvedValue([record]);
+
+    const result = await service.listActiveForSite(record.siteId, 'IN');
+
+    expect(getConfig).toHaveBeenCalledWith(record.siteId);
+    expect(listActiveBySiteId).toHaveBeenCalledWith(record.siteId, 'mega');
     expect(result).toEqual([toNavbarSectionDto(record, 'IN')]);
   });
 
@@ -72,18 +93,24 @@ describe('NavbarSectionsService', () => {
     const record = makeRecord();
     nextOrder.mockResolvedValue(3);
     create.mockResolvedValue(record);
+    setActiveVariant.mockResolvedValue({ activeVariant: 'classic', updatedAt: '2026-01-01T00:00:00.000Z' });
 
     const dto = await service.createForSite({
       siteId: record.siteId,
       siteCode: 'IN',
       userId: 'user-1',
       body: {
+        variant: 'classic',
         title: 'Shop',
         description: '',
         url: '/shop',
+        iconUrl: '',
+        iconPublicId: '',
         active: true,
         menuHeading: '',
         menuDescription: '',
+        megaGroups: [],
+        promoCard: null,
         subSections: [
           {
             title: 'Serums',
@@ -97,11 +124,16 @@ describe('NavbarSectionsService', () => {
     });
 
     expect(create).toHaveBeenCalledWith(record.siteId, {
+      variant: 'classic',
       title: 'Shop',
       description: '',
       url: '/shop',
+      iconUrl: '',
+      iconPublicId: '',
       menuHeading: '',
       menuDescription: '',
+      megaGroups: [],
+      promoCard: null,
       active: true,
       order: 3,
       subSections: [
@@ -114,6 +146,7 @@ describe('NavbarSectionsService', () => {
         },
       ],
     });
+    expect(setActiveVariant).toHaveBeenCalledWith(record.siteId, 'classic');
     expect(dto.id).toBe(record.id);
   });
 
@@ -127,11 +160,16 @@ describe('NavbarSectionsService', () => {
         userId: 'user-1',
         sectionId: '11111111-1111-1111-1111-111111111111',
         body: {
+          variant: 'classic',
           title: 'Shop',
           description: '',
           url: '/shop',
+          iconUrl: '',
+          iconPublicId: '',
           menuHeading: '',
           menuDescription: '',
+          megaGroups: [],
+          promoCard: null,
           active: true,
           order: 1,
           subSections: [],

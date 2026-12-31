@@ -92,7 +92,7 @@ function RecentProductCard({
 
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md">
-      <div className="relative aspect-[4/3] overflow-hidden bg-warm-ivory">
+      <div className="relative aspect-square overflow-hidden bg-warm-ivory">
         <Link href={`/products/${product.slug}`} className="block size-full">
           <Image
             src={product.imageUrl || "https://placehold.co/480x360/png?text=SkinDx"}

@@ -84,6 +84,15 @@ function validateSlide(
     }
   }
 
+  if (slide.layoutType === "EDITORIAL_SPLIT") {
+    if (!isOptionalUrl(slide.button2Url)) {
+      return `${label}: invalid secondary button URL`;
+    }
+    if (!slide.desktopImage.url.trim() || !isHttpUrl(slide.desktopImage.url)) {
+      return `${label}: right side laptop image is required`;
+    }
+  }
+
   if (slide.layoutType === "MULTI_IMAGE") {
     const filled = slide.gridImages.filter((image) => image.image.url.trim());
     if (filled.length < 4 || filled.length > 6) {
@@ -124,7 +133,10 @@ export function toHeroBannerPayload(
     slides: values.slides.map((slide, index) => {
       const isFullWidth = slide.layoutType === "FULL_WIDTH";
       const isSplit = slide.layoutType === "SPLIT_DUAL";
-      const hasSecondaryButton = isSplit || slide.layoutType === "MULTI_IMAGE";
+      const isEditorial = slide.layoutType === "EDITORIAL_SPLIT";
+      const hasSecondaryButton =
+        isSplit || slide.layoutType === "MULTI_IMAGE" || isEditorial;
+      const hasDesktopImage = isFullWidth || isEditorial;
       const isMulti = slide.layoutType === "MULTI_IMAGE";
 
       return {
@@ -133,8 +145,8 @@ export function toHeroBannerPayload(
         active: slide.active,
         mobileImageUrl: isFullWidth ? slide.mobileImage.url.trim() : "",
         mobileImagePublicId: isFullWidth ? slide.mobileImage.publicId.trim() : "",
-        desktopImageUrl: isFullWidth ? slide.desktopImage.url.trim() : "",
-        desktopImagePublicId: isFullWidth
+        desktopImageUrl: hasDesktopImage ? slide.desktopImage.url.trim() : "",
+        desktopImagePublicId: hasDesktopImage
           ? slide.desktopImage.publicId.trim()
           : "",
         miniHeading: isFullWidth ? "" : slide.miniHeading.trim(),

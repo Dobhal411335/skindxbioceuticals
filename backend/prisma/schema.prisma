@@ -148,6 +148,7 @@ enum HeroBannerLayoutType {
   FULL_WIDTH
   SPLIT_DUAL
   MULTI_IMAGE
+  EDITORIAL_SPLIT
 }
 
 enum DoctorAppointmentStatus {
@@ -185,6 +186,7 @@ model Site {
   enquiries              Enquiry[]
   media                  Media[]
   companyBasicInfo       CompanyBasicInfo?
+  navbarConfig           NavbarConfig?
   navbarSections         NavbarSection[]
   socialPosts            SocialPost[]
   galleryItems           GalleryItem[]
@@ -194,6 +196,7 @@ model Site {
   popupBannerConfig        PopupBannerConfig?
   aboutUsBannerConfig      AboutUsBannerConfig?
   clinicalConfidenceConfig ClinicalConfidenceConfig?
+  craftsmanshipConfig      CraftsmanshipConfig?
   colorPaletteConfig       ColorPaletteConfig?
   promoBannerConfig        PromoBannerConfig?
   collectionBannerConfig   CollectionBannerConfig?
@@ -1360,22 +1363,40 @@ model CompanyBasicInfo {
   @@map("company_basic_infos")
 }
 
+model NavbarConfig {
+  id            String   @id @default(uuid()) @db.Uuid
+  siteId        String   @unique @map("site_id") @db.Uuid
+  activeVariant String   @default("classic") @map("active_variant")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  site Site @relation(fields: [siteId], references: [id], onDelete: Cascade)
+
+  @@map("navbar_configs")
+}
+
 model NavbarSection {
-  id        String   @id @default(uuid()) @db.Uuid
-  siteId    String   @map("site_id") @db.Uuid
-  title     String
-  description String @default("") @db.Text
-  url       String   @default("#")
-  menuHeading String  @default("") @map("menu_heading")
-  menuDescription String @default("") @map("menu_description")
-  active    Boolean  @default(true)
-  order     Int      @default(0)
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
+  id              String   @id @default(uuid()) @db.Uuid
+  siteId          String   @map("site_id") @db.Uuid
+  variant         String   @default("classic")
+  title           String
+  description     String   @default("") @db.Text
+  url             String   @default("#")
+  iconUrl         String   @default("") @map("icon_url")
+  iconPublicId    String   @default("") @map("icon_public_id")
+  menuHeading     String   @default("") @map("menu_heading")
+  menuDescription String   @default("") @map("menu_description")
+  megaGroups      Json     @default("[]") @map("mega_groups")
+  promoCard       Json?    @map("promo_card")
+  active          Boolean  @default(true)
+  order           Int      @default(0)
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
 
   site        Site               @relation(fields: [siteId], references: [id], onDelete: Cascade)
   subSections NavbarSubSection[]
 
+  @@index([siteId, variant, order])
   @@index([siteId, order])
   @@map("navbar_sections")
 }
@@ -1799,6 +1820,42 @@ model ClinicalConfidenceCard {
 
   @@index([configId, sortOrder])
   @@map("clinical_confidence_cards")
+}
+
+/// Home craftsmanship carousel section: mini/main heading, description, and many cards.
+model CraftsmanshipConfig {
+  id          String   @id @default(uuid()) @db.Uuid
+  siteId      String   @unique @map("site_id") @db.Uuid
+  miniHeading String   @default("") @map("mini_heading")
+  mainHeading String   @default("") @map("main_heading")
+  description String   @default("") @db.Text
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  site  Site                @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  cards CraftsmanshipCard[]
+
+  @@map("craftsmanship_configs")
+}
+
+model CraftsmanshipCard {
+  id            String   @id @default(uuid()) @db.Uuid
+  configId      String   @map("config_id") @db.Uuid
+  imageUrl      String   @default("") @map("image_url")
+  imagePublicId String   @default("") @map("image_public_id")
+  badgeName     String   @default("") @map("badge_name")
+  heading       String   @default("")
+  description   String   @default("") @db.Text
+  url           String   @default("")
+  sortOrder     Int      @default(0) @map("sort_order")
+  active        Boolean  @default(true)
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  config CraftsmanshipConfig @relation(fields: [configId], references: [id], onDelete: Cascade)
+
+  @@index([configId, sortOrder])
+  @@map("craftsmanship_cards")
 }
 
 /// Site-scoped home hero carousel slides (full-width, split dual, multi-image).

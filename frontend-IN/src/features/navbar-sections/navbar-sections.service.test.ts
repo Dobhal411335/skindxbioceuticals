@@ -58,11 +58,15 @@ describe("mapNavbarSectionsToNavLinks", () => {
     expect(mapNavbarSectionsToNavLinks(sections)).toEqual([
       {
         id: "1",
+        variant: "classic",
         label: "Shop",
         href: "/shop",
+        iconUrl: "",
         description: "",
         menuHeading: "Shop",
         menuDescription: "",
+        megaGroups: [],
+        promoCard: null,
         children: [
           { id: "s1", label: "Serums", href: "/shop/serums", description: "" },
           { id: "s2", label: "Oils", href: "/shop/oils", description: "" },
@@ -70,11 +74,15 @@ describe("mapNavbarSectionsToNavLinks", () => {
       },
       {
         id: "2",
+        variant: "classic",
         label: "About",
         href: "/about",
+        iconUrl: "",
         description: "",
         menuHeading: "About",
         menuDescription: "",
+        megaGroups: [],
+        promoCard: null,
         children: [],
       },
     ]);

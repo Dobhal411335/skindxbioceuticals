@@ -11,12 +11,18 @@ const deleteMock = jest.fn();
 const showSuccessMock = jest.fn();
 const showErrorMock = jest.fn();
 
+const fetchConfigMock = jest.fn();
+const updateConfigMock = jest.fn();
+
 jest.mock("@/services/api/manage-navbar", () => ({
+  fetchNavbarConfig: (...args: unknown[]) => fetchConfigMock(...args),
+  updateNavbarConfig: (...args: unknown[]) => updateConfigMock(...args),
   fetchNavbarSections: (...args: unknown[]) => fetchMock(...args),
   createNavbarSection: (...args: unknown[]) => createMock(...args),
   updateNavbarSection: (...args: unknown[]) => updateMock(...args),
   patchNavbarSectionActive: (...args: unknown[]) => patchMock(...args),
   deleteNavbarSection: (...args: unknown[]) => deleteMock(...args),
+  uploadNavbarIcon: jest.fn(),
 }));
 
 jest.mock("@/lib/toast", () => ({
@@ -45,6 +51,10 @@ describe("ManageNavbarPage", () => {
     showSuccessMock.mockReset();
     showErrorMock.mockReset();
     fetchMock.mockResolvedValue([]);
+    fetchConfigMock.mockResolvedValue({
+      activeVariant: "classic",
+      updatedAt: "2026-01-01T00:00:00.000Z",
+    });
   });
 
   it("loads sections for the selected site", async () => {

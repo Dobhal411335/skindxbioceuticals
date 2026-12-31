@@ -128,4 +128,10 @@ export const HERO_TAB_META: Array<{
     label: "Associate brands",
     description: "Heading, CTA, and a 4–6 image brand grid (no background banner images).",
   },
+  {
+    layoutType: "EDITORIAL_SPLIT",
+    label: "Editorial split",
+    description:
+      "Left panel with mini heading, main heading, description, and 2 CTAs; right side laptop image.",
+  },
 ];

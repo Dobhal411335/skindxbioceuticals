@@ -110,6 +110,9 @@ function bannerChildren(siteCode: SiteCode): SidebarNavItem[] {
     leaf(siteCode, "banner-clinical-confidence", "Clinical Confidence Banner", "banners/clinical-confidence", ImageIcon, {
       status: "active",
     }),
+    leaf(siteCode, "banner-craftsmanship", "Craftsmanship Banner", "banners/craftsmanship", ImageIcon, {
+      status: "active",
+    }),
   ];
 }
 

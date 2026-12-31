@@ -36,7 +36,12 @@ const requiredMediaUrlSchema = mediaUrlSchema.refine((value) => value.length > 0
   message: 'Image URL is required',
 });
 
-const layoutTypeSchema = z.enum(['FULL_WIDTH', 'SPLIT_DUAL', 'MULTI_IMAGE']);
+const layoutTypeSchema = z.enum([
+  'FULL_WIDTH',
+  'SPLIT_DUAL',
+  'MULTI_IMAGE',
+  'EDITORIAL_SPLIT',
+]);
 
 const gridImageSchema = z.object({
   imageUrl: mediaUrlSchema.refine((value) => value.length > 0, {
@@ -131,10 +136,35 @@ const multiImageSlideSchema = z.object({
     .max(6, 'Associate brand slides need 4–6 images'),
 });
 
+/** Editorial split: left forest-green copy + 2 CTAs; right laptop image. */
+const editorialSplitSlideSchema = z.object({
+  ...sharedMetaFields,
+  layoutType: z.literal('EDITORIAL_SPLIT'),
+  mobileImageUrl: mediaUrlSchema.default(''),
+  mobileImagePublicId: z.string().trim().max(500).default(''),
+  desktopImageUrl: requiredMediaUrlSchema,
+  desktopImagePublicId: z.string().trim().max(500).default(''),
+  miniHeading: z.string().trim().max(200).default(''),
+  mainHeading: z.string().trim().min(1, 'Main heading is required').max(300),
+  description: z.string().trim().max(4000).default(''),
+  buttonLabel: z.string().trim().min(1, 'Button 1 label is required').max(100),
+  buttonUrl: optionalUrlSchema.default(''),
+  button2Label: z.string().trim().max(100).default(''),
+  button2Url: optionalUrlSchema.default(''),
+  leftImageUrl: mediaUrlSchema.default(''),
+  leftImagePublicId: z.string().trim().max(500).default(''),
+  leftImageClickUrl: optionalUrlSchema.optional(),
+  rightImageUrl: mediaUrlSchema.default(''),
+  rightImagePublicId: z.string().trim().max(500).default(''),
+  rightImageClickUrl: optionalUrlSchema.optional(),
+  gridImages: z.array(gridImageSchema).max(0).default([]),
+});
+
 export const heroBannerSlideSchema = z.discriminatedUnion('layoutType', [
   fullWidthSlideSchema,
   splitDualSlideSchema,
   multiImageSlideSchema,
+  editorialSplitSlideSchema,
 ]);
 
 export const heroBannerConfigBodySchema = z.object({
@@ -176,6 +206,7 @@ function normalizeLayoutType(raw: unknown): string {
   if (value === 'FULLWIDTH' || value === 'FULL_WIDTH_SINGLE') return 'FULL_WIDTH';
   if (value === 'SPLIT' || value === 'TRIPTYCH' || value === 'SPLIT_DUAL') return 'SPLIT_DUAL';
   if (value === 'MULTI' || value === 'ASSOCIATE' || value === 'MULTI_IMAGE') return 'MULTI_IMAGE';
+  if (value === 'EDITORIAL' || value === 'EDITORIAL_SPLIT') return 'EDITORIAL_SPLIT';
   return value;
 }
 

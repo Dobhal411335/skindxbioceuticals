@@ -26,11 +26,31 @@ export function mapNavbarSectionsToNavLinks(sections: NavbarSection[]): Storefro
     .sort((left, right) => (left.order || 0) - (right.order || 0))
     .map((section) => ({
       id: section.id,
+      variant: section.variant === "mega" ? "mega" : "classic",
       label: section.title,
       href: section.url || "#",
+      iconUrl: section.iconUrl || "",
       description: section.description || "",
       menuHeading: section.menuHeading || section.title,
       menuDescription: section.menuDescription || "",
+      megaGroups: [...(section.megaGroups || [])]
+        .sort((left, right) => (left.order || 0) - (right.order || 0))
+        .map((group) => ({
+          id: group.id,
+          title: group.title,
+          items: [...(group.items || [])]
+            .filter((item) => item.active !== false)
+            .sort((left, right) => (left.order || 0) - (right.order || 0))
+            .map((item) => ({
+              id: item.id,
+              label: item.title,
+              description: item.description || "",
+              href: item.url || "#",
+              iconUrl: item.iconUrl || "",
+            })),
+        }))
+        .filter((group) => group.items.length > 0),
+      promoCard: section.promoCard ?? null,
       children: [...(section.subSections || [])]
         .filter((sub) => sub.active)
         .sort((left, right) => (left.order || 0) - (right.order || 0))

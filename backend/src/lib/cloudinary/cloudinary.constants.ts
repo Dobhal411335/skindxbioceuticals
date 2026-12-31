@@ -23,6 +23,7 @@ export const ALLOWED_FEATURE_FOLDERS = [
   'documents',
   'gallery',
   'branding',
+  'navbar',
   'footer',
   'social',
   'about',
@@ -37,4 +38,5 @@ export const ALLOWED_FEATURE_FOLDERS = [
   'prescriptions',
   'general',
   'clinical-confidence',
+  'craftsmanship',
 ] as const;

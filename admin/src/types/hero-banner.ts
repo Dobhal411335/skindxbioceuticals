@@ -1,6 +1,10 @@
 import type { SiteCode } from "@/types/auth";
 
-export type HeroBannerLayoutType = "FULL_WIDTH" | "SPLIT_DUAL" | "MULTI_IMAGE";
+export type HeroBannerLayoutType =
+  | "FULL_WIDTH"
+  | "SPLIT_DUAL"
+  | "MULTI_IMAGE"
+  | "EDITORIAL_SPLIT";
 
 export type HeroBannerImageValue = {
   url: string;

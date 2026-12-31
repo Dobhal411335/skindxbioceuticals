@@ -4,7 +4,9 @@ import type { SiteCode } from '@/types/common';
 import { sendSuccess } from '@/utils/apiResponse';
 import { NotFoundError, UnauthorizedError, ValidationError } from '@/utils/AppError';
 import { navbarSectionsService } from './navbar-sections.service';
+import type { NavbarVariant } from './navbar-sections.types';
 import type {
+  NavbarConfigBody,
   NavbarSectionBody,
   NavbarSectionPatchBody,
 } from './navbar-sections.validation';
@@ -22,15 +24,46 @@ function normalizeSiteCode(value: unknown): SiteCode {
   return code;
 }
 
+function parseVariantQuery(value: unknown): NavbarVariant | undefined {
+  if (value === 'classic' || value === 'mega') {
+    return value;
+  }
+  return undefined;
+}
+
 export class NavbarSectionsController {
   constructor(private readonly service = navbarSectionsService) {}
+
+  getConfig = async (req: Request, res: Response): Promise<void> => {
+    if (!req.user || !req.site) {
+      throw new UnauthorizedError();
+    }
+
+    const data = await this.service.getConfigForSite(req.site.id);
+    sendSuccess(res, data, 'Navbar config');
+  };
+
+  updateConfig = async (req: Request, res: Response): Promise<void> => {
+    if (!req.user || !req.site) {
+      throw new UnauthorizedError();
+    }
+
+    const data = await this.service.updateConfigForSite({
+      siteId: req.site.id,
+      siteCode: req.site.code,
+      userId: req.user.id,
+      body: req.body as NavbarConfigBody,
+    });
+    sendSuccess(res, data, 'Navbar config updated');
+  };
 
   list = async (req: Request, res: Response): Promise<void> => {
     if (!req.user || !req.site) {
       throw new UnauthorizedError();
     }
 
-    const data = await this.service.listForSite(req.site.id, req.site.code);
+    const variant = parseVariantQuery(req.query.variant);
+    const data = await this.service.listForSite(req.site.id, req.site.code, variant);
     sendSuccess(res, data, 'Navbar sections');
   };
 

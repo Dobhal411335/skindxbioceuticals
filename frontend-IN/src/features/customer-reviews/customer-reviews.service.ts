@@ -54,7 +54,6 @@ export const getCustomerReviews = cache(async (): Promise<CustomerReview[]> => {
         item.active &&
         item.customerName &&
         item.description &&
-        item.imageUrl &&
         item.rating >= 1 &&
         item.rating <= 5,
     );

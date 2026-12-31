@@ -37,11 +37,16 @@ describe("manage-navbar-schema", () => {
 
     const payload = toNavbarSectionPayload(values, 5);
     expect(payload).toEqual({
+      variant: "classic",
       title: "Shop",
       description: "",
       url: "/shop",
+      iconUrl: "",
+      iconPublicId: "",
       menuHeading: "",
       menuDescription: "",
+      megaGroups: [],
+      promoCard: null,
       active: true,
       order: 2,
       subSections: [

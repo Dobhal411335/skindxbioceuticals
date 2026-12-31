@@ -38,14 +38,14 @@ function toLandingPost(blog: {
 }
 
 export async function BlogGrid() {
-  const blogs = (await getLandingBlogs(5)).slice(0, 5);
+  const blogs = (await getLandingBlogs(6)).slice(0, 6);
   if (blogs.length === 0) {
     return null;
   }
 
   const posts = blogs.map(toLandingPost);
   const featured = posts[0]!;
-  const sidePosts = posts.slice(1, 3);
+  const sidePosts = posts.slice(1, 6);
 
   return (
     <section
@@ -116,9 +116,9 @@ export async function BlogGrid() {
             </div>
           </article>
 
-          {/* Right: 2 Stacked Editorial Previews */}
+          {/* Right: Up to 5 Stacked Editorial Previews */}
           {sidePosts.length > 0 ? (
-            <div className="flex flex-col justify-between gap-6 lg:col-span-5">
+            <div className="flex flex-col justify-between gap-4 lg:col-span-5">
               {sidePosts.map((post) => (
                 <Link
                   key={post.id}

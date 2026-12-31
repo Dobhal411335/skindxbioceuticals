@@ -46,6 +46,10 @@ function isRenderableStorefrontSlide(slide: HeroBannerConfig["slides"][number]):
     );
   }
 
+  if (slide.layoutType === "EDITORIAL_SPLIT") {
+    return Boolean(slide.mainHeading.trim() && slide.desktopImageUrl.trim());
+  }
+
   return (
     Boolean(slide.mainHeading.trim()) &&
     (slide.gridImages || []).filter((image) => image.imageUrl.trim()).length >= 4

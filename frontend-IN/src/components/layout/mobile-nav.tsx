@@ -109,7 +109,8 @@ export function MobileNav() {
         >
           <ul className="flex flex-col divide-y divide-border">
             {navLinks.map((link) => {
-              const hasChildren = link.children.length > 0;
+              const hasMegaGroups = link.megaGroups.length > 0;
+              const hasChildren = link.children.length > 0 || hasMegaGroups;
               const isExpanded = Boolean(expandedIds[link.id]);
 
               if (!hasChildren) {
@@ -146,18 +147,40 @@ export function MobileNav() {
                   </button>
 
                   {isExpanded ? (
-                    <div className="mb-2 ml-3 flex flex-col gap-0.5 border-l-2 border-primary/50 pl-3">
-                      {link.children.map((child) => (
-                        <Link
-                          key={child.id}
-                          href={child.href}
-                          onClick={closeMenu}
-                          className="rounded-md px-2 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-soft-mint hover:text-primary"
-                        >
-                          {child.label}
-                        </Link>
-                      ))}
-                    </div>
+                    hasMegaGroups ? (
+                      <div className="mb-2 ml-3 flex flex-col gap-3 border-l-2 border-primary/50 pl-3">
+                        {link.megaGroups.map((group) => (
+                          <div key={group.id} className="space-y-1">
+                            <p className="px-2 pt-1 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                              {group.title}
+                            </p>
+                            {group.items.map((item) => (
+                              <Link
+                                key={item.id}
+                                href={item.href}
+                                onClick={closeMenu}
+                                className="block rounded-md px-2 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-soft-mint hover:text-primary"
+                              >
+                                {item.label}
+                              </Link>
+                            ))}
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="mb-2 ml-3 flex flex-col gap-0.5 border-l-2 border-primary/50 pl-3">
+                        {link.children.map((child) => (
+                          <Link
+                            key={child.id}
+                            href={child.href}
+                            onClick={closeMenu}
+                            className="rounded-md px-2 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-soft-mint hover:text-primary"
+                          >
+                            {child.label}
+                          </Link>
+                        ))}
+                      </div>
+                    )
                   ) : null}
                 </li>
               );

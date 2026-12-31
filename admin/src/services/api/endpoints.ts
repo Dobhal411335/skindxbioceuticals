@@ -12,6 +12,8 @@ export const endpoints = {
       `/admin/sites/${siteCode}/company-basic-info`,
     navbarSections: (siteCode: string) =>
       `/admin/sites/${siteCode}/navbar-sections`,
+    navbarConfig: (siteCode: string) =>
+      `/admin/sites/${siteCode}/navbar-sections/config`,
     navbarSection: (siteCode: string, sectionId: string) =>
       `/admin/sites/${siteCode}/navbar-sections/${sectionId}`,
     socialPosts: (siteCode: string) =>
@@ -42,6 +44,8 @@ export const endpoints = {
       `/admin/sites/${siteCode}/hero-banners`,
     clinicalConfidence: (siteCode: string) =>
       `/admin/sites/${siteCode}/clinical-confidence`,
+    craftsmanship: (siteCode: string) =>
+      `/admin/sites/${siteCode}/craftsmanship`,
     colorPalette: (siteCode: string) =>
       `/admin/sites/${siteCode}/color-palette`,
     categories: (siteCode: string) =>

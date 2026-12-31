@@ -179,7 +179,9 @@ function CopyFields({
       <div className="grid gap-4 md:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor={`btn1-${slide.clientKey}`}>
-            {activeTab === "SPLIT_DUAL" ? "Button 1 label" : "Button label"}
+            {activeTab === "SPLIT_DUAL" || activeTab === "EDITORIAL_SPLIT"
+              ? "Button 1 label"
+              : "Button label"}
           </Label>
           <Input
             id={`btn1-${slide.clientKey}`}
@@ -191,7 +193,9 @@ function CopyFields({
         </div>
         <div className="space-y-2">
           <Label htmlFor={`btn1url-${slide.clientKey}`}>
-            {activeTab === "SPLIT_DUAL" ? "Button 1 URL" : "Button URL"}
+            {activeTab === "SPLIT_DUAL" || activeTab === "EDITORIAL_SPLIT"
+              ? "Button 1 URL"
+              : "Button URL"}
           </Label>
           <Input
             id={`btn1url-${slide.clientKey}`}
@@ -204,7 +208,9 @@ function CopyFields({
         </div>
       </div>
 
-      {activeTab === "SPLIT_DUAL" || activeTab === "MULTI_IMAGE" ? (
+      {activeTab === "SPLIT_DUAL" ||
+      activeTab === "MULTI_IMAGE" ||
+      activeTab === "EDITORIAL_SPLIT" ? (
         <div className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor={`btn2-${slide.clientKey}`}>Button 2 label</Label>
@@ -499,6 +505,46 @@ export function HeroBannerForm({
                       When customers click the banner image, they go to this URL.
                     </p>
                   </div>
+                </div>
+              ) : null}
+
+              {activeTab === "EDITORIAL_SPLIT" ? (
+                <div className="space-y-2 border-t border-border/70 pt-4">
+                  <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+                    Right section — laptop image
+                  </p>
+                  <ImageField
+                    label="Right side image (laptop)"
+                    value={slide.desktopImage}
+                    uploading={uploadingKey === `${slide.clientKey}-editorial-desktop`}
+                    onPick={() =>
+                      fileRefs.current[`${slide.clientKey}-editorial-desktop`]?.click()
+                    }
+                    onClear={() =>
+                      updateSlide(index, {
+                        desktopImage: { url: "", publicId: "" },
+                      })
+                    }
+                    inputRef={(node) => {
+                      fileRefs.current[`${slide.clientKey}-editorial-desktop`] = node;
+                      if (node) {
+                        node.onchange = () => {
+                          void handleUpload(
+                            `${slide.clientKey}-editorial-desktop`,
+                            node.files?.[0],
+                            (uploaded) =>
+                              updateSlide(index, {
+                                desktopImage: {
+                                  url: uploaded.url,
+                                  publicId: uploaded.publicId,
+                                },
+                              }),
+                          );
+                          node.value = "";
+                        };
+                      }
+                    }}
+                  />
                 </div>
               ) : null}
 
