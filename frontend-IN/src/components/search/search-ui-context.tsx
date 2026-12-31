@@ -36,6 +36,7 @@ type SearchUiContextValue = {
   openSearch: () => void;
   closeSearch: () => void;
   toggleSearch: () => void;
+  ensureCatalogLoaded: () => void;
   query: string;
   setQuery: (value: string) => void;
   results: SearchResultItem[];
@@ -94,25 +95,24 @@ export function SearchUiProvider({ children }: { children: ReactNode }) {
     [catalogIndex],
   );
 
-  useEffect(() => {
-    if (!isOpen || catalogLoadedRef.current) return;
-
-    let cancelled = false;
-    void (async () => {
-      const index = await fetchSearchCatalogIndex();
-      if (cancelled) return;
-      catalogLoadedRef.current = true;
-      setCatalogIndex(index);
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [isOpen]);
+  const ensureCatalogLoaded = useCallback(() => {
+    if (catalogLoadedRef.current) return;
+    catalogLoadedRef.current = true;
+    void fetchSearchCatalogIndex()
+      .then((index) => {
+        setCatalogIndex(index);
+      })
+      .catch(() => {
+        catalogLoadedRef.current = false;
+      });
+  }, []);
 
   useEffect(() => {
     if (!isOpen) return;
+    ensureCatalogLoaded();
+  }, [isOpen, ensureCatalogLoaded]);
 
+  useEffect(() => {
     const trimmed = debouncedQuery.trim();
     if (!trimmed) {
       fetchGenerationRef.current += 1;
@@ -123,6 +123,7 @@ export function SearchUiProvider({ children }: { children: ReactNode }) {
       return;
     }
 
+    ensureCatalogLoaded();
     const generation = ++fetchGenerationRef.current;
     setIsSearching(true);
     setHasCompletedSearch(false);
@@ -150,11 +151,10 @@ export function SearchUiProvider({ children }: { children: ReactNode }) {
       setIsSearching(false);
       setHasCompletedSearch(true);
     })();
-  }, [debouncedQuery, isOpen, catalogIndex]);
+  }, [debouncedQuery, catalogIndex, ensureCatalogLoaded]);
 
   // Show skeleton immediately while the user types before debounce settles.
   useEffect(() => {
-    if (!isOpen) return;
     const trimmed = query.trim();
     if (!trimmed) {
       setIsSearching(false);
@@ -168,7 +168,7 @@ export function SearchUiProvider({ children }: { children: ReactNode }) {
         filterSearchCatalogEntries(catalogIndex, trimmed, CATEGORY_RESULT_LIMIT),
       );
     }
-  }, [query, debouncedQuery, isOpen, catalogIndex]);
+  }, [query, debouncedQuery, catalogIndex]);
 
   const value = useMemo(
     () => ({
@@ -176,6 +176,7 @@ export function SearchUiProvider({ children }: { children: ReactNode }) {
       openSearch,
       closeSearch,
       toggleSearch,
+      ensureCatalogLoaded,
       query,
       setQuery,
       results,
@@ -190,6 +191,7 @@ export function SearchUiProvider({ children }: { children: ReactNode }) {
       openSearch,
       closeSearch,
       toggleSearch,
+      ensureCatalogLoaded,
       query,
       setQuery,
       results,

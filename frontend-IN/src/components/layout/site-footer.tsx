@@ -5,7 +5,6 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
-  ArrowUp,
   ChevronRight,
   Globe,
   Loader2,
@@ -177,10 +176,6 @@ export function SiteFooter() {
 
   const columns = (managedFooter.columns ?? footer.columns).slice(0, 3);
   const description = managedFooter.description || footer.description;
-
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
 
   return (
     <footer className="mt-auto border-t border-outline-variant bg-warm-ivory text-charcoal">
@@ -447,14 +442,6 @@ export function SiteFooter() {
             <p className="flex-1 text-center text-[13px] text-soft-sage">
               &copy; {new Date().getFullYear()} {brandName}. All rights reserved.
             </p>
-            <button
-              type="button"
-              onClick={scrollToTop}
-              aria-label="Back to top"
-              className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white text-charcoal transition-colors hover:bg-soft-sage"
-            >
-              <ArrowUp className="size-4" aria-hidden="true" />
-            </button>
           </div>
         </div>
       </div>

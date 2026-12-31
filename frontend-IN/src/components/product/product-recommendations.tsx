@@ -21,7 +21,7 @@ export function ProductRecommendations({ products }: ProductRecommendationsProps
   if (products.length === 0) return null;
 
   return (
-    <section className="bg-warm-ivory py-16 lg:py-24">
+    <section className="bg-warm-ivory py-16">
       <div className="container-page grid gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.6fr)] lg:items-center">
         <div>
           <span className="text-[12px] font-semibold tracking-[0.14em] text-forest-green uppercase">

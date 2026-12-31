@@ -94,7 +94,7 @@ export function ProductReviewsSection({ product }: ProductReviewsSectionProps) {
       className="scroll-mt-24 overflow-hidden border-y border-[#e8e5df] bg-white"
       aria-labelledby="product-reviews-heading"
     >
-      <div className="container-page section-space sm:py-20 lg:py-24">
+      <div className="container-page section-space sm:py-20">
         <div className="mb-10">
           <p className="text-sm font-semibold tracking-[0.18em] text-[#ef6a24] uppercase">
             Community voices

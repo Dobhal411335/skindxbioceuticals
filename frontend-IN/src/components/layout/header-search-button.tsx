@@ -16,7 +16,7 @@ export function HeaderSearchButton() {
       aria-label="Open search"
       onClick={openSearch}
     >
-      <Search className="size-5" />
+      <Search className="size-6" />
     </Button>
   );
 }

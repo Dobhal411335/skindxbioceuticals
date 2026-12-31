@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from 'crypto';
+import { createHash } from 'crypto';
 import { Prisma } from '@prisma/client';
 import { authRepository } from '@/features/auth/auth.repository';
 import { priceCheckoutLines, sumCheckoutTotals } from '@/features/checkout/checkout.pricing';
@@ -45,10 +45,23 @@ function canonicalRequestHash(body: CreatePaymentOrderBody): string {
   return sha256(JSON.stringify(normalized));
 }
 
-function nextOrderNumber(): string {
-  const stamp = Date.now().toString(36).toUpperCase();
-  const rand = randomBytes(2).toString('hex').toUpperCase();
-  return `SK-${stamp}${rand}`.slice(0, 24);
+const ORDER_NUMBER_PREFIX = 'SDX';
+const ORDER_NUMBER_START = 100001;
+const ORDER_NUMBER_LOCK_KEY = 4_829_103;
+
+async function nextOrderNumber(tx: Prisma.TransactionClient): Promise<string> {
+  // Serialize sequence assignment inside the transaction so concurrent checkouts never collide.
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(${ORDER_NUMBER_LOCK_KEY})`;
+
+  const rows = await tx.$queryRaw<Array<{ max_num: bigint | number | null }>>`
+    SELECT MAX(CAST(SUBSTRING(order_number FROM 4) AS BIGINT)) AS max_num
+    FROM orders
+    WHERE order_number ~ '^SDX[0-9]+$'
+  `;
+
+  const currentMax = rows[0]?.max_num;
+  const next = currentMax != null ? Number(currentMax) + 1 : ORDER_NUMBER_START;
+  return `${ORDER_NUMBER_PREFIX}${next}`;
 }
 
 type StoredOrderAddress = {
@@ -197,9 +210,8 @@ export class PaymentService {
       throw new ConflictError('Cart pricing changed. Refresh checkout before starting payment.');
     }
 
-    const orderNumber = nextOrderNumber();
-
     const created = await prisma.$transaction(async (tx) => {
+      const orderNumber = await nextOrderNumber(tx);
       const order = await tx.order.create({
         data: {
           siteId: site.id,

@@ -50,7 +50,7 @@ export async function BlogGrid() {
   return (
     <section
       id="journal"
-      className="border-y border-outline-variant/60 bg-white py-16 lg:py-24"
+      className="border-y border-outline-variant/60 bg-white py-16"
       aria-labelledby="blog-grid-heading"
     >
       <div className="container-page">

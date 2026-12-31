@@ -15,15 +15,20 @@ export function HeaderCartButton() {
       variant="ghost"
       size="icon"
       aria-label={`Open cart${itemCount ? `, ${itemCount} items` : ""}`}
-      className="relative"
+      className="relative lg:h-auto lg:w-auto lg:flex-col lg:gap-1 lg:rounded-xl lg:px-2.5 lg:py-1.5"
       onClick={openCart}
     >
-      <ShoppingCart className="size-5" />
-      {itemCount > 0 ? (
-        <span className="absolute -top-0.5 -right-0.5 flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground">
-          {itemCount > 9 ? "9+" : itemCount}
-        </span>
-      ) : null}
+      <span className="relative inline-flex items-center justify-center">
+        <ShoppingCart className="size-6" />
+        {itemCount > 0 ? (
+          <span className="absolute -top-1.5 -right-2 flex size-4 items-center justify-center rounded-full bg-forest-green text-[10px] font-semibold text-white">
+            {itemCount > 9 ? "9+" : itemCount}
+          </span>
+        ) : null}
+      </span>
+      <span className="hidden text-[12px] font-medium leading-none lg:block">
+        Cart
+      </span>
     </Button>
   );
 }

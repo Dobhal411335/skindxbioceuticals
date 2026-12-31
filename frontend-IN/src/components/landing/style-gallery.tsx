@@ -1,9 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Camera } from "lucide-react";
+import { ArrowRight, Camera } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import {
   Carousel,
   CarouselContent,
@@ -27,10 +26,22 @@ import {
 import { cn } from "@/lib/utils";
 import type { GalleryItem } from "@/types/gallery";
 
-const TEXT_CARD_TONES = [
-  "bg-[#d7dde4] text-foreground",
-  "bg-[#e8e0d4] text-foreground",
-  "bg-[#dde6df] text-foreground",
+const TEXT_CARD_STYLES = [
+  {
+    wrapper: "bg-soft-sage text-charcoal border border-outline-variant/40",
+    body: "text-charcoal/75",
+    cta: "bg-forest-green text-white hover:bg-primary-container",
+  },
+  {
+    wrapper: "bg-white text-charcoal border border-outline-variant/60",
+    body: "text-muted-foreground",
+    cta: "bg-forest-green text-white hover:bg-primary-container",
+  },
+  {
+    wrapper: "bg-forest-green text-white",
+    body: "text-soft-sage",
+    cta: "bg-white text-forest-green hover:bg-soft-sage",
+  },
 ] as const;
 
 function optionalHref(url: string | undefined): string {
@@ -54,7 +65,7 @@ function GalleryMedia({
     return (
       <video
         src={item.mediaUrl}
-        className={cn("h-auto w-full rounded-2xl object-cover", className)}
+        className={cn("h-auto w-full object-cover", className)}
         muted
         playsInline
         autoPlay
@@ -72,32 +83,33 @@ function GalleryMedia({
       alt={alt}
       loading={priority ? "eager" : "lazy"}
       decoding="async"
-      className={cn("h-auto w-full rounded-2xl object-cover", className)}
+      className={cn("h-auto w-full object-cover", className)}
     />
   );
 }
 
 function GalleryTextCard({
   item,
-  toneClassName,
+  styleIndex,
 }: {
   item: GalleryItem;
-  toneClassName: string;
+  styleIndex: number;
 }) {
   const href = optionalHref(item.buttonUrl);
+  const style = TEXT_CARD_STYLES[styleIndex % TEXT_CARD_STYLES.length]!;
 
   return (
     <div
       className={cn(
-        "flex min-h-[14rem] flex-col justify-between rounded-2xl p-6 sm:min-h-[16rem] sm:p-7",
-        toneClassName,
+        "flex min-h-[14rem] flex-col justify-between rounded-3xl p-6 shadow-[0_8px_24px_rgba(36,45,41,0.05)] sm:min-h-[16rem] sm:p-7",
+        style.wrapper,
       )}
     >
       <div>
-        <h3 className="font-heading text-2xl font-semibold tracking-tight sm:text-3xl">
+        <h3 className="font-display text-2xl font-normal tracking-[-0.02em] sm:text-3xl">
           {item.heading}
         </h3>
-        <p className="mt-3 text-sm leading-relaxed text-foreground/70 sm:text-base">
+        <p className={cn("mt-3 text-sm leading-relaxed", style.body)}>
           {item.description}
         </p>
       </div>
@@ -105,9 +117,13 @@ function GalleryTextCard({
         <div className="mt-6">
           <Link
             href={href}
-            className="inline-flex items-center rounded-full bg-foreground px-4 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90"
+            className={cn(
+              "inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-[11px] font-semibold tracking-[0.1em] uppercase transition-colors",
+              style.cta,
+            )}
           >
-            {item.buttonLabel}
+            <span>{item.buttonLabel}</span>
+            <ArrowRight className="size-3.5" aria-hidden="true" />
           </Link>
         </div>
       ) : null}
@@ -134,22 +150,19 @@ function GalleryTile({
         className="group break-inside-avoid motion-safe:animate-[fade-up_0.55s_ease-out_both] motion-reduce:animate-none"
         style={{ animationDelay: `${delayMs}ms` }}
       >
-        <GalleryTextCard
-          item={item}
-          toneClassName={TEXT_CARD_TONES[index % TEXT_CARD_TONES.length]!}
-        />
+        <GalleryTextCard item={item} styleIndex={index} />
       </div>
     );
   }
 
   const href = optionalHref(item.clickUrl);
   const media = (
-    <div className="overflow-hidden rounded-2xl bg-surface transition-transform duration-300 ease-out motion-safe:group-hover:scale-[1.015]">
+    <div className="overflow-hidden rounded-3xl border border-outline-variant/40 bg-surface-container shadow-[0_8px_24px_rgba(36,45,41,0.05)] transition-shadow duration-300 group-hover:shadow-[0_14px_32px_rgba(36,45,41,0.1)]">
       <GalleryMedia
         item={item}
         alt={alt}
         priority={priority}
-        className="rounded-2xl"
+        className="transition-transform duration-500 ease-out group-hover:scale-[1.03]"
       />
     </div>
   );
@@ -187,9 +200,12 @@ function PackedMasonry({
   );
 
   return (
-    <div className={cn("flex gap-4", className)} role="list">
+    <div className={cn("flex gap-5", className)} role="list">
       {columns.map((column, columnIndex) => (
-        <div key={`gallery-col-${columnIndex}`} className="flex min-w-0 flex-1 flex-col gap-4">
+        <div
+          key={`gallery-col-${columnIndex}`}
+          className="flex min-w-0 flex-1 flex-col gap-5"
+        >
           {column.map((item, rowIndex) => {
             const globalIndex = rowIndex * columnCount + columnIndex;
             return (
@@ -211,32 +227,29 @@ function FullscreenGallery({ items }: { items: GalleryItem[] }) {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button
+        <button
           type="button"
-          variant="secondary"
-          size="sm"
-          className="rounded-full gap-2 bg-secondary px-4 text-secondary-foreground shadow-sm py-5 text-lg cursor-pointer hover:underline decoration-white decoration-1 underline-offset-4"
+          className="group inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-full bg-forest-green px-6 py-3 text-[12px] font-semibold text-white transition-colors hover:bg-primary-container"
         >
-          <Camera className="size-4" />
-          View gallery
-        </Button>
+          <Camera className="size-4" aria-hidden="true" />
+          <span>View Full Gallery</span>
+        </button>
       </DialogTrigger>
-      <DialogContent className="max-h-[92vh] w-[min(96vw,72rem)] max-w-6xl overflow-y-auto sm:max-w-6xl">
+      <DialogContent className="max-h-[92vh] w-[min(96vw,72rem)] max-w-6xl overflow-y-auto rounded-3xl border-outline-variant bg-warm-ivory sm:max-w-6xl">
         <DialogHeader>
-          <DialogTitle className="font-heading text-2xl">Lookbook</DialogTitle>
+          <DialogTitle className="font-display text-2xl font-normal text-charcoal">
+            Lookbook <span className="italic text-forest-green">Gallery</span>
+          </DialogTitle>
         </DialogHeader>
-        <div className="columns-1 gap-4 sm:columns-2 md:columns-3">
+        <div className="columns-1 gap-4 pt-2 sm:columns-2 md:columns-3">
           {items.map((item, index) => (
             <div key={item.id} className="mb-4 break-inside-avoid">
               {item.mediaType === "text_card" ? (
-                <GalleryTextCard
-                  item={item}
-                  toneClassName={TEXT_CARD_TONES[index % TEXT_CARD_TONES.length]!}
-                />
+                <GalleryTextCard item={item} styleIndex={index} />
               ) : item.mediaType === "video" ? (
                 <video
                   src={item.mediaUrl}
-                  className="h-auto w-full rounded-2xl object-cover"
+                  className="h-auto w-full rounded-3xl object-cover"
                   muted
                   playsInline
                   controls
@@ -248,7 +261,7 @@ function FullscreenGallery({ items }: { items: GalleryItem[] }) {
                 <img
                   src={item.mediaUrl}
                   alt={`Gallery detail ${index + 1}`}
-                  className="h-auto w-full rounded-2xl object-cover"
+                  className="h-auto w-full rounded-3xl object-cover"
                   loading="lazy"
                 />
               )}
@@ -272,23 +285,23 @@ function GalleryRemainderCarousel({
   if (items.length === 0) return null;
 
   return (
-    <div className={cn("mt-4", className)}>
+    <div className={cn("mt-5", className)}>
       <Carousel
         opts={{ align: "start", loop: items.length > 2 }}
         className="w-full"
       >
-        <CarouselContent className="-ml-4">
+        <CarouselContent className="-ml-5">
           {items.map((item, idx) => (
             <CarouselItem
               key={item.id}
-              className="basis-1/2 pl-4 sm:basis-1/3 lg:basis-1/4"
+              className="basis-1/2 pl-5 sm:basis-1/3 lg:basis-1/4"
             >
               <GalleryTile item={item} index={startIndex + idx} />
             </CarouselItem>
           ))}
         </CarouselContent>
-        <CarouselPrevious className="-left-3 hidden size-10 sm:flex" />
-        <CarouselNext className="-right-3 hidden size-10 sm:flex" />
+        <CarouselPrevious className="-left-3 hidden size-10 border-outline-variant bg-white text-charcoal shadow-md hover:border-forest-green hover:text-forest-green sm:flex" />
+        <CarouselNext className="-right-3 hidden size-10 border-outline-variant bg-white text-charcoal shadow-md hover:border-forest-green hover:text-forest-green sm:flex" />
       </Carousel>
     </div>
   );
@@ -304,20 +317,26 @@ export function StyleGallery({ items }: { items: GalleryItem[] }) {
 
   return (
     <section
-      className="container-page section-space"
+      className="container-page py-16 "
       aria-labelledby="gallery-heading"
     >
-      <div className="">
-        <h2
-          id="gallery-heading"
-          className="font-sans text-4xl font-semibold tracking-tight"
-        >
-          #Lookbook Gallery
-        </h2>
-        <div className="mt-5 h-1 w-20 rounded-full bg-gradient-to-r from-primary to-soft-mint" />
+      <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <span className="text-[11px] font-semibold tracking-[0.14em] text-forest-green uppercase">
+            Visual Journal
+          </span>
+          <h2
+            id="gallery-heading"
+            className="mt-2 font-display text-[32px] leading-[1.12] font-normal tracking-[-0.02em] text-charcoal lg:text-[42px]"
+          >
+            Lookbook <span className="italic text-forest-green">Gallery</span>
+          </h2>
+        </div>
+
+        <FullscreenGallery items={items} />
       </div>
 
-      <div className="mt-10">
+      <div>
         <PackedMasonry
           items={items.slice(0, 4)}
           columnCount={GALLERY_MOBILE_COLUMNS}
@@ -339,10 +358,6 @@ export function StyleGallery({ items }: { items: GalleryItem[] }) {
           startIndex={8}
           className="hidden lg:block"
         />
-      </div>
-
-      <div className="mt-8 flex justify-center">
-        <FullscreenGallery items={items} />
       </div>
     </section>
   );

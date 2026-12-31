@@ -3,36 +3,41 @@
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 
-import type { StorefrontPromoHeader } from "@/types/about-us-banner";
 import { FALLBACK_ABOUT_US_BANNER } from "@/features/about-us-banner/about-us-banner.defaults";
 import { cn } from "@/lib/utils";
+import type { StorefrontPromoHeader } from "@/types/about-us-banner";
 
 type SpecialsHeaderProps = {
   promo?: StorefrontPromoHeader;
 };
 
-export function SpecialsHeader({ promo = FALLBACK_ABOUT_US_BANNER.promo }: SpecialsHeaderProps) {
+export function SpecialsHeader({
+  promo = FALLBACK_ABOUT_US_BANNER.promo,
+}: SpecialsHeaderProps) {
   const [expanded, setExpanded] = useState(false);
   const hasMoreContent = Boolean(promo.subtitle?.trim()) || promo.cards.length > 0;
 
   return (
-    <section className="border-y border-border bg-surface-warm" aria-labelledby="specials-heading">
-      <div className="container-page section-space grid gap-12 lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.35fr)] lg:gap-20">
-        <div className="lg:sticky lg:top-24 lg:self-start">
-        <div className="text-sm font-semibold tracking-[0.18em] text-primary uppercase">
-            <span>{promo.label}</span>
-          </div>
+    <section
+      className="border-y border-outline-variant/60 bg-surface-container-low py-16 "
+      aria-labelledby="specials-heading"
+    >
+      <div className="container-page grid gap-10 lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.35fr)] lg:gap-16">
+        <div className="lg:sticky lg:top-50 lg:self-start">
+          <span className="text-[11px] font-semibold tracking-[0.14em] text-forest-green uppercase">
+            {promo.label}
+          </span>
           <h2
             id="specials-heading"
-            className="mt-8 max-w-md text-3xl md:text-6xl leading-[0.96] font-semibold tracking-[-0.05em] text-foreground"
+            className="mt-3 max-w-md font-display text-[34px] leading-[1.08] font-normal tracking-[-0.02em] text-charcoal lg:text-[46px]"
           >
             {promo.title}
           </h2>
-          <div className="mt-8 h-1 w-20 rounded-full bg-gradient-to-r from-primary to-soft-mint" />
+          <div className="mt-5 h-0.5 w-16 rounded-full bg-forest-green/40" />
         </div>
 
-        <div className="min-w-0 lg:pr-3">
-          <p className="max-w-3xl text-justify text-2xl leading-[1.42] tracking-[-0.025em] text-foreground sm:text-3xl">
+        <div className="min-w-0">
+          <p className="max-w-3xl font-display text-[22px] leading-[1.42] font-normal text-charcoal sm:text-[26px]">
             {promo.description}
           </p>
 
@@ -42,7 +47,7 @@ export function SpecialsHeader({ promo = FALLBACK_ABOUT_US_BANNER.promo }: Speci
                 type="button"
                 onClick={() => setExpanded((prev) => !prev)}
                 aria-expanded={expanded}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-primary/30 bg-card px-4 py-2 text-sm font-semibold text-primary shadow-2xs transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-outline-variant bg-white px-5 py-2.5 text-[12px] font-semibold text-forest-green shadow-sm transition-colors hover:bg-forest-green hover:text-white"
               >
                 <span>{expanded ? "Read less" : "Read more"}</span>
                 <ChevronDown
@@ -64,26 +69,26 @@ export function SpecialsHeader({ promo = FALLBACK_ABOUT_US_BANNER.promo }: Speci
           >
             <div className="min-h-0 overflow-hidden">
               {promo.subtitle ? (
-                <p className="mt-8 max-w-3xl text-justify text-base leading-relaxed text-muted-foreground sm:text-lg">
+                <p className="mt-5 max-w-3xl text-[15px] leading-[1.65] text-muted-foreground">
                   {promo.subtitle}
                 </p>
               ) : null}
 
               {promo.cards.length > 0 ? (
-                <div className="mt-12 grid gap-x-8 gap-y-0 sm:grid-cols-2">
+                <div className="mt-10 grid gap-5 sm:grid-cols-2">
                   {promo.cards.map((card, index) => (
                     <article
                       key={card.id}
-                      className="grid grid-cols-[3.4rem_minmax(0,1fr)] gap-4 border-t border-border py-7"
+                      className="flex flex-col justify-between rounded-3xl border border-outline-variant/60 bg-white p-6 shadow-[0_8px_24px_rgba(36,45,41,0.04)] transition-shadow duration-200 hover:shadow-[0_12px_30px_rgba(36,45,41,0.08)]"
                     >
-                      <p className="pt-1 text-3xl font-semibold tracking-[-0.06em] text-primary">
-                        {String(index + 1).padStart(2, "0")}
-                      </p>
-                      <div className="border-l border-primary/35 pl-4">
-                        <h3 className="text-base font-semibold text-foreground sm:text-lg">
+                      <div>
+                        <span className="inline-flex size-9 items-center justify-center rounded-full bg-soft-sage text-[12px] font-semibold text-forest-green tabular-nums">
+                          {String(index + 1).padStart(2, "0")}
+                        </span>
+                        <h3 className="mt-4 font-display text-[20px] leading-snug font-medium text-charcoal">
                           {card.title}
                         </h3>
-                        <p className="mt-3 text-sm text-justify leading-relaxed text-muted-foreground sm:text-base">
+                        <p className="mt-2 text-[13px] leading-[1.6] text-muted-foreground sm:text-[14px]">
                           {card.body}
                         </p>
                       </div>

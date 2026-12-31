@@ -1,30 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 
 import type { StorefrontClinicalConfidence } from "@/types/clinical-confidence";
 
-const METRICS = [
-  {
-    value: "100%",
-    label: "Full active & composition disclosure",
-    dark: true,
-  },
-  {
-    value: "pH 5.5",
-    label: "Barrier-conscious cleanser bases",
-    dark: true,
-  },
-  {
-    value: "Zero",
-    label: "Animal-fat bases in syndet bars",
-    dark: false,
-  },
-  {
-    value: "Pan-India",
-    label: "Sealed dispatch in 3–5 days",
-    dark: false,
-  },
+const QUICK_CATEGORIES = [
+  { label: "Face Care", href: "/category" },
+  { label: "Body Care", href: "/category" },
+  { label: "Hair Care", href: "/category" },
+  { label: "Wellness", href: "/category" },
 ] as const;
 
 export function ClinicalConfidenceSection({
@@ -32,95 +16,237 @@ export function ClinicalConfidenceSection({
 }: {
   config: StorefrontClinicalConfidence;
 }) {
-  const imageSrc =
-    config.backgroundImageUrl || config.cards?.[0]?.imageUrl || "";
+  const card0 = config.cards?.[0];
+  const card1 = config.cards?.[1];
+
+  const consultationImage =
+    config.backgroundImageUrl || card0?.imageUrl || "";
+  const portraitImage = card1?.imageUrl || card0?.imageUrl || config.backgroundImageUrl || "";
+  const squareImage = card0?.imageUrl || config.backgroundImageUrl || card1?.imageUrl || "";
 
   return (
     <section
       id="about"
-      className="bg-white py-16 lg:py-24"
+      className="bg-surface-container-low py-16"
       aria-labelledby="clinical-confidence-heading"
     >
-      <div className="container-page">
+      <div className="container-page flex flex-col gap-16 lg:gap-20">
+        {/* Editorial Section Header */}
+        <div className="grid grid-cols-1 items-end gap-6 lg:grid-cols-12 lg:gap-10">
+          <div className="lg:col-span-7">
+            <span className="text-[11px] font-semibold tracking-[0.14em] text-forest-green uppercase">
+              {config.badgeText ||
+                "Science-Inspired Excellence & Wellness Solutions"}
+            </span>
+            <h2
+              id="clinical-confidence-heading"
+              className="mt-2 font-display text-[30px] leading-[1.16] font-normal text-balance text-charcoal lg:text-[42px]"
+            >
+              {config.heading ||
+                "We Offer a Range of Skincare, Healthcare & Wellness-Focused Services."}
+            </h2>
+          </div>
+          <div className="lg:col-span-5">
+            <p className="text-[15px] leading-[1.65] text-pretty text-muted-foreground lg:text-[16px]">
+              {config.description ||
+                "Combining advanced research with nature-inspired ingredients, our formulations deliver safe, effective, and results-driven solutions for every daily routine."}
+            </p>
+          </div>
+        </div>
+
+        {/* Part A: Visually Dominant Dermatologist Consultation Split */}
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
-          {/* Left Image + Frosted Quote Overlay */}
-          <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-surface-container lg:col-span-6">
-            {imageSrc ? (
+          <div className="group relative aspect-[16/10] overflow-hidden rounded-3xl bg-surface-container shadow-sm lg:col-span-7">
+            {consultationImage ? (
               <Image
-                src={imageSrc}
-                alt={config.heading || "SkinDx clinical dermatology advisory"}
+                src={consultationImage}
+                alt="Dermatologist consultation and clinical skincare guidance"
                 fill
-                className="object-cover"
-                sizes="(max-width: 1024px) 100vw, 50vw"
+                className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                sizes="(max-width: 1024px) 100vw, 58vw"
               />
             ) : (
-              <div className="flex size-full items-center justify-center bg-soft-sage/40 font-display text-3xl text-forest-green">
-                SkinDx Lab
+              <div className="flex size-full items-center justify-center bg-soft-sage/45 font-display text-3xl text-forest-green">
+                SkinDx Clinical
               </div>
             )}
-            <div className="absolute right-6 bottom-6 left-6 rounded-2xl bg-white/95 p-4 shadow-md backdrop-blur-sm">
-              <p className="font-display text-[15px] leading-snug italic text-charcoal">
-                &ldquo;Consistent routines built on honest active percentages outperform
-                aggressive treatments.&rdquo;
+
+            <div className="absolute right-4 bottom-4 left-4 rounded-2xl bg-primary-container px-5 py-3.5 text-white shadow-md sm:right-auto">
+              <p className="text-[10px] font-semibold tracking-[0.14em] text-soft-sage uppercase">
+                Clinical Network
+              </p>
+              <p className="mt-0.5 font-display text-[17px] leading-snug text-white">
+                Trusted by 40+ Doctors Across India
               </p>
             </div>
           </div>
 
-          {/* Right Philosophy Copy + 2x2 Metrics */}
-          <div className="flex flex-col gap-4 lg:col-span-6">
-            <span className="text-[12px] font-semibold tracking-[0.14em] text-forest-green uppercase">
-              {config.badgeText || "Science Meets Skincare"}
+          <div className="flex flex-col gap-5 lg:col-span-5">
+            <span className="text-[11px] font-semibold tracking-[0.14em] text-forest-green uppercase">
+              Consult Best Doctors
             </span>
-            <h2
-              id="clinical-confidence-heading"
-              className="font-display text-[30px] leading-[1.18] font-normal text-balance text-charcoal lg:text-[42px]"
-            >
-              {config.heading || "Research-Backed Formulations. Built for Daily Trust."}
-            </h2>
-            <p className="text-[16px] leading-[1.6] text-pretty text-muted-foreground">
-              {config.description ||
-                "SkinDx Bioceuticals bridges clinical dermatology and everyday skincare across India—combining responsible sourcing, full ingredient transparency, and barrier-first testing."}
+            <h3 className="font-display text-[28px] leading-[1.18] font-normal text-balance text-charcoal lg:text-[34px]">
+              {card0?.heading ||
+                "Expert Dermatological Guidance & Clinical Collaboration"}
+            </h3>
+            <p className="text-[14px] leading-[1.65] text-pretty text-muted-foreground lg:text-[15px]">
+              {card0?.description ||
+                "Discover expert skin and healthcare clinics and dermatologists. SkinDx Bioceuticals collaborates closely with leading dermatologists and healthcare professionals to develop science-backed formulations."}
             </p>
 
-            <div className="grid grid-cols-2 gap-4 pt-2">
-              {METRICS.map((metric) => (
-                <div
-                  key={metric.value}
-                  className={
-                    metric.dark
-                      ? "rounded-2xl bg-forest-green p-4 text-white"
-                      : "rounded-2xl bg-warm-ivory p-4 text-charcoal"
-                  }
+            <div className="flex flex-wrap items-center gap-4 pt-2">
+              <Link
+                href={config.button1Url || "/doctors"}
+                className="group inline-flex items-center gap-2 rounded-full bg-forest-green px-7 py-3.5 text-[12px] font-semibold tracking-[0.12em] text-white uppercase transition-colors hover:bg-primary-container"
+              >
+                <span>{config.button1Label || "Discover Your Expert"}</span>
+                <ArrowRight
+                  className="size-4 transition-transform duration-200 group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </Link>
+              <Link
+                href={config.button2Url || "/category"}
+                className="inline-flex items-center gap-1.5 py-2 text-[11px] font-semibold tracking-[0.12em] text-forest-green uppercase transition-colors hover:text-primary-container"
+              >
+                <span>{config.button2Label || "Explore Product Category"}</span>
+                <ArrowUpRight className="size-4" aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+        </div>
+
+        {/* Part B: Separate Asymmetric Product & Wellness Range Showcase */}
+        <div className="grid grid-cols-1 items-center gap-10 pt-2 lg:grid-cols-12 lg:gap-12">
+          <div className="order-2 flex flex-col gap-5 lg:order-1 lg:col-span-5">
+            <span className="text-[11px] font-semibold tracking-[0.14em] text-forest-green uppercase">
+              Curated Collections
+            </span>
+            <h3 className="font-display text-[28px] leading-[1.18] font-normal text-balance text-charcoal lg:text-[34px]">
+              Range of Skincare, Haircare &amp; Wellness Solutions
+            </h3>
+            <p className="text-[14px] leading-[1.65] text-pretty text-muted-foreground lg:text-[15px]">
+              Explore our carefully selected range of skincare, haircare, body
+              care, and wellness products at SkinDx Bioceuticals—quality-driven
+              formulations and trusted partnerships for your everyday needs.
+            </p>
+
+            <div className="flex flex-wrap gap-2 pt-1">
+              {QUICK_CATEGORIES.map((item) => (
+                <Link
+                  key={item.label}
+                  href={item.href}
+                  className="rounded-full bg-white px-4 py-2 text-[11px] font-semibold tracking-[0.1em] text-charcoal uppercase shadow-sm transition-colors hover:bg-forest-green hover:text-white"
                 >
-                  <span
-                    className={`font-display text-[26px] leading-none lg:text-[28px] ${
-                      metric.dark ? "text-white" : "text-forest-green"
-                    }`}
-                  >
-                    {metric.value}
-                  </span>
-                  <p
-                    className={`mt-1.5 text-[13px] ${
-                      metric.dark ? "text-soft-sage" : "text-muted-foreground"
-                    }`}
-                  >
-                    {metric.label}
-                  </p>
-                </div>
+                  {item.label}
+                </Link>
               ))}
             </div>
 
-            {config.button1Label ? (
-              <div className="pt-2">
-                <Link
-                  href={config.button1Url || "/category"}
-                  className="inline-flex items-center gap-2 text-[12px] font-semibold tracking-[0.12em] text-forest-green uppercase hover:underline"
-                >
-                  {config.button1Label}
-                  <ArrowRight className="size-4" aria-hidden="true" />
-                </Link>
+            <div className="pt-2">
+              <Link
+                href="/category"
+                className="group inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 text-[12px] font-semibold tracking-[0.12em] text-forest-green uppercase shadow-sm transition-colors hover:bg-forest-green hover:text-white"
+              >
+                <span>Explore Category</span>
+                <ArrowRight
+                  className="size-4 transition-transform duration-200 group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </Link>
+            </div>
+          </div>
+
+          {/* Portrait Feature + Square Supporting Card + Stat Pill */}
+          <div className="order-1 grid grid-cols-1 items-end gap-6 sm:grid-cols-12 lg:order-2 lg:col-span-7">
+            <Link
+              href={card1?.buttonUrl || "/category"}
+              className="group flex flex-col overflow-hidden rounded-3xl bg-white shadow-sm transition-all duration-200 hover:shadow-md sm:col-span-7"
+            >
+              <div className="aspect-[4/5] overflow-hidden bg-surface-container">
+                {portraitImage ? (
+                  <div className="relative size-full">
+                    <Image
+                      src={portraitImage}
+                      alt={card1?.heading || "SkinDx Face Purifier Serum and Cleanser"}
+                      fill
+                      className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                      sizes="(max-width: 640px) 100vw, 35vw"
+                    />
+                  </div>
+                ) : (
+                  <div className="flex size-full items-center justify-center bg-soft-sage/45 font-display text-2xl text-forest-green">
+                    Daily Skincare
+                  </div>
+                )}
               </div>
-            ) : null}
+              <div className="flex items-center justify-between gap-3 p-6">
+                <div className="min-w-0">
+                  <span className="text-[10px] font-semibold tracking-[0.14em] text-forest-green uppercase">
+                    Daily Skincare
+                  </span>
+                  <p className="mt-0.5 truncate font-display text-[19px] text-charcoal">
+                    {card1?.heading || "Brightening & Barrier Care"}
+                  </p>
+                </div>
+                <ArrowRight
+                  className="size-4 shrink-0 text-forest-green transition-transform duration-200 group-hover:translate-x-1"
+                  aria-hidden="true"
+                />
+              </div>
+            </Link>
+
+            <div className="flex flex-col gap-6 sm:col-span-5">
+              <Link
+                href={card0?.buttonUrl || "/category"}
+                className="group flex flex-col overflow-hidden rounded-3xl bg-white shadow-sm transition-all duration-200 hover:shadow-md"
+              >
+                <div className="aspect-square overflow-hidden bg-surface-container">
+                  {squareImage ? (
+                    <div className="relative size-full">
+                      <Image
+                        src={squareImage}
+                        alt="SkinDx Hair and Scalp Peptide Serum"
+                        fill
+                        className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                        sizes="(max-width: 640px) 100vw, 25vw"
+                      />
+                    </div>
+                  ) : (
+                    <div className="flex size-full items-center justify-center bg-soft-sage/45 font-display text-xl text-forest-green">
+                      Peptide Care
+                    </div>
+                  )}
+                </div>
+                <div className="flex items-center justify-between gap-2 p-5">
+                  <div className="min-w-0">
+                    <span className="text-[10px] font-semibold tracking-[0.14em] text-forest-green uppercase">
+                      Hair &amp; Scalp
+                    </span>
+                    <p className="mt-0.5 truncate font-display text-[17px] text-charcoal">
+                      Peptide Serums
+                    </p>
+                  </div>
+                  <ArrowRight
+                    className="size-4 shrink-0 text-forest-green transition-transform duration-200 group-hover:translate-x-1"
+                    aria-hidden="true"
+                  />
+                </div>
+              </Link>
+
+              <Link
+                href="/category"
+                className="flex flex-col gap-1.5 rounded-2xl bg-soft-sage p-6 text-charcoal transition-shadow hover:shadow-sm"
+              >
+                <span className="font-display text-[32px] leading-none text-forest-green">
+                  100%
+                </span>
+                <p className="text-[13px] leading-relaxed text-balance text-charcoal/85">
+                  Full active composition &amp; pH disclosure across all
+                  formulations.
+                </p>
+              </Link>
+            </div>
           </div>
         </div>
       </div>

@@ -24,7 +24,7 @@ export function TestimonialsGrid({ reviews = [] }: TestimonialsGridProps) {
   return (
     <section
       id="testimonials"
-      className="container-page py-16 lg:py-24"
+      className="container-page py-16"
       aria-labelledby="testimonials-heading"
     >
       <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -40,10 +40,7 @@ export function TestimonialsGrid({ reviews = [] }: TestimonialsGridProps) {
           </h2>
         </div>
         <div className="flex flex-wrap items-center gap-4">
-          <p className="text-[14px] text-muted-foreground tabular-nums">
-            {avgRating} / 5 Average Rating across verified orders
-          </p>
-          <Link
+         <Link
             href="/testimonials"
             className="inline-flex items-center gap-1 text-[12px] font-semibold tracking-[0.12em] text-forest-green uppercase hover:underline"
           >

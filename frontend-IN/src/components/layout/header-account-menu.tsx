@@ -72,15 +72,15 @@ export function HeaderAccountMenu() {
 
   if (isLoading) {
     return (
-      <div className="flex h-9 w-[84px] shrink-0 items-center justify-center">
-        <Skeleton className="h-8 w-[76px] rounded-full bg-white/15" aria-label="Loading account" />
+      <div className="flex h-9 w-[84px] shrink-0 items-center justify-center lg:h-auto lg:w-auto">
+        <Skeleton className="h-8 w-[76px] rounded-full bg-muted lg:h-11 lg:w-14" aria-label="Loading account" />
       </div>
     );
   }
 
   if (!isAuthenticated || !user) {
     return (
-      <div className="flex h-9 w-[84px] shrink-0 items-center justify-center">
+      <div className="flex h-9 w-[84px] shrink-0 items-center justify-center lg:h-auto lg:w-auto">
         <DropdownMenu
           onOpenChange={(open) => {
             if (open) prefetchGuestAuthRoutes();
@@ -90,13 +90,15 @@ export function HeaderAccountMenu() {
             <Button
               variant="ghost"
               size="sm"
-              className="w-full gap-1.5 px-2"
+              className="w-full gap-1.5 px-2 lg:h-auto lg:w-auto lg:flex-col lg:gap-1 lg:rounded-xl lg:px-2.5 lg:py-1.5"
               aria-label="Sign in"
               onPointerEnter={prefetchGuestAuthRoutes}
               onFocus={prefetchGuestAuthRoutes}
             >
-              <User className="size-5 shrink-0" />
-              <span className="text-sm font-medium whitespace-nowrap">Sign in</span>
+              <User className="size-6 shrink-0" />
+              <span className="text-sm font-medium whitespace-nowrap lg:text-[12px] lg:leading-none">
+                Sign in
+              </span>
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-56">
@@ -156,16 +158,19 @@ export function HeaderAccountMenu() {
   );
 
   return (
-    <div className="flex h-9 w-[84px] shrink-0 items-center justify-center">
+    <div className="flex h-9 w-[84px] shrink-0 items-center justify-center lg:h-auto lg:w-auto">
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button
             variant="ghost"
             size="icon"
-            className="rounded-full"
+            className="rounded-full lg:h-auto lg:w-auto lg:flex-col lg:gap-1 lg:rounded-xl lg:px-2.5 lg:py-1.5"
             aria-label={isVendor ? "Open vendor menu" : "Open account menu"}
           >
             <UserAvatar user={user} />
+            <span className="hidden text-[11px] font-medium leading-none lg:block">
+              Account
+            </span>
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-72">

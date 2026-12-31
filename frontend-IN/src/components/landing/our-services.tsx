@@ -2,126 +2,200 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, CalendarDays, CheckCircle2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { useState } from "react";
 
-import { Button } from "@/components/ui/button";
-import type { StorefrontAboutUsBanner, StorefrontService } from "@/types/about-us-banner";
+import type {
+  StorefrontAboutUsBanner,
+  StorefrontService,
+} from "@/types/about-us-banner";
 
 type OurServicesProps = Pick<
   StorefrontAboutUsBanner,
   "servicesHeading" | "servicesViewAll" | "services"
 >;
 
-function ServiceImage({ service }: { service: StorefrontService }) {
-  return service.image.src ? (
-    <div className="relative min-h-90 overflow-hidden rounded-2xl bg-muted sm:min-h-96 lg:min-h-[28rem]">
-      <Image
-        src={service.image.src}
-        alt={service.image.alt}
-        fill
-        className="object-cover hover:scale-105 transition-transform duration-300 ease-out"
-        sizes="(max-width: 1024px) 100vw, 38vw"
-      />
-    </div>
-  ) : (
-    <div className="min-h-72 rounded-2xl bg-muted sm:min-h-96 lg:min-h-[28rem]" />
+function ServiceMosaicCard({
+  service,
+  aspectClass,
+  isHighlighted,
+  fallbackHref,
+  onActivate,
+}: {
+  service: StorefrontService;
+  aspectClass: string;
+  isHighlighted: boolean;
+  fallbackHref: string;
+  onActivate: () => void;
+}) {
+  const href = service.doctor?.cta?.href || fallbackHref;
+  const badgeText = service.buttonLabel || service.doctor?.designation || "Service";
+
+  return (
+    <Link
+      href={href}
+      onMouseEnter={onActivate}
+      onFocus={onActivate}
+      className={[
+        "group relative overflow-hidden rounded-2xl bg-surface-container shadow-sm transition-all duration-200 hover:shadow-md",
+        aspectClass,
+        isHighlighted ? "ring-2 ring-forest-green" : "",
+      ].join(" ")}
+    >
+      {service.image.src ? (
+        <Image
+          src={service.image.src}
+          alt={service.image.alt || service.heading}
+          fill
+          className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 28vw"
+        />
+      ) : (
+        <div className="flex size-full items-center justify-center bg-soft-sage/50 font-display text-2xl text-forest-green">
+          SkinDx Care
+        </div>
+      )}
+
+      <div className="absolute inset-0 bg-gradient-to-t from-primary-container/15 via-primary-container/10 to-transparent" />
+
+      <div className="absolute right-4 bottom-4 left-4 flex items-end justify-between gap-2">
+        <div className="min-w-0">
+          <span className="inline-block rounded-full bg-white/90 px-3 py-1 text-[11px] font-semibold tracking-[0.08em] text-forest-green uppercase">
+            {badgeText}
+          </span>
+          <h3 className="mt-2 line-clamp-2 font-display text-[22px] leading-tight font-medium text-white">
+            {service.heading}
+          </h3>
+        </div>
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white text-forest-green transition-transform duration-200 group-hover:scale-105">
+          <ArrowUpRight className="size-4" aria-hidden="true" />
+        </span>
+      </div>
+    </Link>
   );
 }
 
-export function OurServices({ servicesHeading, servicesViewAll, services }: OurServicesProps) {
-  const [selected, setSelected] = useState(0);
+export function OurServices({
+  servicesHeading,
+  servicesViewAll,
+  services,
+}: OurServicesProps) {
+  const [activeIndex, setActiveIndex] = useState(0);
 
   if (services.length === 0) return null;
-  const service = services[selected % services.length]!;
+
+  const mosaicItems = services.slice(0, 4).map((service, index) => ({
+    service,
+    index,
+  }));
+  const mosaicLeft = mosaicItems.filter((_, i) => i % 2 === 0);
+  const mosaicRight = mosaicItems.filter((_, i) => i % 2 === 1);
 
   return (
     <section
-      className="bg-surface-warm py-16 sm:py-20 lg:py-24"
+      className="container-page py-16"
       aria-labelledby="our-services-heading"
     >
-      <div className="container-page">
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.4fr)] lg:items-center lg:gap-16">
-          <div>
-          <p className="text-sm font-semibold tracking-[0.18em] text-primary uppercase">
-              Our Services
-            </p>
-            <h2
-              id="our-services-heading"
-              className="mt-2 max-w-md text-3xl md:text-5xl font-semibold tracking-tight text-foreground sm:text-5xl"
-            >
-              {servicesHeading}
-            </h2>
-            <div className="mt-5 h-1 w-20 rounded-full bg-gradient-to-r from-primary to-soft-mint" />
+      <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
+        {/* Left: Sticky Editorial Intro & Interactive Services Directory */}
+        <div className="flex flex-col gap-4 lg:sticky lg:top-28 lg:col-span-5">
+          <span className="text-[12px] font-semibold tracking-[0.14em] text-forest-green uppercase">
+            Our Services
+          </span>
+          <h2
+            id="our-services-heading"
+            className="font-display text-[30px] leading-[1.18] font-normal text-balance text-charcoal lg:text-[40px]"
+          >
+            {servicesHeading}
+          </h2>
+          <p className="max-w-md text-[14px] leading-[1.6] text-pretty text-muted-foreground">
+            Explore our dermatologist-guided clinical services designed to support
+            your skin health at every step.
+          </p>
 
-            <div className="mt-8 space-y-2">
-              {services.map((item, index) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setSelected(index)}
-                  className={`flex w-full items-center justify-between rounded-full px-7 py-4 text-left text-base transition-colors ${index === selected ? "bg-primary text-primary-foreground" : "bg-card text-foreground hover:bg-card/80"}`}
-                  aria-pressed={index === selected}
+          <div className="mt-2 divide-y divide-outline-variant/60 border-t border-outline-variant/60">
+            {services.map((service, index) => {
+              const active = activeIndex === index;
+              const href = service.doctor?.cta?.href || servicesViewAll.href;
+              return (
+                <Link
+                  key={service.id}
+                  href={href}
+                  onMouseEnter={() => setActiveIndex(index)}
+                  onFocus={() => setActiveIndex(index)}
+                  className="group flex items-center justify-between gap-4 py-4 transition-all duration-200 hover:pl-2"
                 >
-                  <span>{item.buttonLabel}</span>
-                  <ArrowUpRight className="size-5" />
-                </button>
-              ))}
-            </div>
-            <Link
-              href={servicesViewAll.href}
-              className="inline-flex items-center gap-2 mt-5 px-3 text-md font-medium text-primary hover:underline"
-            >
-              {servicesViewAll.label}
-              <ArrowUpRight className="size-4" />
-            </Link>
+                  <div className="min-w-0">
+                    <span
+                      className={[
+                        "font-display text-[21px] font-medium transition-colors group-hover:text-forest-green",
+                        active ? "text-forest-green" : "text-charcoal",
+                      ].join(" ")}
+                    >
+                      {service.buttonLabel || service.heading}
+                    </span>
+                    {service.description ? (
+                      <p className="mt-0.5 line-clamp-2 text-[13px] text-muted-foreground">
+                        {service.description}
+                      </p>
+                    ) : null}
+                  </div>
+                  <span
+                    className={[
+                      "flex size-9 shrink-0 items-center justify-center rounded-full shadow-sm transition-colors group-hover:bg-forest-green group-hover:text-white",
+                      active
+                        ? "bg-forest-green text-white"
+                        : "bg-white text-forest-green",
+                    ].join(" ")}
+                  >
+                    <ArrowRight className="size-4" aria-hidden="true" />
+                  </span>
+                </Link>
+              );
+            })}
           </div>
 
-          <article className="rounded-3xl bg-card p-4 shadow-sm sm:p-7">
-            <div className="grid gap-6 sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)] sm:items-center">
-              <ServiceImage service={service} />
-              <div className="flex flex-col justify-between gap-5">
-                <div className="">
-                  <h3 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-                    {service.heading}
-                  </h3>
-                  <p className="mt-4 text-xl leading-relaxed text-muted-foreground">
-                    {service.description}
-                  </p>
-                </div>
-                <ul className="mt-6 space-y-3 text-sm text-muted-foreground">
-                  {service.highlights.map((highlight) => (
-                    <li key={highlight} className="flex items-center gap-2">
-                      <CheckCircle2 className="size-5 text-primary" />
-                      {highlight}
-                    </li>
-                  ))}
-                </ul>
-                <div className="mt-8 flex items-center justify-between gap-3">
-                  <div className="flex min-w-0 items-center gap-3">
-                    {service.doctor.image.src ? (
-                      <Image
-                        src={service.doctor.image.src}
-                        alt={service.doctor.image.alt}
-                        width={48}
-                        height={48}
-                        className="size-12 rounded-full object-cover"
-                      />
-                    ) : null}
-                    <div className="min-w-0">
-                      <p className="truncate font-semibold text-foreground">{service.doctor.name}</p>
-                      <p className="truncate text-xs text-primary">{service.doctor.designation}</p>
-                    </div>
-                  </div>
-                  <Button asChild size="icon" className="size-12 shrink-0 rounded-full">
-                    <Link href={service.doctor.cta.href} aria-label={service.doctor.cta.label}>
-                      <ArrowUpRight className="size-5" />
-                    </Link>
-                  </Button>
-                </div>
-              </div>
+          <Link
+            href={servicesViewAll.href}
+            className="group mt-3 inline-flex w-fit items-center gap-2 text-[12px] font-semibold tracking-[0.12em] text-forest-green uppercase transition-colors hover:text-primary-container"
+          >
+            <span>{servicesViewAll.label}</span>
+            <ArrowRight
+              className="size-4 transition-transform duration-200 group-hover:translate-x-0.5"
+              aria-hidden="true"
+            />
+          </Link>
+        </div>
+
+        {/* Right: Staggered Image-Led Services Mosaic */}
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:col-span-7">
+          <div className="flex flex-col gap-6">
+            {mosaicLeft.map(({ service, index }, rowIdx) => (
+              <ServiceMosaicCard
+                key={service.id}
+                service={service}
+                aspectClass={rowIdx === 0 ? "aspect-[4/5]" : "aspect-[4/3]"}
+                isHighlighted={activeIndex === index}
+                fallbackHref={servicesViewAll.href}
+                onActivate={() => setActiveIndex(index)}
+              />
+            ))}
+          </div>
+
+          {mosaicRight.length > 0 ? (
+            <div className="flex flex-col gap-6 sm:pt-10">
+              {mosaicRight.map(({ service, index }, rowIdx) => (
+                <ServiceMosaicCard
+                  key={service.id}
+                  service={service}
+                  aspectClass={rowIdx === 0 ? "aspect-[4/3]" : "aspect-[4/5]"}
+                  isHighlighted={activeIndex === index}
+                  fallbackHref={servicesViewAll.href}
+                  onActivate={() => setActiveIndex(index)}
+                />
+              ))}
             </div>
-          </article>
+          ) : null}
         </div>
       </div>
     </section>

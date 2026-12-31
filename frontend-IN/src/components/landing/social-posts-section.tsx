@@ -20,7 +20,7 @@ function FacebookIcon({ className }: { className?: string }) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.5"
+      strokeWidth="1.6"
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
@@ -38,7 +38,7 @@ function InstagramIcon({ className }: { className?: string }) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.5"
+      strokeWidth="1.6"
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
@@ -63,7 +63,7 @@ export function SocialPostsSection({ posts }: SocialPostsSectionProps) {
 
     const timer = window.setInterval(() => {
       api.scrollNext();
-    }, 4000);
+    }, 4500);
 
     return () => window.clearInterval(timer);
   }, [api, posts.length]);
@@ -71,18 +71,24 @@ export function SocialPostsSection({ posts }: SocialPostsSectionProps) {
   if (posts.length === 0) {
     return null;
   }
+
   return (
     <section
-      className="w-full overflow-hidden py-10 md:py-12"
+      className="w-full overflow-hidden bg-surface-container-low py-16 lg:py-20"
       aria-label="Social media posts"
     >
       <div className="container-page">
-        <div className="mb-8 flex w-full items-center gap-4 sm:mb-10 sm:gap-6">
-          <span className="h-px flex-1 bg-[#2f3438]" aria-hidden />
-          <p className="shrink-0 text-center text-sm font-bold tracking-[0.08em] text-[#2f3438] uppercase sm:text-base">
-            @ Follow us on Instagram
-          </p>
-          <span className="h-px flex-1 bg-[#2f3438]" aria-hidden />
+        <div className="mb-10 flex w-full flex-col items-center text-center">
+          <span className="text-[11px] font-semibold tracking-[0.14em] text-forest-green uppercase">
+            Community &amp; Updates
+          </span>
+          <div className="mt-2 flex w-full items-center gap-4 sm:gap-6">
+            <span className="h-px flex-1 bg-outline-variant" aria-hidden="true" />
+            <h2 className="shrink-0 font-display text-[28px] leading-[1.15] font-normal text-charcoal sm:text-[36px]">
+              Follow us on <span className="italic text-forest-green">Instagram</span>
+            </h2>
+            <span className="h-px flex-1 bg-outline-variant" aria-hidden="true" />
+          </div>
         </div>
 
         <Carousel
@@ -90,28 +96,21 @@ export function SocialPostsSection({ posts }: SocialPostsSectionProps) {
           setApi={setApi}
           className="w-full"
         >
-          <CarouselContent className="-ml-4">
+          <CarouselContent className="-ml-5">
             {posts.map((post) => {
               const isFacebook = post.postType === "facebook";
               const Icon = isFacebook ? FacebookIcon : InstagramIcon;
 
-              // Refined column width: always use column sizing for cards (never full width for 3)
-              let cardBasis = "md:basis-1/4";
-              if (posts.length === 2) {
-                cardBasis = "basis-1/4";
-              } else if (posts.length === 3) {
-                cardBasis = "basis-1/4";
-              } else if (posts.length > 3) {
-                cardBasis = "basis-1/4";
-              }
-
               return (
-                <CarouselItem key={post.id} className={`pl-4 ${cardBasis}`}>
+                <CarouselItem
+                  key={post.id}
+                  className="basis-[80%] pl-5 sm:basis-1/2 lg:basis-1/4"
+                >
                   <a
                     href={post.postUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group relative block h-60 w-full overflow-hidden rounded-md border border-border bg-surface"
+                    className="group relative block aspect-square w-full overflow-hidden rounded-3xl border border-outline-variant/50 bg-white shadow-[0_8px_24px_rgba(36,45,41,0.05)] transition-shadow duration-300 hover:shadow-[0_14px_32px_rgba(36,45,41,0.1)]"
                   >
                     <Image
                       src={post.imageUrl}
@@ -121,11 +120,13 @@ export function SocialPostsSection({ posts }: SocialPostsSectionProps) {
                           : "Instagram post thumbnail"
                       }
                       fill
-                      sizes="(max-width: 640px) 45vw, (max-width: 768px) 33vw, 20vw"
-                      className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                      sizes="(max-width: 640px) 80vw, (max-width: 1024px) 50vw, 25vw"
+                      className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                     />
-                    <div className="absolute inset-0 flex items-center justify-center bg-foreground/45 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-                      <Icon className="size-10 text-background" />
+                    <div className="absolute inset-0 flex items-center justify-center bg-primary-container/55 opacity-0 backdrop-blur-[2px] transition-opacity duration-300 group-hover:opacity-100">
+                      <span className="flex size-14 items-center justify-center rounded-full bg-white/95 text-forest-green shadow-md transition-transform duration-300 group-hover:scale-105">
+                        <Icon className="size-6" />
+                      </span>
                       <span className="sr-only">
                         Open {isFacebook ? "Facebook" : "Instagram"} post
                       </span>
@@ -137,8 +138,8 @@ export function SocialPostsSection({ posts }: SocialPostsSectionProps) {
           </CarouselContent>
           {posts.length > 4 ? (
             <>
-              <CarouselPrevious className="left-1 hidden border-border bg-background sm:flex" />
-              <CarouselNext className="right-1 hidden border-border bg-background sm:flex" />
+              <CarouselPrevious className="-left-3 hidden size-10 border-outline-variant bg-white text-charcoal shadow-md hover:border-forest-green hover:text-forest-green sm:flex" />
+              <CarouselNext className="-right-3 hidden size-10 border-outline-variant bg-white text-charcoal shadow-md hover:border-forest-green hover:text-forest-green sm:flex" />
             </>
           ) : null}
         </Carousel>

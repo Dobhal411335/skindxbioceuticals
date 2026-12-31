@@ -18,7 +18,7 @@ export function ProductHighlights({ highlights }: ProductHighlightsProps) {
 
   return (
     <section
-      className="w-full border-y border-outline-variant/60 bg-white py-16 lg:py-24"
+      className="w-full border-y border-outline-variant/60 bg-white py-16"
       aria-labelledby="product-highlights-heading"
     >
       <div className="container-page grid gap-10 lg:grid-cols-12 lg:gap-16">

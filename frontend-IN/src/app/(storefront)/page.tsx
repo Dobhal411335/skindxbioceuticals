@@ -1,28 +1,41 @@
+import { AboutSplit } from "@/components/landing/about-split";
 import { BlogGrid } from "@/components/landing/blog-grid";
 import { ClinicalConfidenceSection } from "@/components/landing/clinical-confidence-section";
+import { ClinicalConfidenceShowcase } from "@/components/landing/clinical-confidence-showcase";
 import { CollectionBannerSection } from "@/components/landing/collection-banner-section";
 import { CookieConsentBanner } from "@/components/landing/cookie-consent-banner";
 import { FaqSection } from "@/components/landing/faq-section";
 import { HeroSection } from "@/components/landing/hero-section";
 import { IngredientSpotlightSection } from "@/components/landing/ingredient-spotlight-section";
 import { JoinCommunitySection } from "@/components/landing/join-community-section";
+import { OurServices } from "@/components/landing/our-services";
 import { ProductHighlightColumns } from "@/components/landing/product-highlight-columns";
+import { ProductsCarouselSection } from "@/components/landing/products-carousel-section";
 import { RoutineBuilderSection } from "@/components/landing/routine-builder-section";
 import { SkinConcernSection } from "@/components/landing/skin-concern-section";
+import { SocialPostsSection } from "@/components/landing/social-posts-section";
+import { SpecialsHeader } from "@/components/landing/specials-header";
+import { StyleGallery } from "@/components/landing/style-gallery";
 import { TestimonialsGrid } from "@/components/landing/testimonials-grid";
 import { TrustBenefitsBar } from "@/components/landing/trust-benefits-bar";
+import { getAboutUsBanner } from "@/features/about-us-banner/about-us-banner.service";
+import { getCategories } from "@/features/catalog/catalog.service";
 import { getClinicalConfidence } from "@/features/clinical-confidence/clinical-confidence.service";
 import { getCollectionBanner } from "@/features/collection-banner/collection-banner.service";
 import { getCustomerReviews } from "@/features/customer-reviews/customer-reviews.service";
 import { getLandingFaqs } from "@/features/faq/faq.service";
+import { getGalleryItems } from "@/features/gallery/gallery.service";
 import { getHeroBanners } from "@/features/hero-banner/hero-banner.service";
 import {
   getLandingProductHighlights,
   getLandingProducts,
 } from "@/features/products/product.service";
+import { getSocialPosts } from "@/features/social-posts/social-posts.service";
 
 export default async function HomePage() {
   const [
+    aboutUsBanner,
+    categories,
     customerReviews,
     landingFaqs,
     heroSlides,
@@ -30,7 +43,11 @@ export default async function HomePage() {
     productHighlights,
     collectionBanner,
     clinicalConfidence,
+    galleryItems,
+    socialPosts,
   ] = await Promise.all([
+    getAboutUsBanner(),
+    getCategories(),
     getCustomerReviews(),
     getLandingFaqs(),
     getHeroBanners(),
@@ -38,6 +55,8 @@ export default async function HomePage() {
     getLandingProductHighlights(),
     getCollectionBanner(),
     getClinicalConfidence(),
+    getGalleryItems(),
+    getSocialPosts(),
   ]);
 
   const heroFeaturedProduct =
@@ -54,26 +73,43 @@ export default async function HomePage() {
       {/* 2. Trust Benefits Strip */}
       <TrustBenefitsBar />
 
-      {/* 3. Shop by Skin Concern (Asymmetric Editorial Index + Staggered Mosaic) */}
-      <SkinConcernSection products={landingProducts} />
+      {/* 3. Shop by Skin Concern / Categories */}
+      <SkinConcernSection products={landingProducts} categories={categories} />
 
       {/* 4. Featured Collections (Nove-Inspired Asymmetric Split) */}
       <CollectionBannerSection banner={collectionBanner} />
 
-      {/* 5. Clinical Bestsellers (1 Large Featured + 3 Supporting Cards) */}
-      <ProductHighlightColumns
+      {/* 5. Products (All Products Horizontal Carousel) */}
+      <ProductsCarouselSection
         highlights={productHighlights}
         fallbackProducts={landingProducts}
       />
 
-      {/* 6. Ingredient Spotlight (Soft Sage 5-Active Showcase) */}
-      <IngredientSpotlightSection products={landingProducts} />
+      {/* 5b. Product Highlights (Featured + Popular Asymmetric Showcase) */}
+      <ProductHighlightColumns highlights={productHighlights} />
 
-      {/* 7. Interactive Routine Builder (AM/PM Tabs + Add Routine to Bag) */}
-      <RoutineBuilderSection products={landingProducts} />
+      {/* 6. Recently Added Products (API-connected, Carousel when > 5) */}
+      <IngredientSpotlightSection products={productHighlights.recent} />
 
       {/* 8. Science Meets Skincare (Philosophy Split + Metrics) */}
       <ClinicalConfidenceSection config={clinicalConfidence} />
+
+      {/* 8a. Specials / About Us Promo Header */}
+      <SpecialsHeader promo={aboutUsBanner.promo} />
+
+      {/* 8b. Our Services */}
+      <OurServices
+        servicesHeading={
+          aboutUsBanner.servicesHeading ?? "Caring for your skin, every step of the way"
+        }
+        servicesViewAll={
+          aboutUsBanner.servicesViewAll ?? { label: "View all services", href: "/services" }
+        }
+        services={aboutUsBanner.services ?? []}
+      />
+
+      {/* 8c. About Us Cards */}
+      <AboutSplit cards={aboutUsBanner.aboutCards} />
 
       {/* 9. Customer Experiences (Featured Story + Supporting Reviews) */}
       <TestimonialsGrid reviews={customerReviews} />
@@ -84,7 +120,13 @@ export default async function HomePage() {
       {/* 11. Frequently Asked Questions */}
       <FaqSection items={landingFaqs} />
 
-      {/* 12. Join the Community */}
+      {/* 12. Lookbook Gallery */}
+      <StyleGallery items={galleryItems} />
+
+      {/* 13. Social Posts */}
+      <SocialPostsSection posts={socialPosts} />
+
+      {/* 14. Join the Community */}
       <JoinCommunitySection />
 
       {/* Cookie Consent */}

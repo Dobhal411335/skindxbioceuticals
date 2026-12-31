@@ -101,7 +101,7 @@ export function ProductReviewsSection({ product }: ProductReviewsSectionProps) {
   return (
     <section
       id="product-reviews"
-      className="scroll-mt-24 overflow-hidden border-y border-outline-variant/60 bg-white py-16 lg:py-24"
+      className="scroll-mt-24 overflow-hidden border-y border-outline-variant/60 bg-white py-16"
       aria-labelledby="product-reviews-heading"
     >
       <div className="container-page">

@@ -19,7 +19,7 @@ export function FaqSection({ items }: FaqSectionProps) {
   return (
     <section
       id="faq"
-      className="container-page py-16 lg:py-24"
+      className="container-page py-16"
       aria-labelledby="faq-heading"
     >
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">

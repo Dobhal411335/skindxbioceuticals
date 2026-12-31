@@ -96,7 +96,7 @@ export function RoutineBuilderSection({ products = [] }: RoutineBuilderSectionPr
 
   return (
     <section
-      className="container-page py-16 lg:py-24"
+      className="container-page py-16"
       aria-labelledby="routine-builder-heading"
     >
       <div className="rounded-3xl bg-white p-6 shadow-sm lg:p-10">
