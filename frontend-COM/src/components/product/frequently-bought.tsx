@@ -43,7 +43,7 @@ export function FrequentlyBought({ products }: FrequentlyBoughtProps) {
   const bundle = products.slice(0, 6);
   const bundleKey = bundle.map((item) => item.id).join(",");
 
-  const { add: addToCartAction } = useCartActions();
+  const { add: addToCartAction, addMany: addManyToCartAction } = useCartActions();
   const { openCart } = useCartUi();
   const isVendor = useIsVendor();
   const {
@@ -81,17 +81,14 @@ export function FrequentlyBought({ products }: FrequentlyBoughtProps) {
     return sum + priced.unitPrice;
   }, 0);
 
-  async function addItemToCart(item: PublicRelatedProduct): Promise<boolean> {
-    if (!item.defaultVariantId || item.quantity <= 0) {
-      showError("This product is out of stock.", { id: "fbt.cart.error" });
-      return false;
-    }
+  function toCartAddInput(item: PublicRelatedProduct) {
+    if (!item.defaultVariantId || item.quantity <= 0) return null;
     const pricing = buildCartPricingFields(item.price, item.coupon ?? null, {
       isVendor,
       vendorPrice: item.vendorPrice,
       b2cPrice: item.price,
     });
-    return addToCartAction({
+    return {
       productId: item.id,
       variantId: item.defaultVariantId,
       slug: item.slug,
@@ -107,7 +104,16 @@ export function FrequentlyBought({ products }: FrequentlyBoughtProps) {
       sgstPercent: item.tax?.sgst ?? 0,
       availableQuantity: item.quantity,
       quantity: 1,
-    });
+    };
+  }
+
+  async function addItemToCart(item: PublicRelatedProduct): Promise<boolean> {
+    const input = toCartAddInput(item);
+    if (!input) {
+      showError("This product is out of stock.", { id: "fbt.cart.error" });
+      return false;
+    }
+    return addToCartAction(input);
   }
 
   async function onAddToCart(item: PublicRelatedProduct) {
@@ -151,12 +157,16 @@ export function FrequentlyBought({ products }: FrequentlyBoughtProps) {
       return;
     }
 
-    let added = 0;
-    for (const item of selectedItems) {
-      if (!item.defaultVariantId || item.quantity <= 0) continue;
-      const ok = await addItemToCart(item);
-      if (ok) added += 1;
+    const inputs = selectedItems
+      .map((item) => toCartAddInput(item))
+      .filter((input): input is NonNullable<typeof input> => input !== null);
+
+    if (inputs.length === 0) {
+      showError("Selected products are out of stock.", { id: "cart.add.error" });
+      return;
     }
+
+    const added = await addManyToCartAction(inputs);
 
     if (added > 0) {
       showSuccess(

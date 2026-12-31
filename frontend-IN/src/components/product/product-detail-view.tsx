@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-
+import Link from "next/link";
 import { FrequentlyBought } from "@/components/product/frequently-bought";
 import { ProductGallery } from "@/components/product/product-gallery";
 import { ProductHighlights } from "@/components/product/product-highlights";
@@ -11,7 +11,7 @@ import { ProductPurchasePanel } from "@/components/product/product-purchase-pane
 import { ProductRecommendations } from "@/components/product/product-recommendations";
 import { ProductReviewsSection } from "@/components/product/product-reviews-section";
 import { ProductStickyBar } from "@/components/product/product-sticky-bar";
-import { ProductTrustSidebar } from "@/components/product/product-trust-sidebar";
+import { ProductAssuranceMarquee } from "@/components/product/product-trust-sidebar";
 import { ProductVideosSection } from "@/components/product/product-videos-section";
 import { fetchProductBySlugClient } from "@/features/products/product.service";
 import {
@@ -72,46 +72,48 @@ export function ProductDetailView({ product: initialProduct }: ProductDetailView
       : product.relatedProducts.slice(0, RECOMMENDATION_LIMIT);
 
   return (
-    <div className="bg-warm-ivory pb-16">
+    <div className="bg-warm-ivory">
       <div className="container-page pt-6 pb-10 lg:pt-8 lg:pb-14">
         {/* Breadcrumb */}
         <nav
           aria-label="Breadcrumb"
           className="mb-6 flex flex-wrap items-center gap-2 text-[11px] font-semibold tracking-[0.12em] text-muted-foreground uppercase"
         >
-          <a href="/" className="transition-colors hover:text-forest-green">
+          <Link href="/" className="transition-colors hover:text-forest-green">
             Home
-          </a>
+          </Link>
           <span aria-hidden="true">/</span>
-          <a href="/category" className="transition-colors hover:text-forest-green">
+          <Link href="/category" className="transition-colors hover:text-forest-green">
             Categories
-          </a>
+          </Link>
           <span aria-hidden="true">/</span>
           <span className="text-charcoal">{product.name}</span>
         </nav>
 
         {/* Main Rounded Editorial Product Card */}
         <div className="rounded-3xl bg-white p-5 shadow-sm sm:p-8 lg:p-10">
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,0.65fr)] lg:gap-10">
-            <ProductGallery images={product.gallery} productName={product.name} />
-            <ProductPurchasePanel
-              product={product}
-              sizeId={sizeId}
-              colorId={colorId}
-              quantity={quantity}
-              onSizeChange={setSizeId}
-              onColorChange={setColorId}
-              onQuantityChange={setQuantity}
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:gap-12">
+            <ProductGallery
+              images={product.gallery}
+              productName={product.name}
+              tags={product.tags}
             />
-            <ProductTrustSidebar
-              product={product}
-              sizeId={sizeId}
-              colorId={colorId}
-            />
+            <div className="min-w-0">
+              <ProductPurchasePanel
+                product={product}
+                sizeId={sizeId}
+                colorId={colorId}
+                quantity={quantity}
+                onSizeChange={setSizeId}
+                onColorChange={setColorId}
+                onQuantityChange={setQuantity}
+              />
+            </div>
           </div>
         </div>
       </div>
 
+      <ProductAssuranceMarquee product={product} />
       <ProductPdfsSection productName={product.name} pdfs={product.pdfs ?? []} />
       <ProductVideosSection videos={product.videos ?? []} />
       <ProductHighlights highlights={product.highlights} />

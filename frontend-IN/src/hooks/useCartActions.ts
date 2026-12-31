@@ -251,6 +251,98 @@ export function useCartActions() {
     return true;
   }
 
+  async function addMany(inputs: CartAddInput[]): Promise<number> {
+    if (authLoading) {
+      showError("Please wait a moment, then try again.", {
+        id: "cart.add.error",
+      });
+      return 0;
+    }
+
+    const valid = inputs.filter((input) => Boolean(input.variantId));
+    if (valid.length === 0) {
+      showError("Select a product option before adding to cart.", {
+        id: "cart.add.error",
+      });
+      return 0;
+    }
+
+    let nextItems = items;
+    const syncQueue: Array<{
+      input: CartAddInput;
+      quantity: number;
+      clientImage: string;
+    }> = [];
+
+    for (const input of valid) {
+      const quantity = Math.min(
+        input.availableQuantity ?? 99,
+        Math.max(1, input.quantity ?? 1),
+      );
+      const result = mergeAddIntoItems(nextItems, input, quantity);
+      nextItems = result.nextItems;
+      syncQueue.push({
+        input,
+        quantity,
+        clientImage: result.merged.image,
+      });
+    }
+
+    dispatch(setCartItems(nextItems));
+    const persisted = persistLocalCart(nextItems, isAuthenticated);
+    if (!persisted && !isAuthenticated) {
+      showError("Could not save cart in this browser.", {
+        id: "cart.add.error",
+      });
+      return 0;
+    }
+
+    if (!isAuthenticated) {
+      return syncQueue.length;
+    }
+
+    const initialSnapshot = nextItems;
+    window.setTimeout(() => {
+      void (async () => {
+        let latest = initialSnapshot;
+        try {
+          for (const entry of syncQueue) {
+            const item = await cartService.addItem({
+              productId: entry.input.productId,
+              variantId: entry.input.variantId,
+              quantity: entry.quantity,
+            });
+            const mapped = mapAccountCartItemToCartItem(item);
+            if (!mapped.image && entry.clientImage) {
+              mapped.image = entry.clientImage;
+              mapped.alt = mapped.alt || entry.input.alt;
+            }
+            dispatch(upsertCartItem(mapped));
+            latest = [
+              mapped,
+              ...latest.filter(
+                (row) =>
+                  !(
+                    row.productId === entry.input.productId &&
+                    row.variantId === entry.input.variantId
+                  ),
+              ),
+            ];
+          }
+          persistLocalCart(latest, true);
+        } catch (error) {
+          showError(
+            toApiError(error).message ||
+              "Saved locally, but could not sync cart to your account.",
+            { id: "cart.add.sync.error" },
+          );
+        }
+      })();
+    }, AUTH_CART_SYNC_DELAY_MS);
+
+    return syncQueue.length;
+  }
+
   async function setQuantity(itemId: string, quantity: number): Promise<boolean> {
     if (authLoading) {
       showError("Please wait a moment, then try again.", {
@@ -420,6 +512,7 @@ export function useCartActions() {
     items,
     authLoading,
     add,
+    addMany,
     setQuantity,
     setItemNote,
     remove,

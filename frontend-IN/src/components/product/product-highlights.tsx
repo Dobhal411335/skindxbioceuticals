@@ -22,7 +22,7 @@ export function ProductHighlights({ highlights }: ProductHighlightsProps) {
       aria-labelledby="product-highlights-heading"
     >
       <div className="container-page grid gap-10 lg:grid-cols-12 lg:gap-16">
-        <div className="lg:sticky lg:top-28 lg:col-span-4 lg:self-start">
+        <div className="lg:sticky lg:top-40 lg:col-span-4 lg:self-start">
           <span className="text-[12px] font-semibold tracking-[0.14em] text-forest-green uppercase">
             Product Questions
           </span>
@@ -71,7 +71,7 @@ export function ProductHighlights({ highlights }: ProductHighlightsProps) {
                         className="overflow-hidden"
                       >
                         <div
-                          className="rich-html max-w-2xl pb-5 pr-8 text-[14px] leading-[1.6] text-muted-foreground [&_a]:text-forest-green [&_p:not(:last-child)]:mb-3"
+                          className="rich-html max-w-5xl pb-5 pr-8 text-[14px] leading-[1.6] text-muted-foreground [&_a]:text-forest-green [&_p:not(:last-child)]:mb-3"
                           dangerouslySetInnerHTML={{
                             __html: sanitizeRichHtml(item.answer),
                           }}

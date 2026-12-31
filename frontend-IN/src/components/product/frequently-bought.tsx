@@ -43,7 +43,7 @@ export function FrequentlyBought({ products }: FrequentlyBoughtProps) {
   const bundle = products.slice(0, 6);
   const bundleKey = bundle.map((item) => item.id).join(",");
 
-  const { add: addToCartAction } = useCartActions();
+  const { add: addToCartAction, addMany: addManyToCartAction } = useCartActions();
   const { openCart } = useCartUi();
   const isVendor = useIsVendor();
   const {
@@ -81,17 +81,14 @@ export function FrequentlyBought({ products }: FrequentlyBoughtProps) {
     return sum + priced.unitPrice;
   }, 0);
 
-  async function addItemToCart(item: PublicRelatedProduct): Promise<boolean> {
-    if (!item.defaultVariantId || item.quantity <= 0) {
-      showError("This product is out of stock.", { id: "fbt.cart.error" });
-      return false;
-    }
+  function toCartAddInput(item: PublicRelatedProduct) {
+    if (!item.defaultVariantId || item.quantity <= 0) return null;
     const pricing = buildCartPricingFields(item.price, item.coupon ?? null, {
       isVendor,
       vendorPrice: item.vendorPrice,
       b2cPrice: item.price,
     });
-    return addToCartAction({
+    return {
       productId: item.id,
       variantId: item.defaultVariantId,
       slug: item.slug,
@@ -107,7 +104,16 @@ export function FrequentlyBought({ products }: FrequentlyBoughtProps) {
       sgstPercent: item.tax?.sgst ?? 0,
       availableQuantity: item.quantity,
       quantity: 1,
-    });
+    };
+  }
+
+  async function addItemToCart(item: PublicRelatedProduct): Promise<boolean> {
+    const input = toCartAddInput(item);
+    if (!input) {
+      showError("This product is out of stock.", { id: "fbt.cart.error" });
+      return false;
+    }
+    return addToCartAction(input);
   }
 
   async function onAddToCart(item: PublicRelatedProduct) {
@@ -151,12 +157,16 @@ export function FrequentlyBought({ products }: FrequentlyBoughtProps) {
       return;
     }
 
-    let added = 0;
-    for (const item of selectedItems) {
-      if (!item.defaultVariantId || item.quantity <= 0) continue;
-      const ok = await addItemToCart(item);
-      if (ok) added += 1;
+    const inputs = selectedItems
+      .map((item) => toCartAddInput(item))
+      .filter((input): input is NonNullable<typeof input> => input !== null);
+
+    if (inputs.length === 0) {
+      showError("Selected products are out of stock.", { id: "cart.add.error" });
+      return;
     }
+
+    const added = await addManyToCartAction(inputs);
 
     if (added > 0) {
       showSuccess(
@@ -173,7 +183,7 @@ export function FrequentlyBought({ products }: FrequentlyBoughtProps) {
   if (bundle.length === 0) return null;
 
   return (
-    <section className="w-full bg-warm-ivory py-16 lg:py-20">
+    <section className="w-full bg-warm-ivory py-16">
       <div className="container-page">
         <div className="mb-10">
           <span className="text-[12px] font-semibold tracking-[0.14em] text-forest-green uppercase">
@@ -358,13 +368,13 @@ export function FrequentlyBought({ products }: FrequentlyBoughtProps) {
             </Carousel>
           </div>
 
-          <div className="mx-auto w-full max-w-sm shrink-0 xl:sticky xl:top-24 xl:mx-0">
+          <div className="mx-auto w-full max-w-sm shrink-0 xl:sticky xl:top-40 xl:mx-0">
             <div className="flex flex-col justify-center gap-5 rounded-3xl bg-white p-8 shadow-sm">
               <div className="flex flex-col items-center justify-center text-center">
                 <span className="text-[12px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
                   Total for selected
                 </span>
-                <span className="mt-2 block font-display text-[36px] leading-none text-charcoal tabular-nums">
+                <span className="mt-2 block font-bold text-[22px] leading-none text-charcoal tabular-nums">
                   {formatInr(total)}
                 </span>
                 <p className="mt-2 text-[13px] text-muted-foreground">

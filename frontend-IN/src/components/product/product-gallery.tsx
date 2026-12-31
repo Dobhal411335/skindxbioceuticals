@@ -13,20 +13,23 @@ import {
   CarouselPrevious,
   type CarouselApi,
 } from "@/components/ui/carousel";
+import { ProductKeyAttributes } from "@/components/product/product-trust-sidebar";
 import { useCarouselAutoplay } from "@/hooks/useCarouselAutoplay";
-import type { PublicProductGalleryImage } from "@/types/product";
+import type { PublicProductDetail, PublicProductGalleryImage } from "@/types/product";
 import { cn } from "@/lib/utils";
 
 type ProductGalleryProps = {
   images: PublicProductGalleryImage[];
   productName: string;
   autoplayMs?: number;
+  tags?: PublicProductDetail["tags"];
 };
 
 export function ProductGallery({
   images,
   productName,
   autoplayMs = 4500,
+  tags,
 }: ProductGalleryProps) {
   const [api, setApi] = useState<CarouselApi>();
   const [thumbApi, setThumbApi] = useState<CarouselApi>();
@@ -159,6 +162,9 @@ export function ProductGallery({
           ) : null}
         </Carousel>
       ) : null}
+
+
+      {tags && tags.length > 0 ? <ProductKeyAttributes tags={tags} /> : null}
     </div>
   );
 }

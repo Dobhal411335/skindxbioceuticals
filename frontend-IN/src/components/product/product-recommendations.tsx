@@ -21,7 +21,7 @@ export function ProductRecommendations({ products }: ProductRecommendationsProps
   if (products.length === 0) return null;
 
   return (
-    <section className="bg-warm-ivory py-16">
+    <section className="bg-warm-ivory py-10">
       <div className="container-page grid gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.6fr)] lg:items-center">
         <div>
           <span className="text-[12px] font-semibold tracking-[0.14em] text-forest-green uppercase">
@@ -57,8 +57,8 @@ export function ProductRecommendations({ products }: ProductRecommendationsProps
                 </CarouselItem>
               ))}
             </CarouselContent>
-            <CarouselPrevious className="-left-3 hidden border-outline-variant bg-white text-charcoal md:flex" />
-            <CarouselNext className="-right-3 hidden border-outline-variant bg-white text-charcoal md:flex" />
+            <CarouselPrevious className="-left-3 hidden border-outline-variant bg-white size-12  text-charcoal md:flex" />
+            <CarouselNext className="-right-3 size-12 hidden border-outline-variant bg-white text-charcoal md:flex" />
           </Carousel>
         </div>
       </div>

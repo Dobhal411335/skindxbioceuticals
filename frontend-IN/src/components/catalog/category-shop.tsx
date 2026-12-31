@@ -324,7 +324,7 @@ export function CategoryShop({
 
       <div className="grid gap-8 lg:grid-cols-[270px_minmax(0,1fr)]">
         <div className="hidden lg:block">
-          <div className="sticky top-28 rounded-2xl bg-white p-5 shadow-sm">
+          <div className="sticky top-40 rounded-2xl bg-white p-5 shadow-sm">
             {filters}
           </div>
         </div>

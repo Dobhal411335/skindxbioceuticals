@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ArrowRight, BadgeCheck, Droplets, Leaf, Star } from "lucide-react";
+import { ArrowRight,Star } from "lucide-react";
 
 import { SubcategoryGrid } from "@/components/catalog/subcategory-grid";
 import {
@@ -14,24 +14,6 @@ import { getLandingProducts } from "@/features/products/product.service";
 type CategoryPageProps = {
   params: Promise<{ categoryName: string }>;
 };
-
-const PHILOSOPHY_PILLARS = [
-  {
-    icon: BadgeCheck,
-    title: "Full Composition",
-    text: "Complete active percentages and pack sizes listed transparently on every bottle.",
-  },
-  {
-    icon: Droplets,
-    title: "pH-Balanced Bases",
-    text: "Formulated to respect the skin's natural acid mantle during daily cleansing and care.",
-  },
-  {
-    icon: Leaf,
-    title: "Daily Layering",
-    text: "Designed to layer effortlessly across morning protection and evening renewal.",
-  },
-] as const;
 
 function stripHtml(raw?: string | null): string {
   if (!raw) return "";
@@ -92,11 +74,6 @@ export default async function CategoryDetailPage({ params }: CategoryPageProps) 
     category.subcategories.find((s) => s.bannerUrl)?.bannerUrl ||
     landingProducts[0]?.imageUrl ||
     "";
-  const storyImage =
-    category.subcategories[1]?.bannerUrl ||
-    category.subcategories[0]?.bannerUrl ||
-    heroImage;
-
   // Match products belonging to this category's subcategories, else fall back cleanly
   const categoryProductIds = new Set(
     category.subcategories.flatMap((sub) => sub.products.map((p) => p.id)),
@@ -114,7 +91,7 @@ export default async function CategoryDetailPage({ params }: CategoryPageProps) 
 
   const plainDescription =
     stripHtml(category.description) ||
-    "Explore dermatologist-guided formulations organized by daily routine—crafted for barrier clarity, targeted treatment, and long-term scalp and skin health.";
+    "";
 
   return (
     <div className="bg-warm-ivory">
@@ -140,32 +117,6 @@ export default async function CategoryDetailPage({ params }: CategoryPageProps) 
               <span aria-hidden="true">/</span>
               <span className="text-charcoal">{category.name}</span>
             </nav>
-
-            {allCategories.length > 1 ? (
-              <div
-                className="flex flex-wrap items-center gap-2"
-                role="tablist"
-                aria-label="Switch parent category"
-              >
-                {allCategories.slice(0, 5).map((cat) => {
-                  const isActive = cat.slug === category.slug;
-                  return (
-                    <Link
-                      key={cat.id}
-                      href={`/category/${encodeURIComponent(cat.slug)}`}
-                      className={[
-                        "rounded-full px-3.5 py-1.5 text-[11px] font-semibold tracking-[0.08em] uppercase transition-colors",
-                        isActive
-                          ? "bg-forest-green text-white"
-                          : "bg-warm-ivory text-muted-foreground hover:bg-surface-container hover:text-charcoal",
-                      ].join(" ")}
-                    >
-                      {cat.name}
-                    </Link>
-                  );
-                })}
-              </div>
-            ) : null}
           </div>
 
           {/* Asymmetric Editorial Hero Grid */}
@@ -208,14 +159,14 @@ export default async function CategoryDetailPage({ params }: CategoryPageProps) 
             </div>
 
             <div className="lg:col-span-6">
-              <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-surface-container shadow-sm lg:aspect-[5/4]">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-3xl border shadow-sm ">
                 {heroImage ? (
                   <Image
                     src={heroImage}
                     alt={category.name}
                     fill
                     priority
-                    className="object-cover"
+                    className="object-contain hover:scale-105 transition-all duration-400"
                     sizes="(max-width: 1024px) 100vw, 50vw"
                   />
                 ) : (
@@ -225,14 +176,6 @@ export default async function CategoryDetailPage({ params }: CategoryPageProps) 
                     </span>
                   </div>
                 )}
-                <div className="absolute right-4 bottom-4 left-4 rounded-2xl bg-primary-container px-5 py-3.5 text-white shadow-md sm:right-auto">
-                  <p className="text-[11px] font-semibold tracking-[0.14em] text-soft-sage uppercase">
-                    Formulation Focus
-                  </p>
-                  <p className="mt-0.5 font-display text-[16px] text-white">
-                    Barrier Clarity · Daily Routine Architecture
-                  </p>
-                </div>
               </div>
             </div>
           </div>
@@ -296,7 +239,7 @@ export default async function CategoryDetailPage({ params }: CategoryPageProps) 
                 >
                   <Link
                     href={`/products/${product.slug}`}
-                    className="relative aspect-[4/5] w-full overflow-hidden bg-surface-container"
+                    className="relative aspect-square w-full overflow-hidden bg-surface-container"
                   >
                     <Image
                       src={
@@ -308,7 +251,7 @@ export default async function CategoryDetailPage({ params }: CategoryPageProps) 
                       className="object-cover transition-transform duration-500 group-hover:scale-105"
                       sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                     />
-                    <span className="absolute top-3 left-3 rounded-full bg-soft-sage px-3 py-1 text-[11px] font-semibold tracking-[0.08em] text-charcoal uppercase">
+                    <span className="absolute top-3 right-3 rounded-full bg-soft-sage px-3 py-1 text-[11px] font-semibold tracking-[0.08em] text-charcoal uppercase">
                       {product.quantity > 0 ? "In Stock" : "Out of Stock"}
                     </span>
                   </Link>
@@ -337,7 +280,7 @@ export default async function CategoryDetailPage({ params }: CategoryPageProps) 
                     </div>
 
                     <div className="flex items-center justify-between gap-3 pt-2">
-                      <span className="font-display text-[22px] text-charcoal tabular-nums">
+                      <span className="text-[20px] font-bold text-charcoal tabular-nums">
                         ₹{product.price.toLocaleString("en-IN")}
                       </span>
                       <Link
@@ -354,64 +297,6 @@ export default async function CategoryDetailPage({ params }: CategoryPageProps) 
           </div>
         </section>
       ) : null}
-
-      {/* SECTION 4: Category Benefits & Formulation Philosophy */}
-      <section className="bg-surface-container-low py-16 lg:py-20">
-        <div className="container-page">
-          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
-            <div className="lg:col-span-5">
-              <div className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-surface-container shadow-sm">
-                {storyImage ? (
-                  <Image
-                    src={storyImage}
-                    alt={`${category.name} formulation studio`}
-                    fill
-                    className="object-cover"
-                    sizes="(max-width: 1024px) 100vw, 42vw"
-                  />
-                ) : (
-                  <div className="flex size-full items-center justify-center bg-soft-sage/40 font-display text-2xl text-forest-green">
-                    SkinDx Lab
-                  </div>
-                )}
-              </div>
-            </div>
-
-            <div className="flex flex-col gap-6 lg:col-span-7">
-              <div>
-                <span className="text-[12px] font-semibold tracking-[0.14em] text-forest-green uppercase">
-                  Formulation Philosophy
-                </span>
-                <h2 className="mt-2 font-display text-[30px] leading-[1.18] font-normal text-balance text-charcoal lg:text-[40px]">
-                  Structured Routines Built Around Skin Barrier Clarity
-                </h2>
-                <p className="mt-4 text-[16px] leading-[1.6] text-pretty text-muted-foreground">
-                  Every SkinDx Bioceuticals collection pairs purposeful active
-                  concentrations with supportive textures—removing guesswork from daily
-                  skincare so each step complements the next.
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 gap-4 pt-2 sm:grid-cols-3">
-                {PHILOSOPHY_PILLARS.map(({ icon: Icon, title, text }) => (
-                  <div
-                    key={title}
-                    className="flex flex-col gap-2 rounded-2xl bg-white p-5 shadow-sm"
-                  >
-                    <Icon className="size-5 text-forest-green" aria-hidden="true" />
-                    <h3 className="font-display text-[17px] font-medium text-charcoal">
-                      {title}
-                    </h3>
-                    <p className="text-[13px] leading-[1.55] text-muted-foreground">
-                      {text}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
 
       {/* SECTION 5: Related Categories */}
       {relatedCategories.length > 0 ? (
@@ -439,7 +324,7 @@ export default async function CategoryDetailPage({ params }: CategoryPageProps) 
                   href={`/category/${encodeURIComponent(other.slug)}`}
                   className="group flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm transition-all duration-200 hover:shadow-md"
                 >
-                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface-container">
+                  <div className="relative aspect-square w-full overflow-hidden bg-surface-container">
                     {other.bannerUrl ? (
                       <Image
                         src={other.bannerUrl}

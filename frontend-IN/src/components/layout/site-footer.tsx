@@ -186,7 +186,7 @@ export function SiteFooter() {
           <div className="flex flex-col gap-4 lg:col-span-3">
             <Link href="/" className="inline-flex w-fit items-center gap-3">
               {footerLogoSrc ? (
-                <div className="relative h-12 w-[156px]">
+                <div className="relative h-12 w-[200px]">
                   <Image
                     src={footerLogoSrc}
                     alt={brandName}
@@ -256,7 +256,7 @@ export function SiteFooter() {
               {PAYMENT_CARDS.map((card) => (
                 <div
                   key={card.name}
-                  className="flex h-7 w-11 shrink-0 items-center justify-center overflow-hidden rounded-md border border-outline-variant/80 bg-white p-1"
+                  className="flex h-7 w-11 shrink-0 items-center justify-center overflow-hidden rounded border border-outline-variant/80 bg-white p-1"
                   title={card.name}
                 >
                   <Image
@@ -305,7 +305,7 @@ export function SiteFooter() {
               collection launches.
             </p>
             <form onSubmit={handleSubscribe} className="mt-1 flex flex-col gap-3">
-              <div className="flex items-center rounded-full border border-outline-variant bg-white p-1.5 pl-4 focus-within:border-forest-green">
+              <div className="flex items-center rounded-full border border-outline-variant bg-white p-1.5 pl-3 focus-within:border-forest-green">
                 <Input
                   type="email"
                   name="email"

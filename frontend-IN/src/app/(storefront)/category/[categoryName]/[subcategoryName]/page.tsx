@@ -64,26 +64,26 @@ export default async function SubcategoryProductsPage({
   return (
     <div className="bg-warm-ivory">
       {/* Editorial Header Band */}
-      <section className="bg-white py-10 lg:py-14">
+      <section className="bg-white py-10">
         <div className="container-page">
           <nav
             aria-label="Breadcrumb"
-            className="mb-5 flex flex-wrap items-center gap-2 text-[11px] font-semibold tracking-[0.12em] text-muted-foreground uppercase"
+            className="mb-10 flex flex-wrap items-center gap-2 text-[11px] font-semibold tracking-[0.12em] text-muted-foreground uppercase"
           >
-            <Link href="/" className="transition-colors hover:text-forest-green">
+            <Link href="/" className="transition-colors hover:text-forest-green hover:underline">
               Home
             </Link>
             <span aria-hidden="true">/</span>
             <Link
               href="/category"
-              className="transition-colors hover:text-forest-green"
+              className="transition-colors hover:text-forest-green hover:underline"
             >
               Categories
             </Link>
             <span aria-hidden="true">/</span>
             <Link
               href={`/category/${encodeURIComponent(category.slug)}`}
-              className="transition-colors hover:text-forest-green"
+              className="transition-colors hover:text-forest-green hover:underline"
             >
               {category.name}
             </Link>

@@ -215,9 +215,6 @@ export function ProductCard({ product, className }: ProductCardProps) {
             type="button"
             className={cn(
               "mt-auto w-full rounded-full p-5 font-semibold transition-all mb-2 duration-300",
-              "md:translate-y-1 md:opacity-0 md:pointer-events-none",
-              "md:group-hover:translate-y-0 md:group-hover:opacity-100 md:group-hover:pointer-events-auto",
-              "focus-visible:translate-y-0 focus-visible:opacity-100 focus-visible:pointer-events-auto",
               canAdd ? "bg-primary text-primary-foreground" : "",
             )}
             disabled={!canAdd || cartPending}
